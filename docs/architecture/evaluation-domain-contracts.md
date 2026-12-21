@@ -1,5 +1,7 @@
 # Aegis Architecture: AI Evaluation Domain & Contracts (Phase 14A)
 
+For the implemented API, console checks, scenario retries and deployment steps, see [Evaluating executions](./evaluation-execution.md).
+
 ## 1. Overview & System Purpose
 
 Phase 14 introduces the **AI Evaluation & Reliability** subsystem to the Aegis platform. Its mission is to enable objective, reproducible, and automated evaluation of agent executions.

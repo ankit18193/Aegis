@@ -27,6 +27,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      "@aegis/agent-runtime": resolve(__dirname, "packages/agent-runtime/src"),
       "@aegis/foundation": resolve(__dirname, "packages/foundation/src"),
       "@aegis/types": resolve(__dirname, "packages/types/src"),
       "@aegis/contracts": resolve(__dirname, "packages/contracts/src"),

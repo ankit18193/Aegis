@@ -3,13 +3,14 @@ import type { EvaluationRunId, EvaluationSuiteId, Result } from "@aegis/types";
 import type { EvaluationErrorResponse } from "./evaluationErrors.js";
 import type { EvaluationResult } from "./evaluationResult.js";
 import type { EvaluationRun, EvaluationRunStatus, EvaluationRunSummary } from "./evaluationRun.js";
-import type { EvaluationSuite } from "./evaluationSuite.js";
+import type { EvaluationSuite, ExpectedOutcome } from "./evaluationSuite.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Request & Query Contracts
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface CreateEvaluationSuiteRequest {
+  readonly id?: EvaluationSuiteId;
   readonly name: string;
   readonly description?: string;
   readonly cases: readonly {
@@ -22,6 +23,7 @@ export interface CreateEvaluationSuiteRequest {
       readonly taskId?: string;
     };
     readonly evaluatorId: string;
+    readonly expectedOutcome?: ExpectedOutcome;
     readonly evaluatorConfig?: Record<string, unknown>;
   }[];
 }

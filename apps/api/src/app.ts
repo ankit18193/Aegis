@@ -10,14 +10,17 @@ import { McpClientManager } from "./mcp/manager.js";
 import type { McpServerConfig } from "./mcp/types.js";
 import { registerCorrelationHooks } from "./middleware/correlation.js";
 import { registerErrorHandlers } from "./middleware/errorHandler.js";
+import { EvaluationRepository } from "./repositories/evaluationRepository.js";
 import { InMemoryRunEventReplayRepository } from "./repositories/inMemoryRunEventReplayRepository.js";
 import { InMemoryRunRepository } from "./repositories/inMemoryRunRepository.js";
 import { PostgresRunEventReplayRepository } from "./repositories/postgresRunEventReplayRepository.js";
 import { PostgresRunRepository } from "./repositories/postgresRunRepository.js";
 import type { IRunRepository } from "./repositories/runRepository.js";
+import { registerEvaluationRoutes } from "./routes/evaluations.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerRunRoutes } from "./routes/runs.js";
 import { AgentRunService } from "./services/agentRunService.js";
+import { EvaluationService } from "./services/evaluationService.js";
 import type { RunApplicationService } from "./services/runService.js";
 import {
   registerSseTransportRoutes,
@@ -75,12 +78,15 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   // Resolve repository & service dependencies
   let repository = options.runRepository;
+  let database = options.databaseContext;
   if (!repository) {
     if (options.databaseContext) {
       repository = new PostgresRunRepository(options.databaseContext);
     } else if (config.nodeEnv !== "test" && config.database.url) {
-      const dbContext = createDatabaseContext(config.database);
-      repository = new PostgresRunRepository(dbContext);
+      const ownedDatabase = createDatabaseContext(config.database);
+      database = ownedDatabase;
+      app.addHook("onClose", () => ownedDatabase.close());
+      repository = new PostgresRunRepository(ownedDatabase);
     } else {
       repository = new InMemoryRunRepository(true);
     }
@@ -140,16 +146,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   // Register run operations & event routes
   registerRunRoutes(app, runService);
+  const evaluations = new EvaluationService(new EvaluationRepository(database?.db), runService, logger);
+  registerEvaluationRoutes(app, evaluations, runService);
+  app.addHook("onClose", () => evaluations.close());
 
   // Register SSE transport routes with durable replay coordinator
   const sseManager = options.sseTransportManager ?? new SseTransportManager({ logger });
   let replayRepo = options.replayRepository;
   if (!replayRepo) {
-    if (options.databaseContext) {
-      replayRepo = new PostgresRunEventReplayRepository(options.databaseContext);
-    } else if (config.nodeEnv !== "test" && config.database.url) {
-      const dbContext = createDatabaseContext(config.database);
-      replayRepo = new PostgresRunEventReplayRepository(dbContext);
+    if (database) {
+      replayRepo = new PostgresRunEventReplayRepository(database);
     } else {
       replayRepo = new InMemoryRunEventReplayRepository();
     }

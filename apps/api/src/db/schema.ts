@@ -4,9 +4,11 @@
  * query indexes, and typed constraints mapped from canonical contracts.
  */
 
-import type { GenericEnvelope, RunResult } from "@aegis/contracts";
+import type { EvaluationResult, EvaluationRun, EvaluationSuite, GenericEnvelope, RunResult } from "@aegis/contracts";
 import { relations } from "drizzle-orm";
 import {
+  foreignKey,
+  primaryKey,
   index,
   integer,
   jsonb,
@@ -14,6 +16,25 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+
+export const evaluationSuites = pgTable("evaluation_suites", {
+  id: text("id").notNull(),
+  version: integer("version").notNull(),
+  snapshot: jsonb("snapshot").$type<EvaluationSuite>().notNull(),
+}, t => [primaryKey({columns: [t.id, t.version]})]);
+
+export const evaluationRuns = pgTable("evaluation_runs", {
+  id: text("id").primaryKey(),
+  suiteId: text("suite_id").notNull(),
+  suiteVersion: integer("suite_version").notNull(),
+  createdAt: text("created_at").notNull(),
+  status: text("status").notNull(),
+  snapshot: jsonb("snapshot").$type<EvaluationRun>().notNull(),
+  results: jsonb("results").$type<EvaluationResult[]>().notNull().default([]),
+}, t => [
+  foreignKey({columns: [t.suiteId, t.suiteVersion], foreignColumns: [evaluationSuites.id, evaluationSuites.version]}),
+  index("evaluation_runs_order_idx").on(t.createdAt.desc(), t.id.desc()),
+]);
 
 /**
  * Runs Table — Root aggregate for execution runs.
