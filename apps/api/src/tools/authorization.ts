@@ -10,12 +10,13 @@ import type { Tool, ToolExecutionContext } from "./tool.js";
  * Evaluates whether a tool execution is permitted within the provided execution context.
  */
 export interface IAuthorizationPolicy {
-  canExecute(tool: Tool, context: ToolExecutionContext): Promise<boolean> | boolean;
+  canExecute(tool: Tool, context: ToolExecutionContext, input: unknown): Promise<boolean> | boolean;
+  allowOutput?(context: ToolExecutionContext, output: unknown): boolean;
+  isExternal?(tool: Tool): boolean;
 }
 
 /**
- * Default Phase 7 authorization policy.
- * Permissively permits execution of all explicitly registered safe tools.
+ * Explicit opt-in for isolated tool fixtures. Never use for application dispatch.
  */
 export class AllowAllAuthorizationPolicy implements IAuthorizationPolicy {
   canExecute(): boolean {

@@ -4,9 +4,10 @@
  * isolated capability execution, and post-execution output validation.
  */
 
-import { AllowAllAuthorizationPolicy, type IAuthorizationPolicy } from "./authorization.js";
+import type { IAuthorizationPolicy } from "./authorization.js";
 import { ToolError } from "./errors.js";
 import type { IToolRegistry } from "./registry.js";
+import { ToolSecurityPolicy } from "./securityPolicy.js";
 import type { ToolExecutionContext, ToolResult } from "./tool.js";
 
 export interface IToolExecutor {
@@ -24,7 +25,7 @@ export class ToolExecutor implements IToolExecutor {
     private readonly registry: IToolRegistry,
     policy?: IAuthorizationPolicy,
   ) {
-    this.policy = policy ?? new AllowAllAuthorizationPolicy();
+    this.policy = policy ?? new ToolSecurityPolicy();
   }
 
   async execute(
@@ -34,7 +35,7 @@ export class ToolExecutor implements IToolExecutor {
   ): Promise<ToolResult> {
     const started = Date.now();
     const timestamp = new Date().toISOString();
-    const execContext: ToolExecutionContext = context ?? { toolName };
+    const execContext: ToolExecutionContext = { ...context, toolName };
 
     // 1. Tool Resolution
     const tool = this.registry.get(toolName);
@@ -68,7 +69,15 @@ export class ToolExecutor implements IToolExecutor {
     }
 
     // 3. Authorization Boundary Check
-    const isAuthorized = await this.policy.canExecute(tool, execContext);
+    let input: unknown;
+    let isAuthorized = false;
+    try {
+      // Retain a private snapshot across the asynchronous human review boundary.
+      input = structuredClone(inputParseResult.data);
+      isAuthorized = await this.policy.canExecute(tool, execContext, input);
+    } catch {
+      // An unavailable policy or uncopyable argument must never grant access.
+    }
     if (!isAuthorized) {
       return {
         toolName,
@@ -97,26 +106,28 @@ export class ToolExecutor implements IToolExecutor {
     // 5. Tool Execution (Isolated Try/Catch)
     let rawOutput: unknown;
     try {
-      const execResult = await tool.execute(inputParseResult.data, execContext);
+      const execResult = await tool.execute(input, execContext);
       if (!execResult.ok) {
         return {
           toolName,
           success: false,
-          error: execResult.error,
+          error: this.policy.isExternal?.(tool)
+            ? ToolError.executionFailed(toolName, "External tool failed")
+            : execResult.error,
           durationMs: Math.max(0, Date.now() - started),
           timestamp,
         };
       }
       rawOutput = execResult.value;
     } catch (err: unknown) {
-      const errorMsg = err instanceof Error ? err.message : String(err);
+      const errorMsg = this.policy.isExternal?.(tool) ? "External tool failed" : err instanceof Error ? err.message : String(err);
       return {
         toolName,
         success: false,
         error: ToolError.executionFailed(
           toolName,
           `Unhandled exception executing tool '${toolName}': ${errorMsg}`,
-          err,
+          this.policy.isExternal?.(tool) ? undefined : err,
         ),
         durationMs: Math.max(0, Date.now() - started),
         timestamp,
@@ -146,6 +157,13 @@ export class ToolExecutor implements IToolExecutor {
     }
 
     // 7. Successful Tool Execution Result
+    if (this.policy.allowOutput && !this.policy.allowOutput(execContext, rawOutput)) {
+      return {
+        toolName, success: false,
+        error: ToolError.unauthorized(toolName, "Output blocked by policy"),
+        durationMs: Math.max(0, Date.now() - started), timestamp,
+      };
+    }
     return {
       toolName,
       success: true,

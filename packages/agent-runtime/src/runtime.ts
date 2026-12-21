@@ -122,6 +122,13 @@ export class AgentRuntime {
         await this.hooks.onStep(state, decision.action, observation);
       }
 
+      if (observation.policyDenied && !abortSignal?.aborted) {
+        const reason = observation.error ?? "Tool blocked by policy";
+        state.markFailed(reason);
+        await this.hooks?.onFail?.(state, reason);
+        break;
+      }
+
       // 7. Check cancellation immediately post-action
       if (abortSignal?.aborted) {
         const reason =

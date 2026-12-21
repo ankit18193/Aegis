@@ -3,7 +3,7 @@
  * Defines the execution boundary between the agent planner and internal executors.
  */
 
-import type { Result } from "@aegis/types";
+import type { Result, RunId, TaskId } from "@aegis/types";
 import { ok } from "@aegis/types";
 
 export interface AgentAction {
@@ -12,6 +12,7 @@ export interface AgentAction {
 }
 
 export interface Observation {
+  readonly policyDenied?: boolean;
   readonly actionName: string;
   readonly success: boolean;
   readonly data?: Record<string, unknown> | string | number | boolean | null | undefined;
@@ -25,8 +26,15 @@ export interface ActionExecutionError {
   readonly message: string;
 }
 
+export interface ActionContext {
+  readonly toolName: string;
+  readonly runId?: RunId | undefined;
+  readonly taskId?: TaskId | undefined;
+  readonly abortSignal?: AbortSignal | undefined;
+}
+
 export interface IActionExecutor {
-  execute(action: AgentAction): Promise<Result<Observation, ActionExecutionError>>;
+  execute(action: AgentAction, context?: ActionContext): Promise<Result<Observation, ActionExecutionError>>;
 }
 
 /**

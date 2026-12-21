@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { AllowAllAuthorizationPolicy } from "../tools/authorization.js";
 import { ToolExecutor } from "../tools/executor.js";
 import { ToolRegistry } from "../tools/registry.js";
 
@@ -117,7 +118,7 @@ describe("McpToolAdapter", () => {
     const regRes = registry.register(adapterRes.value);
     expect(regRes.ok).toBe(true);
 
-    const executor = new ToolExecutor(registry);
+    const executor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
     const execResult = await executor.execute("mcp_math_add", { x: 20, y: 22 });
 
     expect(execResult.success).toBe(true);
@@ -159,7 +160,7 @@ describe("McpToolAdapter", () => {
 
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
-    const executor = new ToolExecutor(registry);
+    const executor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
 
     const execResult = await executor.execute("mcp_failing_fail", {});
     expect(execResult.success).toBe(false);
@@ -184,7 +185,7 @@ describe("McpToolAdapter", () => {
 
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
-    const executor = new ToolExecutor(registry);
+    const executor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
 
     const execResult = await executor.execute("mcp_timeout_srv_slow", {});
     expect(execResult.success).toBe(false);

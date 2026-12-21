@@ -202,7 +202,7 @@ describe("Tool System & Agent Runtime End-to-End Integration", () => {
     };
     registry.register(mockAuthTool);
 
-    const toolExecutor = new ToolExecutor(registry);
+    const toolExecutor = new ToolExecutor(registry, new ConfigurableAuthorizationPolicy({ allowedTools: ["auth_service"] }));
     const actionExecutor = new ToolActionExecutor(toolExecutor);
 
     const planner = new DeterministicPlanner((state: AgentState) => {

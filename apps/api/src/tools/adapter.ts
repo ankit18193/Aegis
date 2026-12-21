@@ -22,7 +22,10 @@ export class ToolActionExecutor implements IActionExecutor {
   ): Promise<Result<Observation, ActionExecutionError>> {
     const execContext: ToolExecutionContext = context ?? { toolName: action.name };
 
-    const toolResult = await this.executor.execute(action.name, action.payload, execContext);
+    // Dependency results belong to the workflow, never to a registered capability.
+    const payload = { ...action.payload };
+    delete payload["_dependencyOutputs"];
+    const toolResult = await this.executor.execute(action.name, payload, execContext);
 
     if (toolResult.success) {
       // Strictly sanitize the persisted observation copy
@@ -48,6 +51,7 @@ export class ToolActionExecutor implements IActionExecutor {
     return ok({
       actionName: action.name,
       success: false,
+      ...(toolResult.error?.code === "UNAUTHORIZED_TOOL" ? { policyDenied: true } : {}),
       error: errorMessage,
       durationMs: toolResult.durationMs,
       timestamp: toolResult.timestamp,

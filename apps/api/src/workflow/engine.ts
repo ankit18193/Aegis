@@ -180,7 +180,7 @@ export class WorkflowEngine implements IWorkflowEngine {
 
           // Execute task via boundary
           const execOutput = await this.taskExecutor.execute(
-            inputResult.value,
+            { ...inputResult.value, runId: run.id },
             context?.abortSignal,
           );
 

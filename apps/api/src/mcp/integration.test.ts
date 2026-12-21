@@ -13,6 +13,7 @@ import { AgentState } from "../agent/state.js";
 import { InMemoryRunRepository } from "../repositories/inMemoryRunRepository.js";
 import { AgentRunService } from "../services/agentRunService.js";
 import { ToolActionExecutor } from "../tools/adapter.js";
+import { AllowAllAuthorizationPolicy } from "../tools/authorization.js";
 import { ToolExecutor } from "../tools/executor.js";
 import { ToolRegistry } from "../tools/registry.js";
 
@@ -155,7 +156,7 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
 
-    const toolExecutor = new ToolExecutor(registry);
+    const toolExecutor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
     const actionExecutor = new ToolActionExecutor(toolExecutor);
 
     // Planner executes mcp_calc_multiply then completes
@@ -218,7 +219,7 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
 
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
-    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry));
+    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry, new AllowAllAuthorizationPolicy()));
 
     const planner = new DeterministicPlanner((state: AgentState) => {
       if (state.iteration === 0) {
@@ -273,7 +274,7 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
 
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
-    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry));
+    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry, new AllowAllAuthorizationPolicy()));
 
     const planner = new DeterministicPlanner((state: AgentState) => {
       if (state.iteration === 0) {
@@ -326,7 +327,7 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
 
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
-    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry));
+    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry, new AllowAllAuthorizationPolicy()));
 
     const planner = new DeterministicPlanner((state: AgentState) => {
       if (state.iteration === 0) {
@@ -376,7 +377,7 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
 
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
-    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry));
+    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry, new AllowAllAuthorizationPolicy()));
 
     const controller = new AbortController();
 
@@ -453,7 +454,7 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
     await manager.initialize();
     expect(registry.has("mcp_crash_srv_crash")).toBe(true);
 
-    const toolExecutor = new ToolExecutor(registry);
+    const toolExecutor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
     const actionExecutor = new ToolActionExecutor(toolExecutor);
 
     // Call crash tool
@@ -509,7 +510,7 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
 
-    const toolExecutor = new ToolExecutor(registry);
+    const toolExecutor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
     const actionExecutor = new ToolActionExecutor(toolExecutor);
 
     const repository = new InMemoryRunRepository(true);

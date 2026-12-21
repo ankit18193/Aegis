@@ -42,6 +42,7 @@ export interface WorkflowDefinition {
  * Combines declared static input with canonical outputs of upstream completed dependencies.
  */
 export interface TaskExecutionInput {
+  readonly runId?: RunId | undefined;
   readonly taskId: TaskId;
   readonly name: string;
   readonly description: string;

@@ -2,7 +2,7 @@ import { err, ok } from "@aegis/types";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { ConfigurableAuthorizationPolicy } from "./authorization.js";
+import { AllowAllAuthorizationPolicy, ConfigurableAuthorizationPolicy } from "./authorization.js";
 import { ToolError } from "./errors.js";
 import { ToolExecutor } from "./executor.js";
 import { ToolRegistry } from "./registry.js";
@@ -12,7 +12,7 @@ import type { Tool } from "./tool.js";
 describe("ToolExecutor & Validation Pipeline", () => {
   it("returns TOOL_NOT_FOUND when tool is not registered", async () => {
     const registry = new ToolRegistry();
-    const executor = new ToolExecutor(registry);
+    const executor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
 
     const result = await executor.execute("unregistered", { any: "data" });
     expect(result.success).toBe(false);
@@ -32,7 +32,7 @@ describe("ToolExecutor & Validation Pipeline", () => {
     };
     registry.register(strictTool as Tool);
 
-    const executor = new ToolExecutor(registry);
+    const executor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
 
     // 1. Invalid input: missing field
     const res1 = await executor.execute("strict_echo", {});
@@ -90,7 +90,7 @@ describe("ToolExecutor & Validation Pipeline", () => {
     };
     registry.register(tool as Tool);
 
-    const executor = new ToolExecutor(registry);
+    const executor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
     const result = await executor.execute("valid_tool", { text: "hello world" });
 
     expect(result.success).toBe(true);
@@ -111,7 +111,7 @@ describe("ToolExecutor & Validation Pipeline", () => {
     };
     registry.register(tool);
 
-    const executor = new ToolExecutor(registry);
+    const executor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
     const result = await executor.execute("failing_tool", {});
 
     expect(result.success).toBe(false);
@@ -132,7 +132,7 @@ describe("ToolExecutor & Validation Pipeline", () => {
     };
     registry.register(tool);
 
-    const executor = new ToolExecutor(registry);
+    const executor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
     const result = await executor.execute("throwing_tool", {});
 
     expect(result.success).toBe(false);
@@ -154,7 +154,7 @@ describe("ToolExecutor & Validation Pipeline", () => {
     };
     registry.register(tool);
 
-    const executor = new ToolExecutor(registry);
+    const executor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
     const result = await executor.execute("corrupt_output_tool", {});
 
     expect(result.success).toBe(false);
@@ -173,7 +173,7 @@ describe("ToolExecutor & Validation Pipeline", () => {
     };
     registry.register(tool);
 
-    const executor = new ToolExecutor(registry);
+    const executor = new ToolExecutor(registry, new AllowAllAuthorizationPolicy());
     const controller = new AbortController();
     controller.abort("User cancelled before tool start");
 

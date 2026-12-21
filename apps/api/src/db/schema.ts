@@ -80,6 +80,7 @@ export const tasksTable = pgTable(
     output: text("output"),
     error: text("error"),
     dependencies: jsonb("dependencies").$type<string[]>(),
+    input: jsonb("input").$type<string | Record<string, unknown>>(),
     leaseId: text("lease_id"),
     leaseUntil: timestamp("lease_until", { withTimezone: true, mode: "string" }),
     leaseExpiredAt: timestamp("lease_expired_at", { withTimezone: true, mode: "string" }),

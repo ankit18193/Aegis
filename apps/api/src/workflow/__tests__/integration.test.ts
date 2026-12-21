@@ -50,6 +50,7 @@ import { InMemoryRunRepository } from "../../repositories/inMemoryRunRepository.
 import { AgentRunService } from "../../services/agentRunService.js";
 import { InProcessExecutionDispatcher } from "../../services/executionDispatcher.js";
 import { ToolActionExecutor } from "../../tools/adapter.js";
+import { ConfigurableAuthorizationPolicy } from "../../tools/authorization.js";
 import { registerBuiltinTools } from "../../tools/builtins/index.js";
 import { ToolExecutor } from "../../tools/executor.js";
 import { ToolRegistry } from "../../tools/registry.js";
@@ -687,7 +688,7 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
       const registry = new ToolRegistry();
       registry.register(adapterRes.value);
 
-      const toolExecutor = new ToolExecutor(registry);
+      const toolExecutor = new ToolExecutor(registry, new ConfigurableAuthorizationPolicy({ allowedTools: [adapterRes.value.name] }));
       const actionExecutor = new ToolActionExecutor(toolExecutor);
       const taskExecutor = new WorkflowTaskExecutor({ actionExecutor });
       const mcpEngine = new WorkflowEngine({ taskExecutor });

@@ -16,6 +16,7 @@ import { InMemoryRunRepository } from "./repositories/inMemoryRunRepository.js";
 import { PostgresRunEventReplayRepository } from "./repositories/postgresRunEventReplayRepository.js";
 import { PostgresRunRepository } from "./repositories/postgresRunRepository.js";
 import type { IRunRepository } from "./repositories/runRepository.js";
+import { registerApprovalRoutes } from "./routes/approvals.js";
 import { registerEvaluationRoutes } from "./routes/evaluations.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerRunRoutes } from "./routes/runs.js";
@@ -28,11 +29,15 @@ import {
   SseTransportManager,
 } from "./sse/index.js";
 import { ToolActionExecutor } from "./tools/adapter.js";
+import { ToolApprovals } from "./tools/approvals.js";
 import { registerBuiltinTools } from "./tools/builtins/index.js";
 import { ToolExecutor } from "./tools/executor.js";
 import { type IToolRegistry, ToolRegistry } from "./tools/registry.js";
+import { loadToolSecurityConfig, securityConfigSchema, ToolSecurityPolicy, type ToolSecurityConfig } from "./tools/securityPolicy.js";
 
 export interface BuildAppOptions {
+  toolPolicy?: ToolSecurityConfig;
+  approvalToken?: string;
   logger?: Logger | undefined;
   corsOrigin?: string | string[] | undefined;
   runRepository?: IRunRepository | undefined;
@@ -54,6 +59,12 @@ export interface BuildAppOptions {
  */
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const config = loadApiConfig();
+  const policy = securityConfigSchema.parse(options.toolPolicy ?? loadToolSecurityConfig(process.env["AEGIS_TOOL_POLICY"]));
+  const token = options.approvalToken ?? process.env["AEGIS_APPROVAL_TOKEN"];
+  if (token !== undefined && token !== "" && !/^[!-~]{32,256}$/.test(token)) {
+    throw new Error("AEGIS_APPROVAL_TOKEN must contain 32–256 printable non-space ASCII characters");
+  }
+  const approvals = token ? new ToolApprovals(policy.timeoutMs) : undefined;
   const logger = options.logger ?? createLogger(config.logLevel as Parameters<typeof createLogger>[0], {
     service: "api",
   });
@@ -75,6 +86,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   // Register error and 404 handlers
   registerErrorHandlers(app, logger);
+  if (approvals && token) {
+    registerApprovalRoutes(app, approvals, token);
+    app.addHook("preClose", (done) => { approvals.close(); done(); });
+  }
 
   // Resolve repository & service dependencies
   let repository = options.runRepository;
@@ -132,7 +147,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   let runService = options.runService;
   if (!runService) {
-    const toolExecutor = new ToolExecutor(toolRegistry);
+    const toolExecutor = new ToolExecutor(toolRegistry, new ToolSecurityPolicy(policy, approvals, logger));
     const actionExecutor = new ToolActionExecutor(toolExecutor);
 
     runService = new AgentRunService(repository, logger, {

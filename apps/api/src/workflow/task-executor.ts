@@ -106,21 +106,17 @@ export class WorkflowTaskExecutor implements ITaskExecutor {
               ? { value: rawPayload }
               : {};
 
-        // Inject dependency outputs into payload if not already present
-        const mergedPayload: Record<string, unknown> = {
-          ...payload,
-          _dependencyOutputs: input.dependencyOutputs,
-        };
-
         const execResult = await this.actionExecutor.execute({
           name: actionName,
-          payload: mergedPayload,
-        });
+          // Trusted workflow executors consume upstream results. The tool adapter
+          // removes this reserved field before crossing the registry boundary.
+          payload: { ...payload, _dependencyOutputs: input.dependencyOutputs },
+        }, {toolName: actionName, runId: input.runId, taskId: input.taskId, abortSignal});
 
         if (this.onToolInvoked) {
           await this.onToolInvoked(
             actionName,
-            sanitizePayload(mergedPayload),
+            execResult.ok && execResult.value.success ? sanitizePayload(payload) : undefined,
             execResult.ok && execResult.value.success ? execResult.value.data : undefined,
             !execResult.ok ? execResult.error.message : execResult.value.error,
             input.taskId,
@@ -165,7 +161,7 @@ export class WorkflowTaskExecutor implements ITaskExecutor {
       }
 
       // 3. Agent Runtime loop execution
-      const runtime = this.agentRuntime ?? this.createDefaultAgentRuntime(input);
+      const runtime = this.agentRuntime ?? this.createDefaultAgentRuntime(input, abortSignal);
 
       const syntheticRunId = toRunId(`task-run-${input.taskId}`);
       const goal = input.description && input.description.trim() !== ""
@@ -254,7 +250,7 @@ export class WorkflowTaskExecutor implements ITaskExecutor {
     return false;
   }
 
-  private createDefaultAgentRuntime(input: TaskExecutionInput): AgentRuntime {
+  private createDefaultAgentRuntime(input: TaskExecutionInput, abortSignal?: AbortSignal): AgentRuntime {
     const shouldUsePlanner = this.isAgentTask(input);
     const planner =
       shouldUsePlanner && this.planner
@@ -280,12 +276,18 @@ export class WorkflowTaskExecutor implements ITaskExecutor {
 
     const executor: IActionExecutor = this.actionExecutor ?? new DefaultActionExecutor();
 
-    return new AgentRuntime(planner, executor, this.policy, {
+    // Bind identity from the workflow, never from planner-controlled arguments.
+    const scoped: IActionExecutor = {
+      execute: action => executor.execute(action, {
+        toolName: action.name, runId: input.runId, taskId: input.taskId, abortSignal,
+      }),
+    };
+    return new AgentRuntime(planner, scoped, this.policy, {
       onStep: async (_state, action, observation) => {
         if (this.onToolInvoked) {
           await this.onToolInvoked(
             action.name,
-            sanitizePayload(action.payload),
+            observation.success ? sanitizePayload(action.payload) : undefined,
             observation.data,
             observation.error,
             input.taskId,

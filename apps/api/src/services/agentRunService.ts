@@ -4,6 +4,7 @@
  * AgentRuntime, the pure ExecutionRun aggregate, and IRunRepository.
  */
 
+import { inspectContent } from "@aegis/agent-runtime";
 import type {
   ApiErrorResponse,
   CancelRunRequest,
@@ -152,6 +153,9 @@ export class AgentRunService {
   }
 
   async createRun(request: CreateRunRequest): Promise<Result<CreateRunResponse, ApiErrorResponse>> {
+    if (inspectContent(request)) {
+      return err(createApiError("VALIDATION_ERROR", "Execution input blocked by policy."));
+    }
     const now = new Date().toISOString();
     runSequence += 1;
     const newId = toRunId(`run-${Date.now().toString().slice(-4)}-${runSequence.toString()}`);
@@ -223,7 +227,6 @@ export class AgentRunService {
 
     this.logger?.info("Execution run created", {
       runId: runDto.id,
-      goal: runDto.goal,
       taskCount: runDto.tasks.length,
     });
 
