@@ -10,12 +10,14 @@ import { ConnectionStatus } from "../../execution/components/ConnectionStatus";
 import { useExecutionStream } from "../../execution/hooks/useExecutionStream";
 import { TaskCard } from "../../tasks/components/TaskCard";
 import { TaskDetailDrawer } from "../../tasks/components/TaskDetailDrawer";
+import { EvaluationPanel } from "../components/EvaluationPanel";
 import { RunHeader } from "../components/RunHeader";
 import { RunProgress } from "../components/RunProgress";
 import { RunResultView } from "../components/RunResultView";
 import { SimulationControls } from "../components/SimulationControls";
 import { WorkflowProgress } from "../components/WorkflowProgress";
 import { useRun } from "../hooks/useRun";
+import { isMockEnabled } from "../services/runService";
 import type { TaskSummary } from "../types";
 
 export const RunWorkspace: React.FC = () => {
@@ -103,6 +105,9 @@ export const RunWorkspace: React.FC = () => {
       <div className="flex-1 p-4 sm:p-6 space-y-6 max-w-5xl">
         {/* Run Result Output (when run has finished) */}
         {run.result ? <RunResultView result={run.result} /> : null}
+        {!isMockEnabled() && ["completed", "failed", "cancelled"].includes(run.status) ? (
+          <EvaluationPanel key={run.id} run={run} />
+        ) : null}
 
         {/* Workflow Progression Stepper */}
         <WorkflowProgress
