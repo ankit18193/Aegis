@@ -8,6 +8,8 @@ import {
   DEFAULT_EXECUTION_POLICY,
   DefaultActionExecutor,
   DeterministicPlanner,
+  inspectContent,
+  loadToolSecurityConfig,
 } from "@aegis/agent-runtime";
 import type {
   ITaskExecutor,
@@ -15,6 +17,7 @@ import type {
   TaskExecutionContext,
   TaskExecutionResult,
 } from "@aegis/contracts";
+import { ok } from "@aegis/types";
 
 import {
   mapAgentOutcomeToResult,
@@ -48,7 +51,22 @@ export class TaskExecutor implements ITaskExecutor {
       new DeterministicPlanner([
         { type: "complete", summary: "Default deterministic completion" },
       ]);
-    this.executor = options.executor ?? new DefaultActionExecutor();
+    const delegate = options.executor ?? new DefaultActionExecutor();
+    const security = loadToolSecurityConfig(process.env["AEGIS_TOOL_POLICY"]);
+    const restricted = new Set([...(security.deny ?? []), ...(security.requireApproval ?? [])]);
+    // Workers have no operator approval channel. External actions stay on the API.
+    this.executor = {
+      execute: async (action) => {
+        if (["echo", "noop", "calculate"].includes(action.name) && !restricted.has(action.name) && !inspectContent(action.payload)) {
+          const result = await delegate.execute(action);
+          if (!inspectContent(result.ok ? result.value : result.error)) return result;
+        }
+        return ok({
+          actionName: action.name, success: false, policyDenied: true,
+          error: "Worker action blocked by policy", durationMs: 0, timestamp: new Date().toISOString(),
+        });
+      },
+    };
     this.policy = options.policy ?? DEFAULT_EXECUTION_POLICY;
 
     if (options.runtimeFactory) {
@@ -65,6 +83,10 @@ export class TaskExecutor implements ITaskExecutor {
   ): Promise<TaskExecutionResult> {
     const request = mapAssignmentToExecutionRequest(assignment, context);
     const state = mapRequestToAgentState(request);
+    if (inspectContent(request.goal) || inspectContent(request.context)) {
+      state.markFailed("Worker task input blocked by policy");
+      return mapAgentOutcomeToResult(state, context);
+    }
 
     try {
       const runResult = await this.runtime.run(state, abortSignal);
