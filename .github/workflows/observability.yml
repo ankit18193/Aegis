@@ -37,7 +37,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @aegis/logger build
-      - run: docker compose up -d observability
+      - run: docker compose up -d --wait --wait-timeout 120 observability
       - run: node observability/smoke.mjs
       - if: failure()
         run: docker compose logs --tail 100 observability

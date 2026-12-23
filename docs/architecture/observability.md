@@ -7,7 +7,7 @@ The API and worker emit one JSON object per console log line. Within an active s
 Start the optional local [Grafana stack](https://github.com/grafana/docker-otel-lgtm) and check it with synthetic data from the built logger.
 
 ```sh
-docker compose --profile observability up -d observability
+docker compose --profile observability up -d --wait observability
 pnpm --filter @aegis/logger build
 node observability/smoke.mjs
 ```

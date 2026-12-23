@@ -7,9 +7,18 @@ import { observe, startTelemetry, traceHeaders } from "../packages/logger/dist/i
 const grafana = "http://127.0.0.1:3001/api";
 const proxy = "/datasources/proxy/uid/";
 async function get(path) {
-  const response = await fetch(grafana + path, { signal: AbortSignal.timeout(5000) });
-  if (!response.ok) throw new Error(path + " returned " + response.status);
-  return response.json();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(grafana + path, {
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(path + " returned " + response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 async function eventually(check) {
   const deadline = Date.now() + 90000;
@@ -23,6 +32,7 @@ async function eventually(check) {
   }
 }
 
+console.log("Checking Grafana provisioning");
 const { dashboard } = await eventually(() => get("/dashboards/uid/aegis-execution"));
 assert.equal(dashboard.panels.length, 4);
 // Keep synthetic data and credentials local even if the shell has an OTLP configuration.
@@ -43,6 +53,7 @@ try {
         (value) => !value,
       );
     });
+  console.log("Sending two OTLP samples");
   await emit();
   // The rate panels need at least two distinct metric exports.
   await sleep(11500);
@@ -51,6 +62,7 @@ try {
   await stop();
 }
 assert.match(traceId ?? "", /^[a-f0-9]{32}$/);
+console.log("Checking Tempo for trace", traceId);
 await eventually(async () => {
   const trace = await get(proxy + "tempo/api/traces/" + traceId);
   assert.ok(JSON.stringify(trace).includes("aegis.task.retry"), "Missing retry span");
