@@ -19,6 +19,8 @@ import { InProcessExecutionDispatcher } from "../../../services/executionDispatc
 import { KafkaClientManager } from "../client.js";
 import { KafkaEventPublisher } from "../publisher.js";
 
+import { liveTopic } from "./liveTopic.js";
+
 async function isKafkaBrokerAvailable(
   host = "127.0.0.1",
   port = 9092,
@@ -236,13 +238,8 @@ describe("End-to-End Event Backbone Integration (Phase 10C — Commit 5)", () =>
     }
   });
 
-  it("optional live broker test: publishes to live Kafka if broker port 9092 is available", async () => {
-    const isLive = await isKafkaBrokerAvailable("127.0.0.1", 9092);
-    if (!isLive) {
-      // Skips cleanly when broker is not running locally (hermetic parity)
-      expect(true).toBe(true);
-      return;
-    }
+  it("publishes a run event to an isolated Kafka topic", async ({ skip, onTestFinished }) => {
+    if (!(await isKafkaBrokerAvailable())) skip("Kafka is unavailable");
 
     const clientManager = new KafkaClientManager({
       config: loadKafkaConfig({
@@ -251,9 +248,18 @@ describe("End-to-End Event Backbone Integration (Phase 10C — Commit 5)", () =>
       }),
     });
 
+    const topic = liveTopic();
+    const cleanup = await topic.create(clientManager.getKafka());
     const livePublisher = new KafkaEventPublisher({
       producer: clientManager.getProducer(),
-      topic: "aegis.events",
+      topic: topic.name,
+    });
+    onTestFinished(async () => {
+      try {
+        await livePublisher.disconnect();
+      } finally {
+        await cleanup();
+      }
     });
 
     const connectRes = await livePublisher.connect();
@@ -281,10 +287,9 @@ describe("End-to-End Event Backbone Integration (Phase 10C — Commit 5)", () =>
     const pubRes = await livePublisher.publish(envelope);
     expect(pubRes.ok).toBe(true);
     if (pubRes.ok) {
-      expect(pubRes.value.topic).toBe("aegis.events");
+      expect(pubRes.value.topic).toBe(topic.name);
       expect(pubRes.value.partition).toBeGreaterThanOrEqual(0);
+      expect(pubRes.value.offset).toBe("0");
     }
-
-    await livePublisher.disconnect();
   });
 });
