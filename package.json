@@ -11,6 +11,8 @@
   },
   "packageManager": "pnpm@12.4.2",
   "scripts": {
+    "benchmark": "tsc -b apps/api apps/worker && node performance/run.mjs",
+    "benchmark:test": "tsc -b apps/api apps/worker && node --test performance/load.test.mjs",
     "build": "pnpm -r build",
     "clean": "pnpm -r clean",
     "db:migrate": "pnpm --filter @aegis/api db:migrate",
