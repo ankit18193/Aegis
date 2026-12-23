@@ -26,9 +26,7 @@ export interface TaskReadinessReport {
 /**
  * Purely evaluates task readiness without altering any task status or aggregate state.
  */
-export function evaluateTaskReadiness(
-  tasks: readonly TaskEntity[],
-): TaskReadinessReport {
+export function evaluateTaskReadiness(tasks: readonly TaskEntity[]): TaskReadinessReport {
   const tasksById = new Map<string, TaskEntity>();
   for (const t of tasks) {
     tasksById.set(t.id, t);

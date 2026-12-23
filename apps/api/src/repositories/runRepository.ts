@@ -151,4 +151,3 @@ export interface IRunRepository {
     outboxRecords?: readonly CreateOutboxRecord[],
   ): Promise<Result<Task, RecoveryError>>;
 }
-

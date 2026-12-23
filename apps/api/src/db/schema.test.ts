@@ -43,4 +43,3 @@ describe("Database Schema Definitions", () => {
     expect(outboxEventsTable.createdAt).toBeDefined();
   });
 });
-

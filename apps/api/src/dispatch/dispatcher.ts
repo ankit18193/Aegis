@@ -59,10 +59,7 @@ export class TaskDispatcher implements ITaskDispatcher {
     this.logger = options.logger;
   }
 
-  public async dispatch(
-    task: Task,
-    options?: DispatchOptions,
-  ): Promise<DispatchResult> {
+  public async dispatch(task: Task, options?: DispatchOptions): Promise<DispatchResult> {
     const effectiveRunId = options?.runId ?? runId(`run-${task.id}`);
 
     // 1. Query live worker snapshot from control-plane presence registry

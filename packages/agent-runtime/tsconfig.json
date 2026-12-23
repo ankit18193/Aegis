@@ -10,8 +10,5 @@
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"],
-  "references": [
-    { "path": "../foundation" },
-    { "path": "../types" }
-  ]
+  "references": [{ "path": "../foundation" }, { "path": "../types" }]
 }

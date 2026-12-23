@@ -1,10 +1,6 @@
 import crypto from "node:crypto";
 
-import type {
-  TaskExecutionError,
-  TaskExecutionResult,
-  TaskResultEnvelope,
-} from "@aegis/contracts";
+import type { TaskExecutionError, TaskExecutionResult, TaskResultEnvelope } from "@aegis/contracts";
 import {
   createTaskExecutionError,
   taskExecutionResultSchema,

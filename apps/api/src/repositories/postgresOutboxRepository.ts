@@ -26,7 +26,9 @@ import type {
   OutboxRecord,
 } from "./outboxRepository.js";
 
-type DrizzleTransaction = Parameters<Parameters<PostgresJsDatabase<typeof schema>["transaction"]>[0]>[0];
+type DrizzleTransaction = Parameters<
+  Parameters<PostgresJsDatabase<typeof schema>["transaction"]>[0]
+>[0];
 type DbOrTx = PostgresJsDatabase<typeof schema> | DrizzleTransaction;
 
 function mapRowToOutboxRecord(row: OutboxEventRecord): OutboxRecord {
@@ -57,10 +59,7 @@ export class PostgresOutboxRepository implements IOutboxRepository {
    * Persists outbox records. When tx is provided, executes within the caller's transaction.
    * Lock 2: State mutation + outbox insert in single transaction.
    */
-  async insert(
-    records: readonly CreateOutboxRecord[],
-    tx?: DbOrTx,
-  ): Promise<void> {
+  async insert(records: readonly CreateOutboxRecord[], tx?: DbOrTx): Promise<void> {
     if (records.length === 0) {
       return;
     }
@@ -109,10 +108,7 @@ export class PostgresOutboxRepository implements IOutboxRepository {
           or(
             and(
               eq(outboxEventsTable.status, "pending"),
-              or(
-                isNull(outboxEventsTable.lockedUntil),
-                lte(outboxEventsTable.lockedUntil, nowIso),
-              ),
+              or(isNull(outboxEventsTable.lockedUntil), lte(outboxEventsTable.lockedUntil, nowIso)),
             ),
             and(
               eq(outboxEventsTable.status, "publishing"),
@@ -184,11 +180,7 @@ export class PostgresOutboxRepository implements IOutboxRepository {
    * If nextAttemptAt is provided, transitions back to 'pending' with backoff lock;
    * otherwise marks as permanently 'failed'.
    */
-  async markFailed(
-    id: OutboxEventId,
-    error: string,
-    nextAttemptAt?: Date,
-  ): Promise<void> {
+  async markFailed(id: OutboxEventId, error: string, nextAttemptAt?: Date): Promise<void> {
     const rawId = id as string;
     const targetStatus = nextAttemptAt ? "pending" : "failed";
     const lockedUntil = nextAttemptAt ? nextAttemptAt.toISOString() : null;

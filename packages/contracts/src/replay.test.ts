@@ -36,12 +36,14 @@ import {
 // Test Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
-function createSampleRunEvent(params: {
-  id?: string;
-  runIdStr?: string;
-  type?: "task_started" | "task_completed" | "run_created";
-  timestamp?: string;
-} = {}): RunEvent {
+function createSampleRunEvent(
+  params: {
+    id?: string;
+    runIdStr?: string;
+    type?: "task_started" | "task_completed" | "run_created";
+    timestamp?: string;
+  } = {},
+): RunEvent {
   const rId = params.runIdStr ? runId(params.runIdStr) : runId("run-test-100");
   const eId = params.id ? eventId(params.id) : eventId(`evt-${randomUUID()}`);
   return {
@@ -157,7 +159,9 @@ describe("Durable Replay Contracts & Cursor Semantics (Phase 13D - Commit 1)", (
       }
 
       // JSON without event ID
-      const missingIdPayload = Buffer.from(JSON.stringify({ t: "2026-01-01" })).toString("base64url");
+      const missingIdPayload = Buffer.from(JSON.stringify({ t: "2026-01-01" })).toString(
+        "base64url",
+      );
       const res2 = decodeReplayCursor(`c1:${missingIdPayload}`);
       expect(res2.ok).toBe(false);
       if (!res2.ok) {

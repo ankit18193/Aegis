@@ -405,7 +405,9 @@ export class InMemoryRunRepository implements IRunRepository {
     }
 
     return Promise.resolve(
-      err(new LeaseError("TASK_NOT_FOUND", `Task '${taskId}' not found`, taskId, workerId, leaseId)),
+      err(
+        new LeaseError("TASK_NOT_FOUND", `Task '${taskId}' not found`, taskId, workerId, leaseId),
+      ),
     );
   }
 
@@ -461,7 +463,9 @@ export class InMemoryRunRepository implements IRunRepository {
     }
 
     return Promise.resolve(
-      err(new LeaseError("TASK_NOT_FOUND", `Task '${taskId}' not found`, taskId, workerId, leaseId)),
+      err(
+        new LeaseError("TASK_NOT_FOUND", `Task '${taskId}' not found`, taskId, workerId, leaseId),
+      ),
     );
   }
 
@@ -645,9 +649,7 @@ export class InMemoryRunRepository implements IRunRepository {
       }
     }
 
-    return Promise.resolve(
-      err(new TaskNotRecoverableError(taskId, "Task does not exist")),
-    );
+    return Promise.resolve(err(new TaskNotRecoverableError(taskId, "Task does not exist")));
   }
 
   failExhaustedTask(
@@ -719,8 +721,6 @@ export class InMemoryRunRepository implements IRunRepository {
       }
     }
 
-    return Promise.resolve(
-      err(new TaskNotRecoverableError(taskId, "Task does not exist")),
-    );
+    return Promise.resolve(err(new TaskNotRecoverableError(taskId, "Task does not exist")));
   }
 }

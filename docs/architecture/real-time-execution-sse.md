@@ -79,11 +79,13 @@ Worker Execution / Domain Engine
 ## 3. Subsystem Breakdown
 
 ### Phase 13A — State Model & Event Reducer
+
 - `executionStream.types.ts`: `IExecutionStreamClient`, `ConnectionState`, `ExecutionStreamEvent`, `StreamSubscription`.
 - `execution.reducer.ts`: Pure functional event reducer updating live `Run` state and maintaining chronological events.
 - `MockExecutionStreamClient.ts`: In-memory deterministic mock for local development and testing.
 
 ### Phase 13B — SSE Wire Framing & Fastify Transport Foundation
+
 - `sse.ts`: Canonical transport contracts (`SseTransportEnvelope`, `SseConnectedEnvelope`, `SseExecutionEnvelope`, `SseClosedEnvelope`, `SseErrorEnvelope`, `SseHeartbeatEnvelope`).
 - `sseSerializer.ts`: Deterministic encoding/parsing adhering strictly to WHATWG/W3C SSE framing specifications.
 - `sseConnection.ts`: Connection lifecycle manager with backpressure handling and keep-alive heartbeats.
@@ -91,12 +93,14 @@ Worker Execution / Domain Engine
 - `fastifySseTransport.ts`: Route handler for `GET /api/v1/stream/transport?runId=<runId>`.
 
 ### Phase 13C — Live Event Gateway & Console Client
+
 - `sseAdapter.ts`: Adapter translating Kafka domain envelopes into SSE transport envelopes with identity preservation.
 - `sseEventGateway.ts`: API service bridge consuming Kafka execution events and invoking `transportManager.broadcastToRun()`.
 - `SseExecutionStreamClient.ts`: Browser `EventSource` client implementing `IExecutionStreamClient` with multiplexing, deduplication, and error recovery.
 - `streamClientService.ts`: Dynamic service providing `SseExecutionStreamClient` by default with fallback to `MockExecutionStreamClient` in test environments.
 
 ### Phase 13D — Durable Replay & Console Integration
+
 - `replay.ts`: Replay request/result schemas, compound `(timestamp, id)` cursor codecs, error contracts, and repository interfaces.
 - `PostgresRunEventReplayRepository.ts`: Production PostgreSQL replay repository with compound keyset pagination, limit + 1 boundary detection, and cross-run cursor rejection.
 - `InMemoryRunEventReplayRepository.ts`: In-memory implementation of replay repository for deterministic testing and local offline runs.
@@ -106,6 +110,7 @@ Worker Execution / Domain Engine
 - `execution.reducer.ts`: `RECONCILE_STATE` action supporting authoritative snapshot merging with event deduplication and terminal state protection.
 
 ### Phase 13E — End-to-End Streaming Hardening
+
 - `sseConnection.ts`: Connection lifecycle safety, slow-consumer backpressure timeout (5,000ms) with proactive socket eviction, event listener cleanup on stream abort, and immediate buffer memory reclamation (`clearBuffer()`, `disableBuffering()`).
 - `sseReplayCoordinator.ts`: Continuous while-loop buffer draining to capture concurrent in-flight arrivals, boundary deduplication across multi-page replay windows, prevention of silent success on drain/overflow failures, and strict cross-run replay lockout.
 - `sseTransportManager.ts`: Robust multi-connection teardown using `Promise.allSettled`, cross-run broadcast leakage prevention.
@@ -121,6 +126,7 @@ Worker Execution / Domain Engine
 ## 4. Operational Guarantees & Known Limitations
 
 ### Core Operational Guarantees
+
 1. **Durable Authority**: PostgreSQL is the single source of truth for execution state. Transport failures or dropped SSE connections never alter run status, fail worker tasks, or corrupt event streams.
 2. **Terminal State Monotonicity**: Once a run or task transitions to a terminal state (`completed`, `failed`, `cancelled`), neither delayed out-of-order events nor stale database replica reconciliation snapshots can revert it back to an active state.
 3. **Lossless Replay Catch-Up**: Clients reconnecting with a valid `Last-Event-ID` compound cursor `(timestamp, id)` receive all intervening historical events followed by all buffered live events in strict chronological order without duplicates.
@@ -129,6 +135,7 @@ Worker Execution / Domain Engine
 6. **Graceful Teardown**: Server shutdown cleanly terminates all active SSE connections using `Promise.allSettled`, ensuring all streams emit closed frames and release memory without hanging sockets or unhandled rejections.
 
 ### Explicit Operational Limitations
+
 1. **Node-Local In-Memory Replay Buffer**:
    - The live event buffer during replay catch-up is stored in process memory on the specific API server instance holding the client connection.
    - Buffer size is strictly capped at **500 events**. If a client's historical replay catch-up takes long enough that more than 500 live events arrive, the coordinator intentionally halts handoff and emits a `BUFFER_OVERFLOW` error with `reconcileRequired: true`.
@@ -166,6 +173,7 @@ Worker Execution / Domain Engine
 ## 6. Phase 13 Sign-off & Roadmap Handoff
 
 Phase 13 (Real-Time Execution Event Streaming) is **officially complete and signed off** across all 5 sub-phases:
+
 - **Phase 13A**: State Model & Event Reducer (Console state foundation).
 - **Phase 13B**: SSE Wire Framing & Fastify Transport Foundation (W3C text/event-stream).
 - **Phase 13C**: Live Event Gateway & Console Client (Kafka bridge & EventSource client).

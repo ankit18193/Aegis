@@ -15,9 +15,7 @@ export interface CreateWorkerProducerOptions {
 /**
  * Creates and configures a KafkaJS Consumer instance for the worker.
  */
-export function createWorkerKafkaConsumer(
-  options: CreateWorkerConsumerOptions,
-): Consumer {
+export function createWorkerKafkaConsumer(options: CreateWorkerConsumerOptions): Consumer {
   const { config } = options;
 
   const kafka = new Kafka({
@@ -33,9 +31,7 @@ export function createWorkerKafkaConsumer(
 /**
  * Creates and configures a KafkaJS Producer instance for the worker result reporting.
  */
-export function createWorkerKafkaProducer(
-  options: CreateWorkerProducerOptions,
-): Producer {
+export function createWorkerKafkaProducer(options: CreateWorkerProducerOptions): Producer {
   const { config } = options;
 
   const kafka = new Kafka({

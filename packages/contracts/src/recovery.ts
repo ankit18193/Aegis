@@ -176,11 +176,7 @@ export class RecoveryError extends Error {
  */
 export class TaskNotRecoverableError extends RecoveryError {
   constructor(taskId: TaskId, reason: string) {
-    super(
-      "TASK_NOT_RECOVERABLE",
-      `Task '${taskId}' is not recoverable: ${reason}`,
-      taskId,
-    );
+    super("TASK_NOT_RECOVERABLE", `Task '${taskId}' is not recoverable: ${reason}`, taskId);
     this.name = "TaskNotRecoverableError";
   }
 }

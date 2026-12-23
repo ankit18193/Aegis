@@ -34,7 +34,10 @@ export interface ActionContext {
 }
 
 export interface IActionExecutor {
-  execute(action: AgentAction, context?: ActionContext): Promise<Result<Observation, ActionExecutionError>>;
+  execute(
+    action: AgentAction,
+    context?: ActionContext,
+  ): Promise<Result<Observation, ActionExecutionError>>;
 }
 
 /**

@@ -216,9 +216,12 @@ describe("Kafka Lifecycle Subsystem", () => {
     it("times out if disconnect hangs", async () => {
       await publisher.connect();
       // Simulate hanging disconnect that never resolves
-      bundle.disconnectSpy.mockImplementationOnce(() => new Promise<void>((_resolve) => {
-        // intentional hang for timeout test
-      }));
+      bundle.disconnectSpy.mockImplementationOnce(
+        () =>
+          new Promise<void>((_resolve) => {
+            // intentional hang for timeout test
+          }),
+      );
 
       registerKafkaLifecycleHooks(app, {
         publisher,
@@ -338,9 +341,12 @@ describe("Kafka Lifecycle Subsystem", () => {
 
     it("times out if consumer stop hangs", async () => {
       await consumer.start();
-      consumerBundle.stopSpy.mockImplementationOnce(() => new Promise<void>((_resolve) => {
-        // intentional hang for timeout test
-      }));
+      consumerBundle.stopSpy.mockImplementationOnce(
+        () =>
+          new Promise<void>((_resolve) => {
+            // intentional hang for timeout test
+          }),
+      );
 
       registerKafkaConsumerLifecycleHooks(app, {
         consumer,

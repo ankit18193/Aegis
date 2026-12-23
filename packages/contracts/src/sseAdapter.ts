@@ -26,10 +26,7 @@ import {
   sseExecutionEnvelopeSchema,
   type SseExecutionEnvelope,
 } from "./sse.js";
-import {
-  taskAssignmentEnvelopeSchema,
-  type TaskAssignmentEnvelope,
-} from "./taskAssignment.js";
+import { taskAssignmentEnvelopeSchema, type TaskAssignmentEnvelope } from "./taskAssignment.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Supported Event Types
@@ -51,15 +48,12 @@ export const SUPPORTED_EXECUTION_EVENT_TYPES = [
   "run_cancelled",
 ] as const;
 
-export type SupportedExecutionEventType =
-  (typeof SUPPORTED_EXECUTION_EVENT_TYPES)[number];
+export type SupportedExecutionEventType = (typeof SUPPORTED_EXECUTION_EVENT_TYPES)[number];
 
 /**
  * Type guard verifying if an arbitrary event type string is a recognized Aegis execution event.
  */
-export function isSupportedExecutionEventType(
-  type: string,
-): type is SupportedExecutionEventType {
+export function isSupportedExecutionEventType(type: string): type is SupportedExecutionEventType {
   return (SUPPORTED_EXECUTION_EVENT_TYPES as readonly string[]).includes(type);
 }
 
@@ -68,10 +62,7 @@ export function isSupportedExecutionEventType(
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type SseAdapterErrorCode =
-  | "UNSUPPORTED_EVENT_TYPE"
-  | "MALFORMED_EVENT_PAYLOAD"
-  | "INVALID_JSON"
-  | "VALIDATION_FAILED";
+  "UNSUPPORTED_EVENT_TYPE" | "MALFORMED_EVENT_PAYLOAD" | "INVALID_JSON" | "VALIDATION_FAILED";
 
 export interface SseAdapterError {
   readonly code: SseAdapterErrorCode;
@@ -246,9 +237,7 @@ export function mapExecutionEventToSseEnvelope(
   if (typeof candidate["type"] === "string") {
     const rawType = candidate["type"];
     if (rawType === "task_assigned") {
-      return mapTaskAssignmentToSseEnvelope(
-        payload as unknown as TaskAssignmentEnvelope,
-      );
+      return mapTaskAssignmentToSseEnvelope(payload as unknown as TaskAssignmentEnvelope);
     }
     if (!isSupportedExecutionEventType(rawType)) {
       return err({
@@ -280,11 +269,7 @@ export function mapExecutionEventToSseEnvelope(
   // 6. If data property is present, check if data is a RunEvent
   if (typeof candidate["data"] === "object" && candidate["data"] !== null) {
     const innerData = candidate["data"] as Record<string, unknown>;
-    if (
-      "runId" in innerData &&
-      "severity" in innerData &&
-      "message" in innerData
-    ) {
+    if ("runId" in innerData && "severity" in innerData && "message" in innerData) {
       return mapRunEventToSseEnvelope(innerData as unknown as RunEvent);
     }
   }

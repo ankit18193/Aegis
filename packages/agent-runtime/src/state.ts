@@ -9,12 +9,7 @@ import type { RunId } from "@aegis/types";
 import type { AgentAction, Observation } from "./action.js";
 
 export type AgentRuntimeStatus =
-  | "idle"
-  | "planning"
-  | "executing"
-  | "completed"
-  | "failed"
-  | "cancelled";
+  "idle" | "planning" | "executing" | "completed" | "failed" | "cancelled";
 
 export interface AgentTurnRecord {
   readonly iteration: number;
@@ -63,7 +58,11 @@ export class AgentState {
     this._termination = termination;
   }
 
-  static init(runId: RunId, goal: string, initialContext: Record<string, unknown> = {}): AgentState {
+  static init(
+    runId: RunId,
+    goal: string,
+    initialContext: Record<string, unknown> = {},
+  ): AgentState {
     return new AgentState(runId, goal, 0, "idle", initialContext, []);
   }
 
@@ -101,9 +100,7 @@ export class AgentState {
 
   isTerminal(): boolean {
     return (
-      this._status === "completed" ||
-      this._status === "failed" ||
-      this._status === "cancelled"
+      this._status === "completed" || this._status === "failed" || this._status === "cancelled"
     );
   }
 
@@ -157,11 +154,7 @@ export class AgentState {
     };
   }
 
-  markFailed(
-    reason: string,
-    error?: string,
-    failedAt: string = new Date().toISOString(),
-  ): void {
+  markFailed(reason: string, error?: string, failedAt: string = new Date().toISOString()): void {
     if (this.isTerminal()) {
       return;
     }

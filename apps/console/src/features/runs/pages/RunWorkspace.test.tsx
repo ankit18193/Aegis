@@ -19,7 +19,7 @@ function renderWorkspace(initialPath: string): ReturnType<typeof render> {
           <Route path="/runs" element={<div>Runs List</div>} />
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -38,7 +38,7 @@ describe("RunWorkspace Page Component", () => {
     // Check Run Header
     expect(await screen.findByTestId("run-header")).toBeInTheDocument();
     expect(screen.getByTestId("run-goal-title")).toHaveTextContent(
-      "Analyze repository performance bottlenecks"
+      "Analyze repository performance bottlenecks",
     );
 
     // Check Progress

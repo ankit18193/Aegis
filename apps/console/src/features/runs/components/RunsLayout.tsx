@@ -21,7 +21,9 @@ export const RunsLayout: React.FC = () => {
       <div className="md:hidden flex items-center justify-between px-4 py-2 border-b border-border bg-surface shrink-0 z-10 select-none">
         <button
           type="button"
-          onClick={() => { setMobileDrawerOpen(true); }}
+          onClick={() => {
+            setMobileDrawerOpen(true);
+          }}
           className="flex items-center gap-2 text-xs font-mono text-foreground hover:text-white px-2 py-1 rounded bg-surface-raised border border-border-subtle"
           data-testid="mobile-sidebar-toggle"
           aria-label="Open runs list"
@@ -61,11 +63,7 @@ export const RunsLayout: React.FC = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <RunsSidebar
-              runs={runs}
-              isLoading={isLoading}
-              onSelectRun={closeMobileDrawer}
-            />
+            <RunsSidebar runs={runs} isLoading={isLoading} onSelectRun={closeMobileDrawer} />
           </div>
         </div>
       ) : null}
@@ -77,4 +75,3 @@ export const RunsLayout: React.FC = () => {
     </div>
   );
 };
-

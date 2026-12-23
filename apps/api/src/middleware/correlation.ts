@@ -21,9 +21,10 @@ export function registerCorrelationHooks(app: FastifyInstance, logger: Logger): 
 
   app.addHook("onRequest", async (request: FastifyRequest, reply: FastifyReply) => {
     const headerId = request.headers["x-request-id"];
-    const reqId = typeof headerId === "string" && headerId.trim().length > 0
-      ? headerId.trim()
-      : generateRequestId();
+    const reqId =
+      typeof headerId === "string" && headerId.trim().length > 0
+        ? headerId.trim()
+        : generateRequestId();
 
     request.requestId = reqId;
     request.requestStartTime = process.hrtime.bigint();
@@ -31,9 +32,10 @@ export function registerCorrelationHooks(app: FastifyInstance, logger: Logger): 
   });
 
   app.addHook("onResponse", async (request: FastifyRequest, reply: FastifyReply) => {
-    const start = request.requestStartTime && request.requestStartTime > BigInt(0)
-      ? request.requestStartTime
-      : process.hrtime.bigint();
+    const start =
+      request.requestStartTime && request.requestStartTime > BigInt(0)
+        ? request.requestStartTime
+        : process.hrtime.bigint();
     const elapsedNs = process.hrtime.bigint() - start;
     const durationMs = Number(elapsedNs) / 1_000_000;
 

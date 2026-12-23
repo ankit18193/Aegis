@@ -47,9 +47,7 @@ export function compareSemver(a: ParsedSemver, b: ParsedSemver): number {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type EvaluatorRegistryErrorCode =
-  | "DUPLICATE_EVALUATOR"
-  | "INVALID_VERSION"
-  | "INVALID_EVALUATOR";
+  "DUPLICATE_EVALUATOR" | "INVALID_VERSION" | "INVALID_EVALUATOR";
 
 export class EvaluatorRegistryError extends Error {
   readonly code: EvaluatorRegistryErrorCode;

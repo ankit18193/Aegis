@@ -1,15 +1,8 @@
 import { runId, taskId, workerId, workflowId } from "@aegis/types";
 import { describe, expect, it } from "vitest";
 
-import {
-  DagCycleError,
-  InvalidStateTransitionError,
-  TerminalStateError,
-} from "./errors.js";
-import type {
-  RunCreatedDomainEvent,
-  TaskCancelledDomainEvent,
-} from "./events.js";
+import { DagCycleError, InvalidStateTransitionError, TerminalStateError } from "./errors.js";
+import type { RunCreatedDomainEvent, TaskCancelledDomainEvent } from "./events.js";
 import { ExecutionRun } from "./run.js";
 import { TaskEntity } from "./task.js";
 
@@ -221,7 +214,13 @@ describe("ExecutionRun Aggregate Root", () => {
     it("records tool_invoked domain event and pulls it cleanly", () => {
       const run = createValidRun();
       run.start();
-      run.recordToolInvocation("echo", { text: "hello" }, { echoed: "hello" }, undefined, taskId("t1"));
+      run.recordToolInvocation(
+        "echo",
+        { text: "hello" },
+        { echoed: "hello" },
+        undefined,
+        taskId("t1"),
+      );
 
       const events = run.pullEvents();
       expect(events.some((e) => e.type === "tool_invoked")).toBe(true);
@@ -237,4 +236,3 @@ describe("ExecutionRun Aggregate Root", () => {
     });
   });
 });
-

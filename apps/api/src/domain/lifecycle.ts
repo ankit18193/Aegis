@@ -54,13 +54,7 @@ export function assertValidRunTransition(
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type TaskStatus =
-  | "pending"
-  | "queued"
-  | "running"
-  | "completed"
-  | "failed"
-  | "retrying"
-  | "cancelled";
+  "pending" | "queued" | "running" | "completed" | "failed" | "retrying" | "cancelled";
 
 export const TERMINAL_TASK_STATUSES: ReadonlySet<TaskStatus> = new Set([
   "completed",

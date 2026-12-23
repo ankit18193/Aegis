@@ -233,7 +233,12 @@ describe("Durable Replay & Reconnect Recovery Integration Suite (Phase 13D)", ()
       const conn1 = transportManager.createConnection(sink1, { runId: testRunId });
       conn1.open();
 
-      const initialEvent = createSampleEvent(testRunId, "evt-init-0", "2026-10-15T10:00:00.000Z", "Initial event");
+      const initialEvent = createSampleEvent(
+        testRunId,
+        "evt-init-0",
+        "2026-10-15T10:00:00.000Z",
+        "Initial event",
+      );
       replayRepo.addEvent(initialEvent);
       await subscriber.publish(makeEventEnvelope(testRunId, initialEvent));
 
@@ -358,9 +363,24 @@ describe("Durable Replay & Reconnect Recovery Integration Suite (Phase 13D)", ()
       expect(conn.isBuffering).toBe(true);
 
       // Simulate live events arriving concurrently while DB replay is fetching
-      const liveEvt1 = createSampleEvent(testRunId, "evt-past-3", "2026-10-15T11:00:03.000Z", "Past 3 re-published");
-      const liveEvt2 = createSampleEvent(testRunId, "evt-live-4", "2026-10-15T11:00:04.000Z", "Live event 4");
-      const liveEvt3 = createSampleEvent(testRunId, "evt-live-5", "2026-10-15T11:00:05.000Z", "Live event 5");
+      const liveEvt1 = createSampleEvent(
+        testRunId,
+        "evt-past-3",
+        "2026-10-15T11:00:03.000Z",
+        "Past 3 re-published",
+      );
+      const liveEvt2 = createSampleEvent(
+        testRunId,
+        "evt-live-4",
+        "2026-10-15T11:00:04.000Z",
+        "Live event 4",
+      );
+      const liveEvt3 = createSampleEvent(
+        testRunId,
+        "evt-live-5",
+        "2026-10-15T11:00:05.000Z",
+        "Live event 5",
+      );
 
       // Gateway publishes these into connection's live buffer
       await subscriber.publish(makeEventEnvelope(testRunId, liveEvt1));

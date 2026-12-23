@@ -22,15 +22,31 @@ describe("MCP Stdio Process Lifecycle & Isolation", () => {
   });
 
   it("validates command safety and prohibits dangerous shell characters", () => {
-    expect(() => { assertSafeCommand("node"); }).not.toThrow();
-    expect(() => { assertSafeCommand("/usr/local/bin/git"); }).not.toThrow();
-    expect(() => { assertSafeCommand("C:\\Program Files\\nodejs\\node.exe"); }).not.toThrow();
+    expect(() => {
+      assertSafeCommand("node");
+    }).not.toThrow();
+    expect(() => {
+      assertSafeCommand("/usr/local/bin/git");
+    }).not.toThrow();
+    expect(() => {
+      assertSafeCommand("C:\\Program Files\\nodejs\\node.exe");
+    }).not.toThrow();
 
-    expect(() => { assertSafeCommand("node; rm -rf /"); }).toThrow(/forbidden shell metacharacters/);
-    expect(() => { assertSafeCommand("cat | grep secret"); }).toThrow(/forbidden shell metacharacters/);
-    expect(() => { assertSafeCommand("node && evil"); }).toThrow(/forbidden shell metacharacters/);
-    expect(() => { assertSafeCommand("echo $VAR"); }).toThrow(/forbidden shell metacharacters/);
-    expect(() => { assertSafeCommand("run > out.txt"); }).toThrow(/forbidden shell metacharacters/);
+    expect(() => {
+      assertSafeCommand("node; rm -rf /");
+    }).toThrow(/forbidden shell metacharacters/);
+    expect(() => {
+      assertSafeCommand("cat | grep secret");
+    }).toThrow(/forbidden shell metacharacters/);
+    expect(() => {
+      assertSafeCommand("node && evil");
+    }).toThrow(/forbidden shell metacharacters/);
+    expect(() => {
+      assertSafeCommand("echo $VAR");
+    }).toThrow(/forbidden shell metacharacters/);
+    expect(() => {
+      assertSafeCommand("run > out.txt");
+    }).toThrow(/forbidden shell metacharacters/);
   });
 
   it("tracks active clients in McpProcessRegistry and terminates them gracefully", () => {

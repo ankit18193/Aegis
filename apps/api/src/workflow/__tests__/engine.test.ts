@@ -54,8 +54,16 @@ describe("WorkflowEngine Lifecycle Orchestration", () => {
 
     it("executes a multi-task linear pipeline in strict sequence (A -> B -> C)", async () => {
       const taskA = TaskEntity.create({ id: taskId("A"), name: "Task A" });
-      const taskB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
-      const taskC = TaskEntity.create({ id: taskId("C"), name: "Task C", dependencies: [taskId("B")] });
+      const taskB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
+      const taskC = TaskEntity.create({
+        id: taskId("C"),
+        name: "Task C",
+        dependencies: [taskId("B")],
+      });
 
       const run = mustCreateRun({
         id: runId("run-linear"),
@@ -90,8 +98,16 @@ describe("WorkflowEngine Lifecycle Orchestration", () => {
 
     it("executes a diamond DAG (A -> B, C -> D) to full completion", async () => {
       const taskA = TaskEntity.create({ id: taskId("A"), name: "Task A" });
-      const taskB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
-      const taskC = TaskEntity.create({ id: taskId("C"), name: "Task C", dependencies: [taskId("A")] });
+      const taskB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
+      const taskC = TaskEntity.create({
+        id: taskId("C"),
+        name: "Task C",
+        dependencies: [taskId("A")],
+      });
       const taskD = TaskEntity.create({
         id: taskId("D"),
         name: "Task D",
@@ -152,8 +168,16 @@ describe("WorkflowEngine Lifecycle Orchestration", () => {
       });
 
       const taskA = TaskEntity.create({ id: taskId("A"), name: "Task A" });
-      const taskB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
-      const taskC = TaskEntity.create({ id: taskId("C"), name: "Task C", dependencies: [taskId("B")] });
+      const taskB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
+      const taskC = TaskEntity.create({
+        id: taskId("C"),
+        name: "Task C",
+        dependencies: [taskId("B")],
+      });
 
       const run = mustCreateRun({
         id: runId("run-fail"),

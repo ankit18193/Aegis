@@ -155,11 +155,7 @@ describe("WorkerRuntime (Phase 11A — Commit 2)", () => {
     expect(runtime.getState()).toBe("ready");
 
     // Launch multiple concurrent stop calls
-    const [res1, res2, res3] = await Promise.all([
-      runtime.stop(),
-      runtime.stop(),
-      runtime.stop(),
-    ]);
+    const [res1, res2, res3] = await Promise.all([runtime.stop(), runtime.stop(), runtime.stop()]);
 
     expect(res1.ok).toBe(true);
     expect(res2.ok).toBe(true);
@@ -189,4 +185,3 @@ describe("WorkerRuntime (Phase 11A — Commit 2)", () => {
     expect(mockConsumer.stop).toHaveBeenCalledTimes(1);
   });
 });
-

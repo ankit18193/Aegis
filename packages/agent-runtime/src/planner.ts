@@ -41,11 +41,13 @@ export interface IPlanner {
  */
 export class DeterministicPlanner implements IPlanner {
   private readonly decisions: ActionDecision[];
-  private readonly customHandler?: ((state: AgentState) => Result<ActionDecision, PlannerError>) | undefined;
+  private readonly customHandler?:
+    ((state: AgentState) => Result<ActionDecision, PlannerError>) | undefined;
   private stepIndex = 0;
 
   constructor(
-    decisions: ActionDecision[] | ((state: AgentState) => Result<ActionDecision, PlannerError>) = [],
+    decisions:
+      ActionDecision[] | ((state: AgentState) => Result<ActionDecision, PlannerError>) = [],
   ) {
     if (typeof decisions === "function") {
       this.decisions = [];
@@ -98,8 +100,7 @@ export class DeterministicPlanner implements IPlanner {
 export class ModelPlanner implements IPlanner {
   constructor(
     private readonly modelProvider: IModelProvider,
-    private readonly systemPrompt =
-      "You are an autonomous agent planner. Respond with valid JSON representing an ActionDecision (type: 'execute' | 'complete' | 'fail').",
+    private readonly systemPrompt = "You are an autonomous agent planner. Respond with valid JSON representing an ActionDecision (type: 'execute' | 'complete' | 'fail').",
   ) {}
 
   async plan(state: AgentState): Promise<Result<ActionDecision, PlannerError>> {
@@ -139,7 +140,8 @@ export class ModelPlanner implements IPlanner {
         if (!actionObj || typeof actionObj["name"] !== "string") {
           return err({
             code: "PARSE_ERROR",
-            message: "ActionDecision of type 'execute' must contain an action object with a string 'name'.",
+            message:
+              "ActionDecision of type 'execute' must contain an action object with a string 'name'.",
           });
         }
         const payload =

@@ -67,7 +67,12 @@ describe("Durable Task Lease Persistence (Phase 12B — Commit 2)", () => {
 
     beforeEach(async () => {
       repo = new InMemoryRunRepository(false);
-      const testRun = createRunningTestRun("run-lease-mem-1", "task-lease-mem-1", "worker-alpha", 1);
+      const testRun = createRunningTestRun(
+        "run-lease-mem-1",
+        "task-lease-mem-1",
+        "worker-alpha",
+        1,
+      );
       await repo.save(testRun);
     });
 
@@ -113,7 +118,12 @@ describe("Durable Task Lease Persistence (Phase 12B — Commit 2)", () => {
       expect(run?.tasks[0]?.id).toBe(taskId("task-lease-pg-1"));
     });
 
-    executeLeaseTests(() => repo, "task-lease-pg-1", "run-lease-pg-1", () => dbAvailable);
+    executeLeaseTests(
+      () => repo,
+      "task-lease-pg-1",
+      "run-lease-pg-1",
+      () => dbAvailable,
+    );
   });
 });
 

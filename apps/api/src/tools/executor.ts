@@ -11,11 +11,7 @@ import { ToolSecurityPolicy } from "./securityPolicy.js";
 import type { ToolExecutionContext, ToolResult } from "./tool.js";
 
 export interface IToolExecutor {
-  execute(
-    toolName: string,
-    rawInput: unknown,
-    context?: ToolExecutionContext,
-  ): Promise<ToolResult>;
+  execute(toolName: string, rawInput: unknown, context?: ToolExecutionContext): Promise<ToolResult>;
 }
 
 export class ToolExecutor implements IToolExecutor {
@@ -120,7 +116,11 @@ export class ToolExecutor implements IToolExecutor {
       }
       rawOutput = execResult.value;
     } catch (err: unknown) {
-      const errorMsg = this.policy.isExternal?.(tool) ? "External tool failed" : err instanceof Error ? err.message : String(err);
+      const errorMsg = this.policy.isExternal?.(tool)
+        ? "External tool failed"
+        : err instanceof Error
+          ? err.message
+          : String(err);
       return {
         toolName,
         success: false,
@@ -159,9 +159,11 @@ export class ToolExecutor implements IToolExecutor {
     // 7. Successful Tool Execution Result
     if (this.policy.allowOutput && !this.policy.allowOutput(execContext, rawOutput)) {
       return {
-        toolName, success: false,
+        toolName,
+        success: false,
         error: ToolError.unauthorized(toolName, "Output blocked by policy"),
-        durationMs: Math.max(0, Date.now() - started), timestamp,
+        durationMs: Math.max(0, Date.now() - started),
+        timestamp,
       };
     }
     return {

@@ -128,10 +128,12 @@ describe("TaskLeaseMonitor (Phase 12B — Commit 4)", () => {
 
     // Spy on markTaskLeaseExpired to simulate a version conflict (returns false)
     const originalMark = repo.markTaskLeaseExpired.bind(repo);
-    const markSpy = vi.spyOn(repo, "markTaskLeaseExpired").mockImplementation(async (id, expectedVersion, expiredAt) => {
-      // Intentionally pass an incorrect expectedVersion to trigger optimistic lock conflict
-      return originalMark(id, expectedVersion + 999, expiredAt);
-    });
+    const markSpy = vi
+      .spyOn(repo, "markTaskLeaseExpired")
+      .mockImplementation(async (id, expectedVersion, expiredAt) => {
+        // Intentionally pass an incorrect expectedVersion to trigger optimistic lock conflict
+        return originalMark(id, expectedVersion + 999, expiredAt);
+      });
 
     const monitor = new TaskLeaseMonitor({
       repository: repo,

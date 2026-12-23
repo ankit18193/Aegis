@@ -45,14 +45,19 @@ export class ToolRegistry implements IToolRegistry {
     }
 
     const rawInputSchema = tool.inputSchema as unknown;
-    if (!rawInputSchema || typeof (rawInputSchema as { safeParse?: unknown }).safeParse !== "function") {
+    if (
+      !rawInputSchema ||
+      typeof (rawInputSchema as { safeParse?: unknown }).safeParse !== "function"
+    ) {
       return err(
         ToolError.invalidDefinition(tool.name, "Tool must define a valid Zod input schema."),
       );
     }
 
     if (typeof (rawTool as { execute?: unknown }).execute !== "function") {
-      return err(ToolError.invalidDefinition(tool.name, "Tool must implement an execute function."));
+      return err(
+        ToolError.invalidDefinition(tool.name, "Tool must implement an execute function."),
+      );
     }
 
     if (this.tools.has(tool.name)) {

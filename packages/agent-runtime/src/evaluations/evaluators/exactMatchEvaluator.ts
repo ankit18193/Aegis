@@ -37,9 +37,7 @@ export class ExactMatchEvaluator implements IEvaluator {
   readonly kind: EvaluatorKind = "deterministic";
   readonly metricType: EvaluatorMetricType = "binary";
 
-  evaluate(
-    input: EvaluatorInput,
-  ): Promise<Result<EvaluatorOutput, EvaluatorErrorContract>> {
+  evaluate(input: EvaluatorInput): Promise<Result<EvaluatorOutput, EvaluatorErrorContract>> {
     // 1. Validate configuration
     const parsedConfig = exactMatchConfigSchema.safeParse(input.config ?? {});
     if (!parsedConfig.success) {
@@ -58,9 +56,7 @@ export class ExactMatchEvaluator implements IEvaluator {
     // 2. Resolve output from evidence (target task output or run output)
     let output: string | undefined;
     if (input.target.taskId) {
-      const task = input.executionEvidence.run.tasks.find(
-        (t) => t.id === input.target.taskId,
-      );
+      const task = input.executionEvidence.run.tasks.find((t) => t.id === input.target.taskId);
       if (!task) {
         return Promise.resolve(
           ok({

@@ -82,7 +82,9 @@ describe("InProcessExecutionDispatcher", () => {
       await new Promise((resolve) => setTimeout(resolve, 500));
     });
 
-    await expect(dispatcher.awaitCompletion(testId, 50)).rejects.toThrow("Timed out waiting for run");
+    await expect(dispatcher.awaitCompletion(testId, 50)).rejects.toThrow(
+      "Timed out waiting for run",
+    );
     dispatcher.cancel(testId);
   });
 });

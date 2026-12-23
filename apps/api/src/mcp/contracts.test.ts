@@ -7,10 +7,7 @@ import type { McpServerConfig } from "./types.js";
 
 describe("MCP Core Contracts & Error Mapping", () => {
   it("imports and instantiates official MCP SDK Client and InMemoryTransport", () => {
-    const client = new Client(
-      { name: "aegis-test", version: "0.1.0" },
-      { capabilities: {} },
-    );
+    const client = new Client({ name: "aegis-test", version: "0.1.0" }, { capabilities: {} });
     expect(client).toBeDefined();
 
     const [t1, t2] = InMemoryTransport.createLinkedPair();
@@ -29,7 +26,9 @@ describe("MCP Core Contracts & Error Mapping", () => {
     expect(timeoutErr.toolName).toBe("status");
     expect(timeoutErr.details).toEqual({ timeoutMs: 5000 });
 
-    const toolErr = McpError.toolError("sqlite", "query", "syntax error near SELECT", { errorDetails: 123 });
+    const toolErr = McpError.toolError("sqlite", "query", "syntax error near SELECT", {
+      errorDetails: 123,
+    });
     expect(toolErr.code).toBe("MCP_TOOL_ERROR");
     expect(toolErr.details).toEqual({ content: { errorDetails: 123 } });
 

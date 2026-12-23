@@ -5,7 +5,6 @@ import { InvalidStateTransitionError, TerminalStateError } from "./errors.js";
 import { evaluateTaskReadiness } from "./readiness.js";
 import { TaskEntity } from "./task.js";
 
-
 describe("TaskEntity & Pure Task Readiness Engine", () => {
   describe("TaskEntity Lifecycle", () => {
     it("creates a task in pending status with attempt count 0", () => {

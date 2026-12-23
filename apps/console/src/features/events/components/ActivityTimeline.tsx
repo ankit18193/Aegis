@@ -1,10 +1,4 @@
-import {
-  Activity,
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  Info,
-} from "lucide-react";
+import { Activity, AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "../../../lib/utils/cn";
@@ -64,7 +58,7 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
       aria-labelledby="timeline-title"
       className={cn(
         "rounded-lg border border-border bg-surface flex flex-col overflow-hidden select-none",
-        className
+        className,
       )}
       data-testid="activity-timeline"
     >
@@ -86,12 +80,14 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
             <button
               key={sev}
               type="button"
-              onClick={() => { setSeverityFilter(sev); }}
+              onClick={() => {
+                setSeverityFilter(sev);
+              }}
               className={cn(
                 "px-2 py-0.5 rounded transition-colors uppercase tracking-wider",
                 severityFilter === sev
                   ? "bg-surface-hover text-white font-medium border border-border"
-                  : "text-foreground-muted hover:text-foreground hover:bg-surface-raised"
+                  : "text-foreground-muted hover:text-foreground hover:bg-surface-raised",
               )}
             >
               {sev}
@@ -134,9 +130,7 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
 
               {/* Message & Context */}
               <div className="flex-1 min-w-0">
-                <span className="text-foreground leading-relaxed">
-                  {event.message}
-                </span>
+                <span className="text-foreground leading-relaxed">{event.message}</span>
 
                 {event.taskName ? (
                   <span className="ml-2 text-[10px] px-1.5 py-0.2 rounded bg-surface-raised text-foreground-muted border border-border-subtle inline-block">

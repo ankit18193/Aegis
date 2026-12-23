@@ -35,16 +35,11 @@ export class WorkflowScheduler {
     const rawReport = evaluateTaskReadiness(tasks);
 
     // Enforce LOCK 3: Deterministic scheduling via canonical TaskId ordering
-    const sortedReadyTasks = [...rawReport.readyTasks].sort((a, b) =>
-      a.id.localeCompare(b.id),
-    );
+    const sortedReadyTasks = [...rawReport.readyTasks].sort((a, b) => a.id.localeCompare(b.id));
 
-    const isComplete =
-      tasks.length > 0 && tasks.every((t) => t.status === "completed");
+    const isComplete = tasks.length > 0 && tasks.every((t) => t.status === "completed");
 
-    const hasFailures = tasks.some(
-      (t) => t.status === "failed" || t.status === "cancelled",
-    );
+    const hasFailures = tasks.some((t) => t.status === "failed" || t.status === "cancelled");
 
     return {
       readyTasks: sortedReadyTasks,
@@ -84,9 +79,7 @@ export class WorkflowScheduler {
 
     const report = this.getReadinessReport(tasks);
     if (report.blockedTasks.length > 0) {
-      const activeTasks = tasks.some(
-        (t) => t.status === "running" || t.status === "queued",
-      );
+      const activeTasks = tasks.some((t) => t.status === "running" || t.status === "queued");
       if (!activeTasks && report.readyTasks.length === 0) {
         return true;
       }

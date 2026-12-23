@@ -14,6 +14,6 @@ if (rootElement) {
       <Providers>
         <RouterProvider router={router} />
       </Providers>
-    </React.StrictMode>
+    </React.StrictMode>,
   );
 }

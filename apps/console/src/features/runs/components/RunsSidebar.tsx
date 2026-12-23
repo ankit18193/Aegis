@@ -51,7 +51,7 @@ export const RunsSidebar: React.FC<RunsSidebarProps> = ({
       (run) =>
         run.goal.toLowerCase().includes(q) ||
         run.id.toLowerCase().includes(q) ||
-        run.status.toLowerCase().includes(q)
+        run.status.toLowerCase().includes(q),
     );
   }, [runs, filterQuery]);
 
@@ -59,7 +59,7 @@ export const RunsSidebar: React.FC<RunsSidebarProps> = ({
     <aside
       className={cn(
         "w-72 md:w-80 border-r border-border bg-surface flex flex-col shrink-0 h-full select-none",
-        className
+        className,
       )}
       aria-label="Runs navigation"
       data-testid="runs-sidebar"
@@ -84,7 +84,9 @@ export const RunsSidebar: React.FC<RunsSidebarProps> = ({
             <input
               type="text"
               value={filterQuery}
-              onChange={(e) => { setFilterQuery(e.target.value); }}
+              onChange={(e) => {
+                setFilterQuery(e.target.value);
+              }}
               placeholder="Filter runs..."
               aria-label="Filter runs"
               className="w-full bg-surface-raised text-xs text-foreground placeholder:text-foreground-muted pl-8 pr-3 py-1.5 rounded border border-border focus:outline-none focus:ring-1 focus:ring-accent font-mono"
@@ -126,12 +128,14 @@ export const RunsSidebar: React.FC<RunsSidebarProps> = ({
                   to={`/runs/${run.id}`}
                   aria-current={isActive ? "page" : undefined}
                   data-testid={`run-item-${run.id}`}
-                  onClick={() => { onSelectRun?.(); }}
+                  onClick={() => {
+                    onSelectRun?.();
+                  }}
                   className={cn(
                     "block p-3 transition-colors text-left relative group",
                     isActive
                       ? "bg-surface-raised text-white"
-                      : "hover:bg-surface-hover text-foreground-muted hover:text-foreground"
+                      : "hover:bg-surface-hover text-foreground-muted hover:text-foreground",
                   )}
                 >
                   {/* Active Indicator Bar */}
@@ -144,7 +148,9 @@ export const RunsSidebar: React.FC<RunsSidebarProps> = ({
                     <p
                       className={cn(
                         "text-xs font-medium leading-snug line-clamp-2",
-                        isActive ? "text-foreground" : "text-foreground-muted group-hover:text-foreground"
+                        isActive
+                          ? "text-foreground"
+                          : "text-foreground-muted group-hover:text-foreground",
                       )}
                       title={run.goal}
                     >
@@ -185,7 +191,9 @@ export const RunsSidebar: React.FC<RunsSidebarProps> = ({
         <span className="text-[11px] font-mono text-foreground-muted">Aegis Mock v1.0</span>
         <button
           type="button"
-          onClick={() => { void handleResetData(); }}
+          onClick={() => {
+            void handleResetData();
+          }}
           disabled={isResetting}
           data-testid="reset-demo-data-btn"
           className="inline-flex items-center gap-1.5 text-[11px] font-mono text-foreground-muted hover:text-foreground transition-colors disabled:opacity-50"

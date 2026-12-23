@@ -167,5 +167,3 @@ export interface IEventDeduplicator {
   clear(): void;
   readonly size: number;
 }
-
-

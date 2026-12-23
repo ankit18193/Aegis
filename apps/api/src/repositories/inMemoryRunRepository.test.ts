@@ -1,7 +1,11 @@
 import { runId, taskId, workerId } from "@aegis/types";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { ConcurrencyConflictError, TaskNotFoundError, TerminalStateError } from "../domain/errors.js";
+import {
+  ConcurrencyConflictError,
+  TaskNotFoundError,
+  TerminalStateError,
+} from "../domain/errors.js";
 
 import { InMemoryRunRepository } from "./inMemoryRunRepository.js";
 

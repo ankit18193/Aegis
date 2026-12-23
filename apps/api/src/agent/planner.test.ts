@@ -32,9 +32,7 @@ describe("Planner Abstractions", () => {
     });
 
     it("returns error when planned decisions are exhausted", async () => {
-      const planner = new DeterministicPlanner([
-        { type: "complete", summary: "Single step" },
-      ]);
+      const planner = new DeterministicPlanner([{ type: "complete", summary: "Single step" }]);
 
       await planner.plan(testState);
       const exhausted = await planner.plan(testState);

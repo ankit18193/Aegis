@@ -13,7 +13,7 @@ function renderWithProviders(ui: React.ReactElement): ReturnType<typeof render> 
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>{ui}</MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 }
 

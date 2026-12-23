@@ -68,9 +68,7 @@ export interface IEvaluationApiClient {
   /**
    * Retrieves full details for an evaluation run by its ID.
    */
-  getEvaluationRun(
-    id: EvaluationRunId,
-  ): Promise<Result<EvaluationRun, EvaluationErrorResponse>>;
+  getEvaluationRun(id: EvaluationRunId): Promise<Result<EvaluationRun, EvaluationErrorResponse>>;
 
   /**
    * Lists evaluation runs with optional filtering by suite or status.
@@ -89,9 +87,7 @@ export interface IEvaluationApiClient {
   /**
    * Cancels an in-flight evaluation run.
    */
-  cancelEvaluationRun(
-    id: EvaluationRunId,
-  ): Promise<Result<EvaluationRun, EvaluationErrorResponse>>;
+  cancelEvaluationRun(id: EvaluationRunId): Promise<Result<EvaluationRun, EvaluationErrorResponse>>;
 
   /**
    * Retrieves individual case evaluation results for an evaluation run.

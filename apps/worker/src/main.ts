@@ -21,4 +21,3 @@ main().catch((error: unknown) => {
   console.error("Fatal unhandled error during worker startup:", error);
   process.exit(1);
 });
-

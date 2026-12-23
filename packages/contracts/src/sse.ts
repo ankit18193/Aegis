@@ -204,8 +204,8 @@ export function validateSseEnvelope(
     (issue) => `${issue.path.join(".") || "root"}: ${issue.message}`,
   );
 
-  const isVersionError = parseResult.error.issues.some(
-    (issue) => issue.path.includes("specVersion"),
+  const isVersionError = parseResult.error.issues.some((issue) =>
+    issue.path.includes("specVersion"),
   );
 
   return err({

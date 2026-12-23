@@ -141,9 +141,7 @@ describe("EventPublicationService (Phase 10C — Commit 1)", () => {
 
   it("handles publisher failure gracefully, logs warning, and returns err without throwing", async () => {
     const publisher = new InMemoryEventPublisher();
-    publisher.simulateFailure(
-      new KafkaNotConnectedError("Simulated Kafka disconnected error"),
-    );
+    publisher.simulateFailure(new KafkaNotConnectedError("Simulated Kafka disconnected error"));
 
     const warnSpy = vi.fn();
     const mockLogger: Logger = {

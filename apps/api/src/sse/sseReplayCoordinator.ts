@@ -62,8 +62,7 @@ export class SseReplayCoordinator {
   constructor(options: SseReplayCoordinatorOptions) {
     this.replayRepository = options.replayRepository;
     this.defaultPageSize = options.defaultPageSize ?? REPLAY_DEFAULT_PAGE_SIZE;
-    this.defaultMaxBufferCapacity =
-      options.defaultMaxBufferCapacity ?? REPLAY_MAX_BUFFER_CAPACITY;
+    this.defaultMaxBufferCapacity = options.defaultMaxBufferCapacity ?? REPLAY_MAX_BUFFER_CAPACITY;
     this.logger = options.logger;
   }
 
@@ -186,12 +185,10 @@ export class SseReplayCoordinator {
           cursor: currentCursor,
           error: replayResult.error,
         });
-        await connection.sendError(
-          "INTERNAL_TRANSPORT_ERROR",
-          replayResult.error.message,
-          true,
-          { reconcileRequired: true, runId },
-        );
+        await connection.sendError("INTERNAL_TRANSPORT_ERROR", replayResult.error.message, true, {
+          reconcileRequired: true,
+          runId,
+        });
         connection.clearBuffer();
         connection.disableBuffering();
         return {
@@ -322,12 +319,10 @@ export class SseReplayCoordinator {
         };
       }
 
-      await connection.sendError(
-        "INTERNAL_TRANSPORT_ERROR",
-        drainResult.error.message,
-        true,
-        { reconcileRequired: true, runId },
-      );
+      await connection.sendError("INTERNAL_TRANSPORT_ERROR", drainResult.error.message, true, {
+        reconcileRequired: true,
+        runId,
+      });
       connection.clearBuffer();
       connection.disableBuffering();
       return {

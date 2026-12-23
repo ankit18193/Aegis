@@ -1,11 +1,4 @@
-import {
-  Ban,
-  CheckCircle2,
-  Clock,
-  Loader2,
-  RotateCw,
-  XCircle,
-} from "lucide-react";
+import { Ban, CheckCircle2, Clock, Loader2, RotateCw, XCircle } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "../../../lib/utils/cn";
@@ -104,11 +97,7 @@ export const StatusIndicator: React.FC<StatusIndicatorProps> = ({
       aria-label={`Status: ${config.label}`}
     >
       <Icon
-        className={cn(
-          iconSizes[size],
-          config.iconColor,
-          config.isSpinning && "animate-spin"
-        )}
+        className={cn(iconSizes[size], config.iconColor, config.isSpinning && "animate-spin")}
         aria-hidden="true"
       />
       {showText ? (

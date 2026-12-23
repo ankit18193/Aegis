@@ -1,7 +1,4 @@
-import type {
-  Task,
-  WorkerHeartbeatEnvelope,
-} from "@aegis/contracts";
+import type { Task, WorkerHeartbeatEnvelope } from "@aegis/contracts";
 import { heartbeatId, runId, taskId, workerId } from "@aegis/types";
 import type { Consumer } from "kafkajs";
 import { describe, expect, it } from "vitest";
@@ -46,11 +43,7 @@ describe("Distributed Multi-Worker Dispatch & Routing Integration (Phase 11E —
     };
   }
 
-  function createMockTask(
-    id: string,
-    name: string,
-    requiredTools: string[] = [],
-  ): Task {
+  function createMockTask(id: string, name: string, requiredTools: string[] = []): Task {
     return {
       id: taskId(id),
       name,
@@ -90,9 +83,7 @@ describe("Distributed Multi-Worker Dispatch & Routing Integration (Phase 11E —
       ["web_search"],
       2,
     );
-    await presenceConsumer.handleMessage(
-      Buffer.from(JSON.stringify(worker1Envelope)),
-    );
+    await presenceConsumer.handleMessage(Buffer.from(JSON.stringify(worker1Envelope)));
 
     // 4. Register Worker 2 (Code execution worker)
     const worker2Envelope = createHeartbeatEnvelope(
@@ -101,9 +92,7 @@ describe("Distributed Multi-Worker Dispatch & Routing Integration (Phase 11E —
       ["git", "fs"],
       2,
     );
-    await presenceConsumer.handleMessage(
-      Buffer.from(JSON.stringify(worker2Envelope)),
-    );
+    await presenceConsumer.handleMessage(Buffer.from(JSON.stringify(worker2Envelope)));
 
     // Verify both workers registered in control-plane registry as HEALTHY
     expect(registry.get(workerId("worker-nlp"))?.presenceState).toBe("HEALTHY");

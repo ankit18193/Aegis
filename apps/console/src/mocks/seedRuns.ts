@@ -16,7 +16,8 @@ export const SEED_RUNS: Run[] = [
           id: "task-101",
           name: "Planning & Workspace Scope",
           status: "completed",
-          description: "Scan directory structure, locate configuration files, and establish task execution graph.",
+          description:
+            "Scan directory structure, locate configuration files, and establish task execution graph.",
           worker: "worker-node-alpha",
           startedAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
           completedAt: new Date(Date.now() - 1000 * 60 * 13).toISOString(),
@@ -27,18 +28,21 @@ export const SEED_RUNS: Run[] = [
           id: "task-102",
           name: "Repository Code Inspection",
           status: "completed",
-          description: "Analyze AST patterns, query call sites, and identify unindexed query filters.",
+          description:
+            "Analyze AST patterns, query call sites, and identify unindexed query filters.",
           worker: "worker-node-beta",
           startedAt: new Date(Date.now() - 1000 * 60 * 13).toISOString(),
           completedAt: new Date(Date.now() - 1000 * 60 * 9).toISOString(),
           attemptCount: 1,
-          output: "Identified 4 database access call-sites in api package. 2 missing composite index candidates.",
+          output:
+            "Identified 4 database access call-sites in api package. 2 missing composite index candidates.",
         },
         {
           id: "task-103",
           name: "Query Execution Profiling",
           status: "running",
-          description: "Simulate concurrent query execution and measure latency under simulated connection pool pressure.",
+          description:
+            "Simulate concurrent query execution and measure latency under simulated connection pool pressure.",
           worker: "worker-node-gamma",
           startedAt: new Date(Date.now() - 1000 * 60 * 9).toISOString(),
           attemptCount: 1,
@@ -48,14 +52,16 @@ export const SEED_RUNS: Run[] = [
           id: "task-104",
           name: "Bottleneck Evaluation & Ranking",
           status: "queued",
-          description: "Aggregate latency profiles, evaluate p95/p99 spikes, and rank critical hotspots.",
+          description:
+            "Aggregate latency profiles, evaluate p95/p99 spikes, and rank critical hotspots.",
           attemptCount: 0,
         },
         {
           id: "task-105",
           name: "Final Performance Report",
           status: "pending",
-          description: "Compile structured findings, mitigation diff suggestions, and summary report.",
+          description:
+            "Compile structured findings, mitigation diff suggestions, and summary report.",
           attemptCount: 0,
         },
       ],
@@ -65,7 +71,8 @@ export const SEED_RUNS: Run[] = [
         id: "task-101",
         name: "Planning & Workspace Scope",
         status: "completed",
-        description: "Scan directory structure, locate configuration files, and establish task execution graph.",
+        description:
+          "Scan directory structure, locate configuration files, and establish task execution graph.",
         worker: "worker-node-alpha",
         startedAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
         completedAt: new Date(Date.now() - 1000 * 60 * 13).toISOString(),
@@ -76,18 +83,21 @@ export const SEED_RUNS: Run[] = [
         id: "task-102",
         name: "Repository Code Inspection",
         status: "completed",
-        description: "Analyze AST patterns, query call sites, and identify unindexed query filters.",
+        description:
+          "Analyze AST patterns, query call sites, and identify unindexed query filters.",
         worker: "worker-node-beta",
         startedAt: new Date(Date.now() - 1000 * 60 * 13).toISOString(),
         completedAt: new Date(Date.now() - 1000 * 60 * 9).toISOString(),
         attemptCount: 1,
-        output: "Identified 4 database access call-sites in api package. 2 missing composite index candidates.",
+        output:
+          "Identified 4 database access call-sites in api package. 2 missing composite index candidates.",
       },
       {
         id: "task-103",
         name: "Query Execution Profiling",
         status: "running",
-        description: "Simulate concurrent query execution and measure latency under simulated connection pool pressure.",
+        description:
+          "Simulate concurrent query execution and measure latency under simulated connection pool pressure.",
         worker: "worker-node-gamma",
         startedAt: new Date(Date.now() - 1000 * 60 * 9).toISOString(),
         attemptCount: 1,
@@ -97,14 +107,16 @@ export const SEED_RUNS: Run[] = [
         id: "task-104",
         name: "Bottleneck Evaluation & Ranking",
         status: "queued",
-        description: "Aggregate latency profiles, evaluate p95/p99 spikes, and rank critical hotspots.",
+        description:
+          "Aggregate latency profiles, evaluate p95/p99 spikes, and rank critical hotspots.",
         attemptCount: 0,
       },
       {
         id: "task-105",
         name: "Final Performance Report",
         status: "pending",
-        description: "Compile structured findings, mitigation diff suggestions, and summary report.",
+        description:
+          "Compile structured findings, mitigation diff suggestions, and summary report.",
         attemptCount: 0,
       },
     ],
@@ -124,7 +136,8 @@ export const SEED_RUNS: Run[] = [
           id: "task-201",
           name: "Lockfile Parsing & Resolution",
           status: "completed",
-          description: "Extract direct and transitive package dependency trees from pnpm-lock.yaml.",
+          description:
+            "Extract direct and transitive package dependency trees from pnpm-lock.yaml.",
           worker: "worker-security-01",
           startedAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
           completedAt: new Date(Date.now() - 1000 * 60 * 115).toISOString(),
@@ -213,7 +226,8 @@ export const SEED_RUNS: Run[] = [
       },
     ],
     result: {
-      summary: "Dependency audit completed successfully. 0 critical and 0 high vulnerabilities detected. All package licenses are compliant with open-source distribution standards.",
+      summary:
+        "Dependency audit completed successfully. 0 critical and 0 high vulnerabilities detected. All package licenses are compliant with open-source distribution standards.",
       reportMarkdown: `### Supply Chain Security Audit
 
 - **Scanned packages:** 288
@@ -255,7 +269,8 @@ export const SEED_RUNS: Run[] = [
           id: "task-301",
           name: "Read pnpm-workspace and tsconfig references",
           status: "completed",
-          description: "Validate that workspace configuration matches tsconfig composite references.",
+          description:
+            "Validate that workspace configuration matches tsconfig composite references.",
           worker: "worker-linter-01",
           startedAt: new Date(Date.now() - 1000 * 60 * 360).toISOString(),
           completedAt: new Date(Date.now() - 1000 * 60 * 355).toISOString(),
@@ -266,12 +281,14 @@ export const SEED_RUNS: Run[] = [
           id: "task-302",
           name: "Dependency Direction Verification",
           status: "failed",
-          description: "Ensure packages only import lower-tier foundations; apps do not import peer apps.",
+          description:
+            "Ensure packages only import lower-tier foundations; apps do not import peer apps.",
           worker: "worker-linter-01",
           startedAt: new Date(Date.now() - 1000 * 60 * 355).toISOString(),
           completedAt: new Date(Date.now() - 1000 * 60 * 340).toISOString(),
           attemptCount: 2,
-          error: "Verification failed: Cyclic dependency detected between packages/logger and packages/config.",
+          error:
+            "Verification failed: Cyclic dependency detected between packages/logger and packages/config.",
         },
       ],
     },
@@ -291,14 +308,15 @@ export const SEED_RUNS: Run[] = [
         id: "task-302",
         name: "Dependency Direction Verification",
         status: "failed",
-        description: "Ensure packages only import lower-tier foundations; apps do not import peer apps.",
+        description:
+          "Ensure packages only import lower-tier foundations; apps do not import peer apps.",
         worker: "worker-linter-01",
         startedAt: new Date(Date.now() - 1000 * 60 * 355).toISOString(),
         completedAt: new Date(Date.now() - 1000 * 60 * 340).toISOString(),
         attemptCount: 2,
-        error: "Verification failed: Cyclic dependency detected between packages/logger and packages/config.",
+        error:
+          "Verification failed: Cyclic dependency detected between packages/logger and packages/config.",
       },
     ],
   },
 ] as unknown as Run[];
-

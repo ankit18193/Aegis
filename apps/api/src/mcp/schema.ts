@@ -44,7 +44,11 @@ interface RawJsonSchema {
   readonly [key: string]: unknown;
 }
 
-function checkUnsupportedKeywords(raw: RawJsonSchema, toolName: string, path: string): McpError | null {
+function checkUnsupportedKeywords(
+  raw: RawJsonSchema,
+  toolName: string,
+  path: string,
+): McpError | null {
   for (const kw of UNSUPPORTED_KEYWORDS) {
     if (kw in raw && raw[kw] !== undefined) {
       return McpError.unsupportedSchema(
@@ -287,7 +291,10 @@ function translateNode(
           }
 
           let propZod = propRes.value;
-          const propRaw = (typeof propDef === "object" && propDef !== null) ? (propDef as RawJsonSchema) : undefined;
+          const propRaw =
+            typeof propDef === "object" && propDef !== null
+              ? (propDef as RawJsonSchema)
+              : undefined;
           if (!requiredSet.has(propName)) {
             if (propRaw?.default === undefined) {
               propZod = propZod.optional();
@@ -345,11 +352,7 @@ export function jsonSchemaToZod(
 
   if (typeof schema !== "object" || Array.isArray(schema)) {
     return err(
-      McpError.unsupportedSchema(
-        toolName,
-        "Root tool inputSchema must be a JSON object.",
-        schema,
-      ),
+      McpError.unsupportedSchema(toolName, "Root tool inputSchema must be a JSON object.", schema),
     );
   }
 
@@ -381,11 +384,7 @@ export function jsonSchemaToZod(
 
   if (!(res.value instanceof z.ZodObject)) {
     return err(
-      McpError.unsupportedSchema(
-        toolName,
-        "Root tool schema did not produce a ZodObject.",
-        schema,
-      ),
+      McpError.unsupportedSchema(toolName, "Root tool schema did not produce a ZodObject.", schema),
     );
   }
 

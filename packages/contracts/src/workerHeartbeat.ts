@@ -141,7 +141,10 @@ export function createWorkerHeartbeatError(
 export interface IWorkerHeartbeatPublisher {
   publish(
     heartbeat: WorkerHeartbeat,
-    metadata?: { readonly correlationId?: string | undefined; readonly causationId?: string | undefined },
+    metadata?: {
+      readonly correlationId?: string | undefined;
+      readonly causationId?: string | undefined;
+    },
   ): Promise<Result<WorkerHeartbeatEnvelope, WorkerHeartbeatError>>;
 }
 

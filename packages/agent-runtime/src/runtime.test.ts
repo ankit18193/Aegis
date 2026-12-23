@@ -7,8 +7,7 @@ import { AgentRuntime } from "./runtime.js";
 import { AgentState } from "./state.js";
 
 describe("AgentRuntime Loop", () => {
-  const createTestState = () =>
-    AgentState.init(runId("run-rt-001"), "Analyze edge latency spikes");
+  const createTestState = () => AgentState.init(runId("run-rt-001"), "Analyze edge latency spikes");
 
   it("executes deterministic Reason -> Action -> Observation loop to completion", async () => {
     const planner = new DeterministicPlanner([
@@ -69,7 +68,9 @@ describe("AgentRuntime Loop", () => {
     if (!result.ok) return;
 
     expect(result.value.status).toBe("failed");
-    expect(state.termination?.reason).toContain("Planner failure: Model inference service degraded");
+    expect(state.termination?.reason).toContain(
+      "Planner failure: Model inference service degraded",
+    );
   });
 
   it("feeds action failure observation back into state for planner course-correction", async () => {

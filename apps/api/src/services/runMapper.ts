@@ -3,12 +3,7 @@
  * Decouples domain entities from transport contracts and presentation representations.
  */
 
-import type {
-  Run,
-  RunEvent,
-  RunResult,
-  Task,
-} from "@aegis/contracts";
+import type { Run, RunEvent, RunResult, Task } from "@aegis/contracts";
 import type { EventId } from "@aegis/types";
 import { eventId } from "@aegis/types";
 

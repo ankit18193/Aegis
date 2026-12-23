@@ -14,10 +14,7 @@ import type { LeaseId, Result, TaskId, WorkerId } from "@aegis/types";
 import { err, leaseId, ok } from "@aegis/types";
 
 import type { DomainError } from "./errors.js";
-import {
-  assertValidTaskTransition,
-  isTerminalTaskStatus,
-} from "./lifecycle.js";
+import { assertValidTaskTransition, isTerminalTaskStatus } from "./lifecycle.js";
 import type { TaskStatus } from "./lifecycle.js";
 
 export interface TaskSnapshot {
@@ -353,13 +350,7 @@ export class TaskEntity {
     }
 
     if (this._worker && this._worker !== workerId) {
-      return err(
-        new LeaseOwnershipConflictError(
-          this.id,
-          this._worker,
-          workerId,
-        ),
-      );
+      return err(new LeaseOwnershipConflictError(this.id, this._worker, workerId));
     }
 
     const nowIso = now.toISOString();
@@ -390,13 +381,7 @@ export class TaskEntity {
     }
 
     if (this._worker && this._worker !== workerId) {
-      return err(
-        new LeaseOwnershipConflictError(
-          this.id,
-          this._worker,
-          workerId,
-        ),
-      );
+      return err(new LeaseOwnershipConflictError(this.id, this._worker, workerId));
     }
 
     this._leaseId = undefined;
@@ -441,4 +426,3 @@ export class TaskEntity {
     };
   }
 }
-

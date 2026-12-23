@@ -35,9 +35,7 @@ describe("McpClientManager Multi-Server Registration & Lifecycle", () => {
         { name: "read", inputSchema: { type: "object" } },
         { name: "write", inputSchema: { type: "object" } },
       ]),
-      git: createMockClient("git", [
-        { name: "status", inputSchema: { type: "object" } },
-      ]),
+      git: createMockClient("git", [{ name: "status", inputSchema: { type: "object" } }]),
     };
 
     const manager = new McpClientManager({
@@ -78,9 +76,7 @@ describe("McpClientManager Multi-Server Registration & Lifecycle", () => {
     ];
 
     const clientMap: Record<string, IMcpClient> = {
-      healthy: createMockClient("healthy", [
-        { name: "ping", inputSchema: { type: "object" } },
-      ]),
+      healthy: createMockClient("healthy", [{ name: "ping", inputSchema: { type: "object" } }]),
       broken: createMockClient("broken", [], true), // fails to connect
     };
 

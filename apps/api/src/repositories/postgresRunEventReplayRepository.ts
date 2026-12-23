@@ -212,7 +212,8 @@ export class PostgresRunEventReplayRepository implements IRunEventReplayReposito
 
     // 5. Query latest event for this run to assist boundary tracking
     const latestEventRes = await this.getLatestEvent(targetRunId);
-    const latestEventId = latestEventRes.ok && latestEventRes.value ? latestEventRes.value.id : null;
+    const latestEventId =
+      latestEventRes.ok && latestEventRes.value ? latestEventRes.value.id : null;
 
     // 6. Handle boundary cutoff if requested
     let isCatchUpComplete = !hasMore;
@@ -230,7 +231,8 @@ export class PostgresRunEventReplayRepository implements IRunEventReplayReposito
     }
 
     // Next cursor is the ID of the last event in this page
-    const nextCursor = hasMore && events.length > 0 ? (events[events.length - 1]?.id ?? null) : null;
+    const nextCursor =
+      hasMore && events.length > 0 ? (events[events.length - 1]?.id ?? null) : null;
 
     return ok(
       createReplayResult({

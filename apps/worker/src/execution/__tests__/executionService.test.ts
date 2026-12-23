@@ -7,15 +7,7 @@ import type {
   TaskResultEnvelope,
 } from "@aegis/contracts";
 import { createTaskExecutionError } from "@aegis/contracts";
-import {
-  assignmentId,
-  err,
-  eventId,
-  ok,
-  runId,
-  taskId,
-  workerId,
-} from "@aegis/types";
+import { assignmentId, err, eventId, ok, runId, taskId, workerId } from "@aegis/types";
 import { describe, expect, it, vi } from "vitest";
 
 import { TaskExecutionService } from "../executionService.js";

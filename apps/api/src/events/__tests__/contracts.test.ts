@@ -2,11 +2,7 @@ import type { RunEvent } from "@aegis/contracts";
 import { eventId, runId, taskId } from "@aegis/types";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import {
-  deserializeEnvelope,
-  serializeEnvelope,
-  toEventEnvelope,
-} from "../envelope.js";
+import { deserializeEnvelope, serializeEnvelope, toEventEnvelope } from "../envelope.js";
 import { EventPublishError } from "../errors.js";
 import { InMemoryEventPublisher } from "../inMemoryPublisher.js";
 

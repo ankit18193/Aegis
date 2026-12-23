@@ -65,10 +65,7 @@ export interface TaskExecutionOutput {
  * Boundary contract for executing an individual workflow task.
  */
 export interface ITaskExecutor {
-  execute(
-    input: TaskExecutionInput,
-    abortSignal?: AbortSignal,
-  ): Promise<TaskExecutionOutput>;
+  execute(input: TaskExecutionInput, abortSignal?: AbortSignal): Promise<TaskExecutionOutput>;
 }
 
 /**
@@ -80,7 +77,11 @@ export interface WorkflowExecutionContext {
   readonly onTaskStarted?: (task: TaskEntity) => Promise<void> | void;
   readonly onTaskCompleted?: (task: TaskEntity, output?: string) => Promise<void> | void;
   readonly onTaskFailed?: (task: TaskEntity, error: string) => Promise<void> | void;
-  readonly onTaskBlocked?: (task: TaskEntity, reason: string, blockerId: TaskId) => Promise<void> | void;
+  readonly onTaskBlocked?: (
+    task: TaskEntity,
+    reason: string,
+    blockerId: TaskId,
+  ) => Promise<void> | void;
 }
 
 /**

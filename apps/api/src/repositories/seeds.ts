@@ -31,7 +31,8 @@ export function getInitialSeedRuns(): Run[] {
             id: taskId("task-101"),
             name: "Planning & Workspace Scope",
             status: "completed",
-            description: "Scan directory structure, locate configuration files, and establish task execution graph.",
+            description:
+              "Scan directory structure, locate configuration files, and establish task execution graph.",
             worker: workerId("worker-node-alpha"),
             startedAt: new Date(baseTime - 1000 * 60 * 15).toISOString(),
             completedAt: new Date(baseTime - 1000 * 60 * 13).toISOString(),
@@ -42,18 +43,21 @@ export function getInitialSeedRuns(): Run[] {
             id: taskId("task-102"),
             name: "Repository Code Inspection",
             status: "completed",
-            description: "Analyze AST patterns, query call sites, and identify unindexed query filters.",
+            description:
+              "Analyze AST patterns, query call sites, and identify unindexed query filters.",
             worker: workerId("worker-node-beta"),
             startedAt: new Date(baseTime - 1000 * 60 * 13).toISOString(),
             completedAt: new Date(baseTime - 1000 * 60 * 9).toISOString(),
             attemptCount: 1,
-            output: "Identified 4 database access call-sites in api package. 2 missing composite index candidates.",
+            output:
+              "Identified 4 database access call-sites in api package. 2 missing composite index candidates.",
           },
           {
             id: taskId("task-103"),
             name: "Query Execution Profiling",
             status: "running",
-            description: "Simulate concurrent query execution and measure latency under simulated connection pool pressure.",
+            description:
+              "Simulate concurrent query execution and measure latency under simulated connection pool pressure.",
             worker: workerId("worker-node-gamma"),
             startedAt: new Date(baseTime - 1000 * 60 * 9).toISOString(),
             attemptCount: 1,
@@ -63,14 +67,16 @@ export function getInitialSeedRuns(): Run[] {
             id: taskId("task-104"),
             name: "Bottleneck Evaluation & Ranking",
             status: "queued",
-            description: "Aggregate latency profiles, evaluate p95/p99 spikes, and rank critical hotspots.",
+            description:
+              "Aggregate latency profiles, evaluate p95/p99 spikes, and rank critical hotspots.",
             attemptCount: 0,
           },
           {
             id: taskId("task-105"),
             name: "Final Performance Report",
             status: "pending",
-            description: "Compile structured findings, mitigation diff suggestions, and summary report.",
+            description:
+              "Compile structured findings, mitigation diff suggestions, and summary report.",
             attemptCount: 0,
           },
         ],
@@ -80,7 +86,8 @@ export function getInitialSeedRuns(): Run[] {
           id: taskId("task-101"),
           name: "Planning & Workspace Scope",
           status: "completed",
-          description: "Scan directory structure, locate configuration files, and establish task execution graph.",
+          description:
+            "Scan directory structure, locate configuration files, and establish task execution graph.",
           worker: workerId("worker-node-alpha"),
           startedAt: new Date(baseTime - 1000 * 60 * 15).toISOString(),
           completedAt: new Date(baseTime - 1000 * 60 * 13).toISOString(),
@@ -91,18 +98,21 @@ export function getInitialSeedRuns(): Run[] {
           id: taskId("task-102"),
           name: "Repository Code Inspection",
           status: "completed",
-          description: "Analyze AST patterns, query call sites, and identify unindexed query filters.",
+          description:
+            "Analyze AST patterns, query call sites, and identify unindexed query filters.",
           worker: workerId("worker-node-beta"),
           startedAt: new Date(baseTime - 1000 * 60 * 13).toISOString(),
           completedAt: new Date(baseTime - 1000 * 60 * 9).toISOString(),
           attemptCount: 1,
-          output: "Identified 4 database access call-sites in api package. 2 missing composite index candidates.",
+          output:
+            "Identified 4 database access call-sites in api package. 2 missing composite index candidates.",
         },
         {
           id: taskId("task-103"),
           name: "Query Execution Profiling",
           status: "running",
-          description: "Simulate concurrent query execution and measure latency under simulated connection pool pressure.",
+          description:
+            "Simulate concurrent query execution and measure latency under simulated connection pool pressure.",
           worker: workerId("worker-node-gamma"),
           startedAt: new Date(baseTime - 1000 * 60 * 9).toISOString(),
           attemptCount: 1,
@@ -112,14 +122,16 @@ export function getInitialSeedRuns(): Run[] {
           id: taskId("task-104"),
           name: "Bottleneck Evaluation & Ranking",
           status: "queued",
-          description: "Aggregate latency profiles, evaluate p95/p99 spikes, and rank critical hotspots.",
+          description:
+            "Aggregate latency profiles, evaluate p95/p99 spikes, and rank critical hotspots.",
           attemptCount: 0,
         },
         {
           id: taskId("task-105"),
           name: "Final Performance Report",
           status: "pending",
-          description: "Compile structured findings, mitigation diff suggestions, and summary report.",
+          description:
+            "Compile structured findings, mitigation diff suggestions, and summary report.",
           attemptCount: 0,
         },
       ],
@@ -150,7 +162,8 @@ export function getInitialSeedRuns(): Run[] {
             id: taskId("task-202"),
             name: "Cryptographic Key Rotation Logic",
             status: "completed",
-            description: "Develop automated ECDSA P-256 keypair generator and distribution protocol.",
+            description:
+              "Develop automated ECDSA P-256 keypair generator and distribution protocol.",
             worker: workerId("worker-node-beta"),
             startedAt: new Date(baseTime - 1000 * 60 * 110).toISOString(),
             completedAt: new Date(baseTime - 1000 * 60 * 100).toISOString(),
@@ -206,8 +219,10 @@ export function getInitialSeedRuns(): Run[] {
         },
       ],
       result: {
-        summary: "Zero-trust edge worker authentication protocol successfully verified and certified.",
-        reportMarkdown: "# Zero-Trust Worker Authentication Report\n\nAll mutual TLS handshake verifications completed successfully.",
+        summary:
+          "Zero-trust edge worker authentication protocol successfully verified and certified.",
+        reportMarkdown:
+          "# Zero-Trust Worker Authentication Report\n\nAll mutual TLS handshake verifications completed successfully.",
         metrics: {
           durationMs: 1500000,
           tasksTotal: 3,
@@ -255,7 +270,8 @@ export function getInitialSeedRuns(): Run[] {
             startedAt: new Date(baseTime - 1000 * 60 * 235).toISOString(),
             completedAt: new Date(baseTime - 1000 * 60 * 210).toISOString(),
             attemptCount: 3,
-            error: "Split-brain threshold reached: quorum could not be established within 25000ms timeout.",
+            error:
+              "Split-brain threshold reached: quorum could not be established within 25000ms timeout.",
           },
         ],
       },
@@ -280,12 +296,14 @@ export function getInitialSeedRuns(): Run[] {
           startedAt: new Date(baseTime - 1000 * 60 * 235).toISOString(),
           completedAt: new Date(baseTime - 1000 * 60 * 210).toISOString(),
           attemptCount: 3,
-          error: "Split-brain threshold reached: quorum could not be established within 25000ms timeout.",
+          error:
+            "Split-brain threshold reached: quorum could not be established within 25000ms timeout.",
         },
       ],
       result: {
         summary: "Failover simulation failed due to quorum partition timeout.",
-        reportMarkdown: "# Failover Failure Postmortem\n\nQuorum consensus failed during simulated network partition.",
+        reportMarkdown:
+          "# Failover Failure Postmortem\n\nQuorum consensus failed during simulated network partition.",
         metrics: {
           durationMs: 1800000,
           tasksTotal: 2,
@@ -309,7 +327,8 @@ export function getInitialSeedRuns(): Run[] {
             id: taskId("task-401"),
             name: "Codebase Symbol Indexing",
             status: "pending",
-            description: "Extract public interfaces, docstrings, and exported types across all packages.",
+            description:
+              "Extract public interfaces, docstrings, and exported types across all packages.",
             attemptCount: 0,
           },
           {
@@ -326,7 +345,8 @@ export function getInitialSeedRuns(): Run[] {
           id: taskId("task-401"),
           name: "Codebase Symbol Indexing",
           status: "pending",
-          description: "Extract public interfaces, docstrings, and exported types across all packages.",
+          description:
+            "Extract public interfaces, docstrings, and exported types across all packages.",
           attemptCount: 0,
         },
         {
@@ -361,7 +381,8 @@ export function getInitialSeedEvents(): Record<string, RunEvent[]> {
         type: "run_created",
         severity: "info",
         timestamp: new Date(baseTime - 1000 * 60 * 15).toISOString(),
-        message: "Run created with goal: 'Analyze repository performance bottlenecks and optimize database queries'",
+        message:
+          "Run created with goal: 'Analyze repository performance bottlenecks and optimize database queries'",
       },
       {
         id: eventId("ev-002"),
@@ -444,7 +465,8 @@ export function getInitialSeedEvents(): Record<string, RunEvent[]> {
         taskId: taskId("task-102"),
         taskName: "Repository Code Inspection",
         worker: workerId("worker-node-beta"),
-        message: "Task 'Repository Code Inspection' completed successfully. Found 2 indexing hotspots.",
+        message:
+          "Task 'Repository Code Inspection' completed successfully. Found 2 indexing hotspots.",
       },
       {
         id: eventId("ev-010"),
@@ -465,7 +487,8 @@ export function getInitialSeedEvents(): Record<string, RunEvent[]> {
         type: "run_created",
         severity: "info",
         timestamp: new Date(baseTime - 1000 * 60 * 120).toISOString(),
-        message: "Run created with goal: 'Implement comprehensive zero-trust authentication protocol'",
+        message:
+          "Run created with goal: 'Implement comprehensive zero-trust authentication protocol'",
       },
       {
         id: eventId("ev-202"),

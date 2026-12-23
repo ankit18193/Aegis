@@ -185,8 +185,16 @@ describe("InMemoryRunEventReplayRepository", () => {
 
   describe("Run Isolation & Cross-Run Cursors", () => {
     it("rejects cursor belonging to a different run with CROSS_RUN_CURSOR", async () => {
-      const eventA = createEvent({ id: "evt-runA-1", runId: RUN_A, timestamp: "2026-10-16T10:00:00.000Z" });
-      const eventB = createEvent({ id: "evt-runB-1", runId: RUN_B, timestamp: "2026-10-16T10:00:00.000Z" });
+      const eventA = createEvent({
+        id: "evt-runA-1",
+        runId: RUN_A,
+        timestamp: "2026-10-16T10:00:00.000Z",
+      });
+      const eventB = createEvent({
+        id: "evt-runB-1",
+        runId: RUN_B,
+        timestamp: "2026-10-16T10:00:00.000Z",
+      });
 
       repository.addEvent(eventA);
       repository.addEvent(eventB);
@@ -206,7 +214,11 @@ describe("InMemoryRunEventReplayRepository", () => {
     });
 
     it("returns gap_detected with reconcileRequired: true for non-existent cursor", async () => {
-      const eventA = createEvent({ id: "evt-1", runId: RUN_A, timestamp: "2026-10-16T10:00:00.000Z" });
+      const eventA = createEvent({
+        id: "evt-1",
+        runId: RUN_A,
+        timestamp: "2026-10-16T10:00:00.000Z",
+      });
       repository.addEvent(eventA);
 
       const result = await repository.replayEvents({
@@ -226,7 +238,11 @@ describe("InMemoryRunEventReplayRepository", () => {
 
   describe("Earliest and Latest Event Probes", () => {
     it("returns correct earliest and latest events for a run", async () => {
-      const e1 = createEvent({ id: "e-first", runId: RUN_A, timestamp: "2026-10-16T08:00:00.000Z" });
+      const e1 = createEvent({
+        id: "e-first",
+        runId: RUN_A,
+        timestamp: "2026-10-16T08:00:00.000Z",
+      });
       const e2 = createEvent({ id: "e-mid", runId: RUN_A, timestamp: "2026-10-16T09:00:00.000Z" });
       const e3 = createEvent({ id: "e-last", runId: RUN_A, timestamp: "2026-10-16T10:00:00.000Z" });
 

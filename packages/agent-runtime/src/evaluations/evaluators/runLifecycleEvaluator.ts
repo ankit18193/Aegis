@@ -16,9 +16,7 @@ import { z } from "zod";
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const runLifecycleConfigSchema = z.object({
-  expectedStatus: z
-    .enum(["completed", "failed", "cancelled"])
-    .default("completed"),
+  expectedStatus: z.enum(["completed", "failed", "cancelled"]).default("completed"),
   maxDurationMs: z.number().int().positive().optional(),
   minDurationMs: z.number().int().nonnegative().optional(),
 });
@@ -38,9 +36,7 @@ export class RunLifecycleEvaluator implements IEvaluator {
   readonly kind: EvaluatorKind = "deterministic";
   readonly metricType: EvaluatorMetricType = "binary";
 
-  evaluate(
-    input: EvaluatorInput,
-  ): Promise<Result<EvaluatorOutput, EvaluatorErrorContract>> {
+  evaluate(input: EvaluatorInput): Promise<Result<EvaluatorOutput, EvaluatorErrorContract>> {
     // 1. Validate configuration
     const parsedConfig = runLifecycleConfigSchema.safeParse(input.config ?? {});
     if (!parsedConfig.success) {

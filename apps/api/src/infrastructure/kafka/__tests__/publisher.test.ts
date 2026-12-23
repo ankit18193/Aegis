@@ -12,13 +12,24 @@ interface MockProducerBundle {
   readonly producer: Producer;
   readonly connectSpy: Mock<() => Promise<void>>;
   readonly disconnectSpy: Mock<() => Promise<void>>;
-  readonly sendSpy: Mock<(record: { topic: string; messages: { key: string; value: string; headers?: Record<string, string> }[] }) => Promise<RecordMetadata[]>>;
+  readonly sendSpy: Mock<
+    (record: {
+      topic: string;
+      messages: { key: string; value: string; headers?: Record<string, string> }[];
+    }) => Promise<RecordMetadata[]>
+  >;
 }
 
 function createMockProducerBundle(): MockProducerBundle {
   const connectSpy = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   const disconnectSpy = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-  const sendSpy = vi.fn<(record: { topic: string; messages: { key: string; value: string; headers?: Record<string, string> }[] }) => Promise<RecordMetadata[]>>()
+  const sendSpy = vi
+    .fn<
+      (record: {
+        topic: string;
+        messages: { key: string; value: string; headers?: Record<string, string> }[];
+      }) => Promise<RecordMetadata[]>
+    >()
     .mockImplementation((record) => {
       const metas: RecordMetadata[] = record.messages.map((_, idx) => ({
         topicName: record.topic,

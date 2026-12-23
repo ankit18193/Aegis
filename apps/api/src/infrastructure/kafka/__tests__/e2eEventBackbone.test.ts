@@ -19,7 +19,11 @@ import { InProcessExecutionDispatcher } from "../../../services/executionDispatc
 import { KafkaClientManager } from "../client.js";
 import { KafkaEventPublisher } from "../publisher.js";
 
-async function isKafkaBrokerAvailable(host = "127.0.0.1", port = 9092, timeoutMs = 600): Promise<boolean> {
+async function isKafkaBrokerAvailable(
+  host = "127.0.0.1",
+  port = 9092,
+  timeoutMs = 600,
+): Promise<boolean> {
   return new Promise((resolve) => {
     const socket = new net.Socket();
 
@@ -60,19 +64,21 @@ describe("End-to-End Event Backbone Integration (Phase 10C — Commit 5)", () =>
 
     // Wire up publisher -> subscriber transmission double
     const originalPublishBatch = publisher.publishBatch.bind(publisher);
-    publisher.publishBatch = vi.fn().mockImplementation(async (envelopes: readonly EventEnvelope[]) => {
-      const pubResult = await originalPublishBatch(envelopes);
-      if (pubResult.ok) {
-        for (const env of envelopes) {
-          await subscriber.dispatch(env, {
-            topic: "aegis.events",
-            partition: 0,
-            offset: "100",
-          });
+    publisher.publishBatch = vi
+      .fn()
+      .mockImplementation(async (envelopes: readonly EventEnvelope[]) => {
+        const pubResult = await originalPublishBatch(envelopes);
+        if (pubResult.ok) {
+          for (const env of envelopes) {
+            await subscriber.dispatch(env, {
+              topic: "aegis.events",
+              partition: 0,
+              offset: "100",
+            });
+          }
         }
-      }
-      return pubResult;
-    });
+        return pubResult;
+      });
 
     const planner = new DeterministicPlanner([
       { type: "execute", action: { name: "echo", payload: { text: "E2E Step 1" } } },

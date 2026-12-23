@@ -13,10 +13,7 @@ export interface RunHeaderProps {
 
 export const RunHeader: React.FC<RunHeaderProps> = ({ run, actions }) => {
   return (
-    <header
-      className="p-6 border-b border-border bg-surface select-none"
-      data-testid="run-header"
-    >
+    <header className="p-6 border-b border-border bg-surface select-none" data-testid="run-header">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         {/* Goal Title & Metadata */}
         <div className="flex-1 min-w-0">
@@ -35,12 +32,18 @@ export const RunHeader: React.FC<RunHeaderProps> = ({ run, actions }) => {
           </h1>
 
           <div className="flex items-center gap-4 mt-3 text-xs font-mono text-foreground-muted">
-            <span className="flex items-center gap-1.5" title={new Date(run.createdAt).toLocaleString()}>
+            <span
+              className="flex items-center gap-1.5"
+              title={new Date(run.createdAt).toLocaleString()}
+            >
               <Calendar className="w-3.5 h-3.5 text-foreground-muted/70" />
               <span>Created {formatRelativeTime(run.createdAt)}</span>
             </span>
             <span className="text-border-subtle">•</span>
-            <span className="flex items-center gap-1.5" title={new Date(run.updatedAt).toLocaleString()}>
+            <span
+              className="flex items-center gap-1.5"
+              title={new Date(run.updatedAt).toLocaleString()}
+            >
               <Clock className="w-3.5 h-3.5 text-foreground-muted/70" />
               <span>Updated {formatRelativeTime(run.updatedAt)}</span>
             </span>

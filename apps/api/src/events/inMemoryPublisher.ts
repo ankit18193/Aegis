@@ -3,11 +3,7 @@
  * Records published envelopes without requiring external message broker infrastructure.
  */
 
-import type {
-  EventEnvelope,
-  EventPublishResult,
-  IEventPublisher,
-} from "@aegis/contracts";
+import type { EventEnvelope, EventPublishResult, IEventPublisher } from "@aegis/contracts";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 

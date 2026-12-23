@@ -168,14 +168,7 @@ export class TaskDag<T extends TaskNode = TaskNode> {
       }
     }
 
-    return ok(
-      new TaskDag(
-        tasksById,
-        dependenciesByTaskId,
-        dependentsByTaskId,
-        topologicalOrder,
-      ),
-    );
+    return ok(new TaskDag(tasksById, dependenciesByTaskId, dependentsByTaskId, topologicalOrder));
   }
 
   get size(): number {

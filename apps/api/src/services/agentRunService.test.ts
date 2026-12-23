@@ -35,7 +35,11 @@ describe("AgentRunService", () => {
   it("dispatches background execution and completes run with tasks and tool_invoked events", async () => {
     const planner = new DeterministicPlanner([
       { type: "execute", action: { name: "calculate", payload: { expression: "12 * 4" } } },
-      { type: "complete", summary: "Calculated telemetry threshold", output: "Threshold 48 confirmed" },
+      {
+        type: "complete",
+        summary: "Calculated telemetry threshold",
+        output: "Threshold 48 confirmed",
+      },
     ]);
     const dispatcher = new InProcessExecutionDispatcher();
 
@@ -224,9 +228,7 @@ describe("AgentRunService", () => {
     });
 
     it("cancel-after-completion: returns 409 CONFLICT when attempting to cancel completed run", async () => {
-      const planner = new DeterministicPlanner([
-        { type: "complete", summary: "Instant complete" },
-      ]);
+      const planner = new DeterministicPlanner([{ type: "complete", summary: "Instant complete" }]);
       const dispatcher = new InProcessExecutionDispatcher();
 
       const service = new AgentRunService(repository, undefined, {

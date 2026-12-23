@@ -15,7 +15,11 @@ export default defineConfig({
       ["packages/**", "node"],
     ],
     setupFiles: [resolve(__dirname, "apps/console/src/test/setup.ts")],
-    include: ["packages/**/src/**/*.test.ts", "apps/**/src/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
+    include: [
+      "packages/**/src/**/*.test.ts",
+      "apps/**/src/**/*.test.{ts,tsx}",
+      "src/**/*.test.{ts,tsx}",
+    ],
     exclude: ["**/node_modules/**", "**/dist/**"],
     coverage: {
       provider: "v8",

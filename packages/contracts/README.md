@@ -22,16 +22,16 @@
 
 ### 1. Domain Entities & Schemas (`src/runs.ts`)
 
-| Schema | Inferred Type | Description |
-| :--- | :--- | :--- |
-| `runSchema` | `Run` | Complete aggregate execution run including workflow, tasks, and results. |
-| `runSummarySchema` | `RunSummary` | Lightweight projection for high-volume list and query endpoints. |
-| `taskSchema` | `Task` | Individual execution task within a workflow graph. |
-| `workflowSchema` | `Workflow` | Directed execution workflow container for tasks. |
-| `runResultSchema` | `RunResult` | Execution results, duration metrics, report markdown, and artifacts. |
-| `runResultArtifactSchema` | `RunResultArtifact` | Output artifact metadata produced by an execution run. |
-| `runStatusSchema` | `RunStatus` | Lifecycle status enum (`pending`, `running`, `completed`, `failed`, `cancelled`). |
-| `taskStatusSchema` | `TaskStatus` | Task lifecycle enum (`pending`, `queued`, `running`, `completed`, `failed`, `retrying`, `cancelled`). |
+| Schema                    | Inferred Type       | Description                                                                                           |
+| :------------------------ | :------------------ | :---------------------------------------------------------------------------------------------------- |
+| `runSchema`               | `Run`               | Complete aggregate execution run including workflow, tasks, and results.                              |
+| `runSummarySchema`        | `RunSummary`        | Lightweight projection for high-volume list and query endpoints.                                      |
+| `taskSchema`              | `Task`              | Individual execution task within a workflow graph.                                                    |
+| `workflowSchema`          | `Workflow`          | Directed execution workflow container for tasks.                                                      |
+| `runResultSchema`         | `RunResult`         | Execution results, duration metrics, report markdown, and artifacts.                                  |
+| `runResultArtifactSchema` | `RunResultArtifact` | Output artifact metadata produced by an execution run.                                                |
+| `runStatusSchema`         | `RunStatus`         | Lifecycle status enum (`pending`, `running`, `completed`, `failed`, `cancelled`).                     |
+| `taskStatusSchema`        | `TaskStatus`        | Task lifecycle enum (`pending`, `queued`, `running`, `completed`, `failed`, `retrying`, `cancelled`). |
 
 #### Lifecycle State Machines & Transition Guards
 
@@ -53,23 +53,23 @@ isValidTaskTransition("completed", "running"); // false (terminal state)
 
 ### 2. Execution Audit Events (`src/events.ts`)
 
-| Schema | Inferred Type | Description |
-| :--- | :--- | :--- |
-| `runEventSchema` | `RunEvent` | Immutable audit log event recorded during run or task execution. |
-| `eventTypeSchema` | `EventType` | Event category (`run_created`, `workflow_started`, `task_started`, etc.). |
-| `eventSeveritySchema` | `EventSeverity` | Severity classification (`info`, `warn`, `error`, `success`). |
+| Schema                | Inferred Type   | Description                                                               |
+| :-------------------- | :-------------- | :------------------------------------------------------------------------ |
+| `runEventSchema`      | `RunEvent`      | Immutable audit log event recorded during run or task execution.          |
+| `eventTypeSchema`     | `EventType`     | Event category (`run_created`, `workflow_started`, `task_started`, etc.). |
+| `eventSeveritySchema` | `EventSeverity` | Severity classification (`info`, `warn`, `error`, `success`).             |
 
 ---
 
 ### 3. API Request & Response Contracts (`src/api.ts`)
 
-| Request Schema / Type | Response Schema / Type | Operation |
-| :--- | :--- | :--- |
-| `createRunRequestSchema` (`CreateRunRequest`) | `createRunResponseSchema` (`CreateRunResponse`) | Initiate a new execution run. |
-| `getRunResponseSchema` (`GetRunResponse`) | Retrieve full details of an execution run by ID. |
-| `listRunsQuerySchema` (`ListRunsQuery`) | `listRunsResponseSchema` (`ListRunsResponse`) | Paginated list of runs with status and text filtering. |
-| `cancelRunRequestSchema` (`CancelRunRequest`) | `cancelRunResponseSchema` (`CancelRunResponse`) | Request abort/cancellation of an in-flight run. |
-| `getRunEventsQuerySchema` (`GetRunEventsQuery`) | `getRunEventsResponseSchema` (`GetRunEventsResponse`) | Filtered timeline events for an execution run. |
+| Request Schema / Type                           | Response Schema / Type                                | Operation                                              |
+| :---------------------------------------------- | :---------------------------------------------------- | :----------------------------------------------------- |
+| `createRunRequestSchema` (`CreateRunRequest`)   | `createRunResponseSchema` (`CreateRunResponse`)       | Initiate a new execution run.                          |
+| `getRunResponseSchema` (`GetRunResponse`)       | Retrieve full details of an execution run by ID.      |
+| `listRunsQuerySchema` (`ListRunsQuery`)         | `listRunsResponseSchema` (`ListRunsResponse`)         | Paginated list of runs with status and text filtering. |
+| `cancelRunRequestSchema` (`CancelRunRequest`)   | `cancelRunResponseSchema` (`CancelRunResponse`)       | Request abort/cancellation of an in-flight run.        |
+| `getRunEventsQuerySchema` (`GetRunEventsQuery`) | `getRunEventsResponseSchema` (`GetRunEventsResponse`) | Filtered timeline events for an execution run.         |
 
 ---
 
@@ -88,15 +88,16 @@ const validationErr = formatZodError(zodError, "trace-abc-123");
 ```
 
 Recognized error codes:
-* `BAD_REQUEST`
-* `UNAUTHORIZED`
-* `FORBIDDEN`
-* `VALIDATION_ERROR`
-* `NOT_FOUND`
-* `CONFLICT`
-* `UNPROCESSABLE_ENTITY`
-* `INTERNAL_SERVER_ERROR`
-* `SERVICE_UNAVAILABLE`
+
+- `BAD_REQUEST`
+- `UNAUTHORIZED`
+- `FORBIDDEN`
+- `VALIDATION_ERROR`
+- `NOT_FOUND`
+- `CONFLICT`
+- `UNPROCESSABLE_ENTITY`
+- `INTERNAL_SERVER_ERROR`
+- `SERVICE_UNAVAILABLE`
 
 ---
 
@@ -107,8 +108,14 @@ export interface IRunApiClient {
   listRuns(query?: ListRunsQuery): Promise<Result<ListRunsResponse, ApiErrorResponse>>;
   getRun(id: string): Promise<Result<GetRunResponse, ApiErrorResponse>>;
   createRun(request: CreateRunRequest): Promise<Result<CreateRunResponse, ApiErrorResponse>>;
-  cancelRun(id: string, request?: CancelRunRequest): Promise<Result<CancelRunResponse, ApiErrorResponse>>;
-  getRunEvents(runId: string, query?: GetRunEventsQuery): Promise<Result<GetRunEventsResponse, ApiErrorResponse>>;
+  cancelRun(
+    id: string,
+    request?: CancelRunRequest,
+  ): Promise<Result<CancelRunResponse, ApiErrorResponse>>;
+  getRunEvents(
+    runId: string,
+    query?: GetRunEventsQuery,
+  ): Promise<Result<GetRunEventsResponse, ApiErrorResponse>>;
 }
 ```
 

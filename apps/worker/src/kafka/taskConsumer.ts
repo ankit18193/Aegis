@@ -1,10 +1,5 @@
-import type {
-  AssignmentErrorContract,
-  ITopicProvisioner,
-} from "@aegis/contracts";
-import {
-  createAssignmentError,
-} from "@aegis/contracts";
+import type { AssignmentErrorContract, ITopicProvisioner } from "@aegis/contracts";
+import { createAssignmentError } from "@aegis/contracts";
 import type { Logger } from "@aegis/logger";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
@@ -82,10 +77,7 @@ export class WorkerTaskConsumer {
     this.consumer.on(this.consumer.events.CRASH, (e) => {
       this.logger?.error("Worker Kafka consumer crashed", {
         topic: this.topic,
-        error:
-          e.payload.error instanceof Error
-            ? e.payload.error.message
-            : String(e.payload.error),
+        error: e.payload.error instanceof Error ? e.payload.error.message : String(e.payload.error),
       });
     });
   }
@@ -292,13 +284,16 @@ export class WorkerTaskConsumer {
 
       // If rejected due to capabilities mismatch, commit to unblock partition
       if (status === "rejected") {
-        this.logger?.warn("Task assignment rejected due to capabilities mismatch; committing offset", {
-          topic,
-          partition,
-          offset: message.offset,
-          assignmentId: envelope.data.assignmentId,
-          reason: handlingResult.value.reason,
-        });
+        this.logger?.warn(
+          "Task assignment rejected due to capabilities mismatch; committing offset",
+          {
+            topic,
+            partition,
+            offset: message.offset,
+            assignmentId: envelope.data.assignmentId,
+            reason: handlingResult.value.reason,
+          },
+        );
         await this.commitOffset(topic, partition, message.offset);
         return true;
       }
@@ -313,34 +308,37 @@ export class WorkerTaskConsumer {
           taskId: envelope.data.taskId,
         });
 
-        const execOutcome = await this.executionService.executeAndReport(
-          envelope.data,
-          {
-            correlationId: envelope.correlationId,
-            causationId: envelope.id,
-          },
-        );
+        const execOutcome = await this.executionService.executeAndReport(envelope.data, {
+          correlationId: envelope.correlationId,
+          causationId: envelope.id,
+        });
 
         if (!execOutcome.ok) {
-          this.logger?.error("Task result publication failed. Assignment offset will NOT be committed.", {
+          this.logger?.error(
+            "Task result publication failed. Assignment offset will NOT be committed.",
+            {
+              topic,
+              partition,
+              offset: message.offset,
+              assignmentId: envelope.data.assignmentId,
+              taskId: envelope.data.taskId,
+              error: execOutcome.error.message,
+            },
+          );
+          return false;
+        }
+
+        this.logger?.info(
+          "Task execution completed and result published; committing assignment offset",
+          {
             topic,
             partition,
             offset: message.offset,
             assignmentId: envelope.data.assignmentId,
             taskId: envelope.data.taskId,
-            error: execOutcome.error.message,
-          });
-          return false;
-        }
-
-        this.logger?.info("Task execution completed and result published; committing assignment offset", {
-          topic,
-          partition,
-          offset: message.offset,
-          assignmentId: envelope.data.assignmentId,
-          taskId: envelope.data.taskId,
-          status: execOutcome.value.status,
-        });
+            status: execOutcome.value.status,
+          },
+        );
         await this.commitOffset(topic, partition, message.offset);
         return true;
       }
@@ -382,11 +380,7 @@ export class WorkerTaskConsumer {
   /**
    * Commits the next offset for a given partition.
    */
-  public async commitOffset(
-    topic: string,
-    partition: number,
-    offset: string,
-  ): Promise<void> {
+  public async commitOffset(topic: string, partition: number, offset: string): Promise<void> {
     try {
       const nextOffset = (BigInt(offset) + 1n).toString();
       await this.consumer.commitOffsets([
@@ -401,10 +395,7 @@ export class WorkerTaskConsumer {
         topic,
         partition,
         offset,
-        error:
-          commitError instanceof Error
-            ? commitError.message
-            : String(commitError),
+        error: commitError instanceof Error ? commitError.message : String(commitError),
       });
       throw commitError;
     }

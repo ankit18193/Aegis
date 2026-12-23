@@ -1,12 +1,5 @@
-import type {
-  AssignmentErrorContract,
-  TaskAssignment,
-  WorkerCapabilities,
-} from "@aegis/contracts";
-import {
-  createAssignmentError,
-  taskAssignmentSchema,
-} from "@aegis/contracts";
+import type { AssignmentErrorContract, TaskAssignment, WorkerCapabilities } from "@aegis/contracts";
+import { createAssignmentError, taskAssignmentSchema } from "@aegis/contracts";
 import type { Result, WorkerId } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 
@@ -80,9 +73,7 @@ export class TaskAssignmentValidator {
   /**
    * Checks whether this worker supports the capabilities required by the task.
    */
-  public validateCapabilities(
-    assignment: TaskAssignment,
-  ): Result<void, AssignmentErrorContract> {
+  public validateCapabilities(assignment: TaskAssignment): Result<void, AssignmentErrorContract> {
     const supportedTypes = this.capabilities.taskTypes;
 
     // Wildcard '*' capability accepts all task types

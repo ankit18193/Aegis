@@ -191,9 +191,7 @@ describe("WorkerTaskLeaseManager (Phase 12B — Commit 3)", () => {
       const res = await manager.renewNow();
       expect(res.ok).toBe(false);
       expect(manager.isLost).toBe(true);
-      expect(onLeaseLostSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ code: "STALE_LEASE" }),
-      );
+      expect(onLeaseLostSpy).toHaveBeenCalledWith(expect.objectContaining({ code: "STALE_LEASE" }));
     });
   });
 
@@ -227,7 +225,9 @@ describe("WorkerTaskLeaseManager (Phase 12B — Commit 3)", () => {
       };
 
       const mockAcquire = vi.fn().mockResolvedValue({ ok: true, value: initialLease });
-      const mockRenew = vi.fn().mockResolvedValue({ ok: true, value: { ...initialLease, version: 3 } });
+      const mockRenew = vi
+        .fn()
+        .mockResolvedValue({ ok: true, value: { ...initialLease, version: 3 } });
       const mockRelease = vi.fn().mockResolvedValue({ ok: true, value: undefined });
 
       const mockClient: ITaskLeaseClient = {

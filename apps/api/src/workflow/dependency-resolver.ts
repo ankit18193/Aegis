@@ -10,11 +10,7 @@ import { err, ok } from "@aegis/types";
 
 import type { TaskEntity } from "../domain/task.js";
 
-import {
-  InvalidDependencyError,
-  TaskBlockedError,
-  type WorkflowError,
-} from "./errors.js";
+import { InvalidDependencyError, TaskBlockedError, type WorkflowError } from "./errors.js";
 import type { TaskExecutionInput } from "./types.js";
 
 function toTaskMap(
@@ -51,21 +47,15 @@ export class DependencyResolver {
       }
 
       if (depTask.status === "failed") {
-        return err(
-          new TaskBlockedError(task.id, depTask.id, "dependency_failed"),
-        );
+        return err(new TaskBlockedError(task.id, depTask.id, "dependency_failed"));
       }
 
       if (depTask.status === "cancelled") {
-        return err(
-          new TaskBlockedError(task.id, depTask.id, "dependency_cancelled"),
-        );
+        return err(new TaskBlockedError(task.id, depTask.id, "dependency_cancelled"));
       }
 
       if (depTask.status !== "completed") {
-        return err(
-          new TaskBlockedError(task.id, depTask.id, "dependency_failed"),
-        );
+        return err(new TaskBlockedError(task.id, depTask.id, "dependency_failed"));
       }
 
       dependencyOutputs[depId] = depTask.output;

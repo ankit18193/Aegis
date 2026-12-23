@@ -14,24 +14,13 @@ import type {
 import { createApiError } from "@aegis/contracts";
 import type { Logger } from "@aegis/logger";
 import type { Result, RunId } from "@aegis/types";
-import {
-  err,
-  ok,
-  runId as toRunId,
-  taskId,
-  workflowId,
-} from "@aegis/types";
+import { err, ok, runId as toRunId, taskId, workflowId } from "@aegis/types";
 
 import { ExecutionRun } from "../domain/run.js";
 import { TaskEntity } from "../domain/task.js";
 import type { IRunRepository } from "../repositories/runRepository.js";
 
-import {
-  mapDomainEventToRunEvent,
-  mapDtoToRunSnapshot,
-  mapSnapshotToRunDto,
-} from "./runMapper.js";
-
+import { mapDomainEventToRunEvent, mapDtoToRunSnapshot, mapSnapshotToRunDto } from "./runMapper.js";
 
 let runSequence = 100;
 
@@ -49,10 +38,7 @@ export class RunApplicationService {
       query: query?.query,
     });
 
-    const nextCursor =
-      hasMore && items.length > 0
-        ? items[items.length - 1]?.id
-        : undefined;
+    const nextCursor = hasMore && items.length > 0 ? items[items.length - 1]?.id : undefined;
 
     return ok({
       items,
@@ -64,9 +50,7 @@ export class RunApplicationService {
   async getRun(id: RunId): Promise<Result<GetRunResponse, ApiErrorResponse>> {
     const run = await this.repository.findById(id);
     if (!run) {
-      return err(
-        createApiError("NOT_FOUND", `Execution run with ID '${id}' was not found.`),
-      );
+      return err(createApiError("NOT_FOUND", `Execution run with ID '${id}' was not found.`));
     }
 
     return ok({ run });
@@ -145,9 +129,7 @@ export class RunApplicationService {
   ): Promise<Result<CancelRunResponse, ApiErrorResponse>> {
     const existing = await this.repository.findById(id);
     if (!existing) {
-      return err(
-        createApiError("NOT_FOUND", `Execution run with ID '${id}' was not found.`),
-      );
+      return err(createApiError("NOT_FOUND", `Execution run with ID '${id}' was not found.`));
     }
 
     // Reconstitute domain aggregate from snapshot
@@ -185,9 +167,7 @@ export class RunApplicationService {
   ): Promise<Result<GetRunEventsResponse, ApiErrorResponse>> {
     const run = await this.repository.findById(runId);
     if (!run) {
-      return err(
-        createApiError("NOT_FOUND", `Execution run with ID '${runId}' was not found.`),
-      );
+      return err(createApiError("NOT_FOUND", `Execution run with ID '${runId}' was not found.`));
     }
 
     const events = await this.repository.findEvents(runId, {
@@ -197,9 +177,10 @@ export class RunApplicationService {
       cursor: query?.cursor,
     });
 
-    const nextCursor = events.length > 0 && query?.limit && events.length === query.limit
-      ? events[events.length - 1]?.id
-      : undefined;
+    const nextCursor =
+      events.length > 0 && query?.limit && events.length === query.limit
+        ? events[events.length - 1]?.id
+        : undefined;
 
     return ok({
       events,

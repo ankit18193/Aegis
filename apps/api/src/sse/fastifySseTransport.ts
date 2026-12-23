@@ -153,9 +153,7 @@ export function registerSseTransportRoutes(
     (request: FastifyRequest<{ Querystring: SseProbeQuery }>, reply: FastifyReply) => {
       const runId = request.query.runId;
       const heartbeatMsRaw = request.query.heartbeatMs;
-      const heartbeatIntervalMs = heartbeatMsRaw
-        ? Number.parseInt(heartbeatMsRaw, 10)
-        : undefined;
+      const heartbeatIntervalMs = heartbeatMsRaw ? Number.parseInt(heartbeatMsRaw, 10) : undefined;
 
       // Extract cursor from W3C Last-Event-ID header (case-insensitive) or query params
       const rawHeader = request.headers["last-event-id"];
@@ -188,14 +186,11 @@ export function registerSseTransportRoutes(
   );
 
   // GET /api/v1/stream/transport/stats — Transport metrics and active connection count
-  app.get(
-    "/api/v1/stream/transport/stats",
-    (_request: FastifyRequest, reply: FastifyReply) => {
-      void reply.status(200).send({
-        activeConnections: manager.activeConnectionCount,
-      });
-    },
-  );
+  app.get("/api/v1/stream/transport/stats", (_request: FastifyRequest, reply: FastifyReply) => {
+    void reply.status(200).send({
+      activeConnections: manager.activeConnectionCount,
+    });
+  });
 
   // Ensure graceful shutdown of all SSE streams when Fastify stops
   app.addHook("onClose", async () => {

@@ -213,7 +213,8 @@ export function loadKafkaConfig(env: NodeJS.ProcessEnv = process.env): KafkaConf
 
   const clientId = (env["KAFKA_CLIENT_ID"] ?? "aegis-api").trim() || "aegis-api";
   const eventsTopic = (env["KAFKA_EVENTS_TOPIC"] ?? "aegis.events").trim() || "aegis.events";
-  const groupId = (env["KAFKA_GROUP_ID"] ?? "aegis-consumer-group").trim() || "aegis-consumer-group";
+  const groupId =
+    (env["KAFKA_GROUP_ID"] ?? "aegis-consumer-group").trim() || "aegis-consumer-group";
   const fromBeginning = env["KAFKA_FROM_BEGINNING"] === "true";
 
   const parseNumber = (
@@ -295,18 +296,18 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerCo
   const taskTypes =
     rawTaskTypes && rawTaskTypes.trim().length > 0
       ? rawTaskTypes
-      .split(",")
-      .map((t) => t.trim())
-      .filter((t) => t.length > 0)
+          .split(",")
+          .map((t) => t.trim())
+          .filter((t) => t.length > 0)
       : ["*"];
 
   const rawTools = env["WORKER_TOOLS"];
   const tools =
     rawTools && rawTools.trim().length > 0
       ? rawTools
-      .split(",")
-      .map((t) => t.trim())
-      .filter((t) => t.length > 0)
+          .split(",")
+          .map((t) => t.trim())
+          .filter((t) => t.length > 0)
       : [];
 
   const rawTimeout = env["WORKER_SHUTDOWN_TIMEOUT_MS"];
@@ -320,40 +321,54 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerCo
   const kafkaBrokers =
     rawBrokers && rawBrokers.trim().length > 0
       ? rawBrokers
-      .split(",")
-      .map((b) => b.trim())
-      .filter((b) => b.length > 0)
+          .split(",")
+          .map((b) => b.trim())
+          .filter((b) => b.length > 0)
       : ["localhost:9092"];
 
   const taskAssignmentTopic =
-    (env["AEGIS_TASK_ASSIGNMENT_TOPIC"] ?? env["KAFKA_TASK_ASSIGNMENT_TOPIC"] ?? "aegis.tasks.assign").trim() ||
-    "aegis.tasks.assign";
+    (
+      env["AEGIS_TASK_ASSIGNMENT_TOPIC"] ??
+      env["KAFKA_TASK_ASSIGNMENT_TOPIC"] ??
+      "aegis.tasks.assign"
+    ).trim() || "aegis.tasks.assign";
 
   const workerConsumerGroupId =
-    (env["AEGIS_WORKER_CONSUMER_GROUP_ID"] ?? env["WORKER_CONSUMER_GROUP_ID"] ?? "aegis-workers").trim() ||
-    "aegis-workers";
+    (
+      env["AEGIS_WORKER_CONSUMER_GROUP_ID"] ??
+      env["WORKER_CONSUMER_GROUP_ID"] ??
+      "aegis-workers"
+    ).trim() || "aegis-workers";
 
   const taskResultTopic =
-    (env["AEGIS_TASK_RESULT_TOPIC"] ?? env["KAFKA_TASK_RESULT_TOPIC"] ?? "aegis.tasks.results").trim() ||
-    "aegis.tasks.results";
+    (
+      env["AEGIS_TASK_RESULT_TOPIC"] ??
+      env["KAFKA_TASK_RESULT_TOPIC"] ??
+      "aegis.tasks.results"
+    ).trim() || "aegis.tasks.results";
 
-  const rawConcurrentTasks = env["AEGIS_WORKER_MAX_CONCURRENT_TASKS"] ?? env["WORKER_MAX_CONCURRENT_TASKS"];
+  const rawConcurrentTasks =
+    env["AEGIS_WORKER_MAX_CONCURRENT_TASKS"] ?? env["WORKER_MAX_CONCURRENT_TASKS"];
   const parsedConcurrentTasks = rawConcurrentTasks ? parseInt(rawConcurrentTasks, 10) : undefined;
   const maxConcurrentTasks =
-    parsedConcurrentTasks !== undefined && !Number.isNaN(parsedConcurrentTasks) && parsedConcurrentTasks >= 1
+    parsedConcurrentTasks !== undefined &&
+    !Number.isNaN(parsedConcurrentTasks) &&
+    parsedConcurrentTasks >= 1
       ? parsedConcurrentTasks
       : maxConcurrency >= 1
         ? maxConcurrency
         : 1;
 
-  const rawInterval = env["WORKER_HEARTBEAT_INTERVAL_MS"] ?? env["AEGIS_WORKER_HEARTBEAT_INTERVAL_MS"];
+  const rawInterval =
+    env["WORKER_HEARTBEAT_INTERVAL_MS"] ?? env["AEGIS_WORKER_HEARTBEAT_INTERVAL_MS"];
   const parsedInterval = rawInterval ? parseInt(rawInterval, 10) : 10000;
   const workerHeartbeatIntervalMs =
     Number.isNaN(parsedInterval) || parsedInterval < 100 || parsedInterval > 300000
       ? 10000
       : parsedInterval;
 
-  const rawTimeoutHb = env["WORKER_HEARTBEAT_TIMEOUT_MS"] ?? env["AEGIS_WORKER_HEARTBEAT_TIMEOUT_MS"];
+  const rawTimeoutHb =
+    env["WORKER_HEARTBEAT_TIMEOUT_MS"] ?? env["AEGIS_WORKER_HEARTBEAT_TIMEOUT_MS"];
   const parsedTimeoutHb = rawTimeoutHb ? parseInt(rawTimeoutHb, 10) : 30000;
   let workerHeartbeatTimeoutMs =
     Number.isNaN(parsedTimeoutHb) || parsedTimeoutHb < 500 || parsedTimeoutHb > 600000
@@ -366,12 +381,18 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerCo
   }
 
   const workerHeartbeatTopic =
-    (env["AEGIS_WORKER_HEARTBEAT_TOPIC"] ?? env["KAFKA_WORKER_HEARTBEAT_TOPIC"] ?? "aegis.workers.heartbeat").trim() ||
-    "aegis.workers.heartbeat";
+    (
+      env["AEGIS_WORKER_HEARTBEAT_TOPIC"] ??
+      env["KAFKA_WORKER_HEARTBEAT_TOPIC"] ??
+      "aegis.workers.heartbeat"
+    ).trim() || "aegis.workers.heartbeat";
 
   const workerPresenceConsumerGroup =
-    (env["AEGIS_WORKER_PRESENCE_CONSUMER_GROUP"] ?? env["WORKER_PRESENCE_CONSUMER_GROUP"] ?? "aegis-worker-presence").trim() ||
-    "aegis-worker-presence";
+    (
+      env["AEGIS_WORKER_PRESENCE_CONSUMER_GROUP"] ??
+      env["WORKER_PRESENCE_CONSUMER_GROUP"] ??
+      "aegis-worker-presence"
+    ).trim() || "aegis-worker-presence";
 
   return {
     workerId: workerIdVal,
@@ -391,5 +412,3 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env): WorkerCo
     workerPresenceConsumerGroup,
   };
 }
-
-

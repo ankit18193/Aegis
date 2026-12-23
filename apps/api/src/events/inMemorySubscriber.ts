@@ -66,7 +66,9 @@ export class InMemoryEventSubscriber implements IEventSubscriber {
   ): Promise<Result<void, EventConsumerErrorContract>> {
     if (!this._isRunning) {
       return err(
-        new ConsumerNotConnectedError("InMemoryEventSubscriber is not running. Call start() before dispatching."),
+        new ConsumerNotConnectedError(
+          "InMemoryEventSubscriber is not running. Call start() before dispatching.",
+        ),
       );
     }
 

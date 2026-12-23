@@ -1,9 +1,4 @@
-import type {
-  EvaluationCaseDefinition,
-  EvaluationSuite,
-  Run,
-  RunEvent,
-} from "@aegis/contracts";
+import type { EvaluationCaseDefinition, EvaluationSuite, Run, RunEvent } from "@aegis/contracts";
 import {
   evaluationCaseId,
   evaluationRunId,
@@ -277,7 +272,9 @@ describe("DeterministicEvaluationEngine (Phase 14B — Milestone 4)", () => {
       expect(result.lifecycleStatus).toBe("completed");
       expect(result.outcome?.verdict).toBe("error");
       expect(result.outcome?.failureClassification).toBe("evaluator_error");
-      expect(result.outcome?.reason).toContain("Uncaught evaluator exception: Catastrophic evaluator bug");
+      expect(result.outcome?.reason).toContain(
+        "Uncaught evaluator exception: Catastrophic evaluator bug",
+      );
     });
 
     it("handles pre-aborted signal by returning skipped verdict with 0 duration", async () => {

@@ -10,7 +10,6 @@ import {
 import { TaskDag } from "./taskDag.js";
 import type { TaskNode } from "./taskDag.js";
 
-
 describe("TaskDag (Directed Acyclic Graph)", () => {
   describe("Validation & Integrity Invariants", () => {
     it("builds a valid linear DAG and returns topological sort order", () => {
@@ -77,9 +76,7 @@ describe("TaskDag (Directed Acyclic Graph)", () => {
     });
 
     it("rejects non-existent dependencies (INV-DAG-02)", () => {
-      const tasks: TaskNode[] = [
-        { id: "task-1", dependencies: ["missing-task-999"] },
-      ];
+      const tasks: TaskNode[] = [{ id: "task-1", dependencies: ["missing-task-999"] }];
 
       const result = TaskDag.build(tasks);
       expect(result.ok).toBe(false);
@@ -91,9 +88,7 @@ describe("TaskDag (Directed Acyclic Graph)", () => {
     });
 
     it("rejects self-dependencies (INV-DAG-03)", () => {
-      const tasks: TaskNode[] = [
-        { id: "task-self", dependencies: ["task-self"] },
-      ];
+      const tasks: TaskNode[] = [{ id: "task-self", dependencies: ["task-self"] }];
 
       const result = TaskDag.build(tasks);
       expect(result.ok).toBe(false);

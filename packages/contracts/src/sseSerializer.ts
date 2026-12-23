@@ -19,11 +19,7 @@
 
 import { err, ok, type Result } from "@aegis/types";
 
-import {
-  validateSseEnvelope,
-  type SseTransportEnvelope,
-  type SseValidationError,
-} from "./sse.js";
+import { validateSseEnvelope, type SseTransportEnvelope, type SseValidationError } from "./sse.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Raw Frame and Serialization Options
@@ -80,9 +76,7 @@ export interface SseSerializationError {
 }
 
 export type SseDeserializationErrorCode =
-  | "INVALID_FRAME_STRUCTURE"
-  | "INVALID_JSON_PAYLOAD"
-  | "VALIDATION_FAILED";
+  "INVALID_FRAME_STRUCTURE" | "INVALID_JSON_PAYLOAD" | "VALIDATION_FAILED";
 
 export interface SseDeserializationError {
   readonly code: SseDeserializationErrorCode;
@@ -135,7 +129,12 @@ export function formatSseHeartbeatComment(message = "keep-alive"): string {
  */
 export function formatSseFrame(frame: SseRawFrame): Result<string, SseSerializationError> {
   // If frame is purely a comment frame
-  if (frame.comment !== undefined && frame.id === undefined && frame.event === undefined && frame.data === undefined) {
+  if (
+    frame.comment !== undefined &&
+    frame.id === undefined &&
+    frame.event === undefined &&
+    frame.data === undefined
+  ) {
     return ok(formatSseComment(frame.comment));
   }
 

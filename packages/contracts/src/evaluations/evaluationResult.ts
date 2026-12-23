@@ -15,7 +15,9 @@ import {
 // Branded Identifier Schema
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const evaluationResultIdSchema = z.string().min(1) as unknown as z.ZodType<EvaluationResultId>;
+export const evaluationResultIdSchema = z
+  .string()
+  .min(1) as unknown as z.ZodType<EvaluationResultId>;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Lifecycle Status & State Machine

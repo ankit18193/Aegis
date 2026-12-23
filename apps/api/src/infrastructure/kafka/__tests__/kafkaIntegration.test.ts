@@ -15,7 +15,11 @@ import { eventEnvelopeSchema } from "@aegis/contracts";
 import type { EventId, RunId } from "@aegis/types";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { deserializeEnvelope, serializeEnvelope, toEventEnvelope } from "../../../events/envelope.js";
+import {
+  deserializeEnvelope,
+  serializeEnvelope,
+  toEventEnvelope,
+} from "../../../events/envelope.js";
 import { InMemoryEventPublisher } from "../../../events/inMemoryPublisher.js";
 import { KafkaClientManager } from "../client.js";
 import { KafkaEventPublisher } from "../publisher.js";

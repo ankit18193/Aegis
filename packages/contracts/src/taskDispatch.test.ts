@@ -23,10 +23,7 @@ import {
 describe("Phase 11E: Task Dispatch Contracts & Topic Routing", () => {
   describe("resolveWorkerAssignmentTopic", () => {
     it("resolves worker-targeted topic with standard base and workerId", () => {
-      const topic = resolveWorkerAssignmentTopic(
-        "aegis.tasks.assign",
-        workerId("worker-42"),
-      );
+      const topic = resolveWorkerAssignmentTopic("aegis.tasks.assign", workerId("worker-42"));
       expect(topic).toBe("aegis.tasks.assign.worker-42");
     });
 
@@ -39,9 +36,9 @@ describe("Phase 11E: Task Dispatch Contracts & Topic Routing", () => {
     });
 
     it("throws when workerId is empty or whitespace (zero unrouted fallback)", () => {
-      expect(() =>
-        resolveWorkerAssignmentTopic("aegis.tasks.assign", workerId("")),
-      ).toThrowError(/workerId is required and must be non-empty/);
+      expect(() => resolveWorkerAssignmentTopic("aegis.tasks.assign", workerId(""))).toThrowError(
+        /workerId is required and must be non-empty/,
+      );
 
       expect(() =>
         resolveWorkerAssignmentTopic("aegis.tasks.assign", workerId("   ")),
@@ -49,13 +46,13 @@ describe("Phase 11E: Task Dispatch Contracts & Topic Routing", () => {
     });
 
     it("throws when baseTopic is empty or whitespace", () => {
-      expect(() =>
-        resolveWorkerAssignmentTopic("", workerId("worker-1")),
-      ).toThrowError(/baseTopic must be a non-empty string/);
+      expect(() => resolveWorkerAssignmentTopic("", workerId("worker-1"))).toThrowError(
+        /baseTopic must be a non-empty string/,
+      );
 
-      expect(() =>
-        resolveWorkerAssignmentTopic("   ", workerId("worker-1")),
-      ).toThrowError(/baseTopic must be a non-empty string/);
+      expect(() => resolveWorkerAssignmentTopic("   ", workerId("worker-1"))).toThrowError(
+        /baseTopic must be a non-empty string/,
+      );
     });
   });
 
@@ -160,9 +157,7 @@ describe("Phase 11E: Task Dispatch Contracts & Topic Routing", () => {
     });
 
     it("rejects invalid failure reason", () => {
-      expect(
-        workerSelectionFailureReasonSchema.safeParse("WORKER_TIMEOUT").success,
-      ).toBe(false);
+      expect(workerSelectionFailureReasonSchema.safeParse("WORKER_TIMEOUT").success).toBe(false);
     });
   });
 

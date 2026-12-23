@@ -32,10 +32,7 @@ const MOCK_RUNS: RunListItem[] = [
   },
 ];
 
-function renderSidebar(
-  ui: React.ReactElement,
-  initialPath = "/runs"
-): ReturnType<typeof render> {
+function renderSidebar(ui: React.ReactElement, initialPath = "/runs"): ReturnType<typeof render> {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -43,7 +40,7 @@ function renderSidebar(
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[initialPath]}>{ui}</MemoryRouter>
-    </QueryClientProvider>
+    </QueryClientProvider>,
   );
 }
 

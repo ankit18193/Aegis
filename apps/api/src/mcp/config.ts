@@ -32,7 +32,9 @@ const baseSchema = z.object({
       MCP_SERVER_ID_REGEX,
       "Server ID must match '^[a-z][a-z0-9_-]{0,31}$' (lowercase alphanumeric, underscores, hyphens, max 32 chars)",
     ),
-  name: z.string({ required_error: "Server name is required" }).min(1, "Server name must be a non-empty string"),
+  name: z
+    .string({ required_error: "Server name is required" })
+    .min(1, "Server name must be a non-empty string"),
   timeoutMs: z
     .number()
     .int()
@@ -60,10 +62,7 @@ const memorySchema = baseSchema.extend({
   cwd: z.undefined({ message: "cwd is not allowed for memory transport" }),
 });
 
-export const mcpServerConfigSchema = z.discriminatedUnion("transport", [
-  stdioSchema,
-  memorySchema,
-]);
+export const mcpServerConfigSchema = z.discriminatedUnion("transport", [stdioSchema, memorySchema]);
 
 /**
  * Validates an MCP server configuration object, ensuring transport-specific correctness
@@ -74,7 +73,10 @@ export function validateMcpServerConfig(config: unknown): Result<McpServerConfig
 
   if (!parseResult.success) {
     const rawId =
-      typeof config === "object" && config !== null && "id" in config && typeof config.id === "string"
+      typeof config === "object" &&
+      config !== null &&
+      "id" in config &&
+      typeof config.id === "string"
         ? config.id
         : "unknown";
 
@@ -82,9 +84,7 @@ export function validateMcpServerConfig(config: unknown): Result<McpServerConfig
       .map((issue) => `${issue.path.join(".") || "config"}: ${issue.message}`)
       .join("; ");
 
-    return err(
-      McpError.invalidConfig(rawId, issueMessages),
-    );
+    return err(McpError.invalidConfig(rawId, issueMessages));
   }
 
   const valid = parseResult.data;

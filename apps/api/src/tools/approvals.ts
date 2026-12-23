@@ -47,8 +47,12 @@ export class ToolApprovals {
         abortSignal?.removeEventListener("abort", cancel);
         resolve(Date.now() >= deadline ? "expired" : decision);
       };
-      const cancel = (): void => { finish("cancelled"); };
-      const timer = setTimeout(() => { finish("expired"); }, this.timeoutMs);
+      const cancel = (): void => {
+        finish("cancelled");
+      };
+      const timer = setTimeout(() => {
+        finish("expired");
+      }, this.timeoutMs);
       timer.unref();
       this.pending.set(id, { request, finish });
       abortSignal?.addEventListener("abort", cancel, { once: true });

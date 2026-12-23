@@ -4,16 +4,8 @@ import type {
   TaskExecutionResult,
   WorkerHeartbeat,
 } from "@aegis/contracts";
-import {
-  extractTaskRequirements,
-  resolveWorkerAssignmentTopic,
-} from "@aegis/contracts";
-import {
-  heartbeatId,
-  runId,
-  taskId,
-  workerId,
-} from "@aegis/types";
+import { extractTaskRequirements, resolveWorkerAssignmentTopic } from "@aegis/contracts";
+import { heartbeatId, runId, taskId, workerId } from "@aegis/types";
 import { describe, expect, it } from "vitest";
 
 import { InMemoryTopicProvisioner } from "../../presence/topicProvisioner.js";
@@ -46,11 +38,7 @@ describe("Distributed Scheduling & End-to-End Task Dispatch Pipeline (Phase 11E 
     };
   }
 
-  function createMockTask(
-    id: string,
-    name: string,
-    requiredTools: string[] = [],
-  ): Task {
+  function createMockTask(id: string, name: string, requiredTools: string[] = []): Task {
     return {
       id: taskId(id),
       name,
@@ -84,9 +72,7 @@ describe("Distributed Scheduling & End-to-End Task Dispatch Pipeline (Phase 11E 
     );
 
     // Worker B: General worker
-    registry.updateHeartbeat(
-      createHeartbeat("worker-general", ["*"], [], 2),
-    );
+    registry.updateHeartbeat(createHeartbeat("worker-general", ["*"], [], 2));
 
     // Dispatch Task 1: Analytics
     const task1 = createMockTask("task-101", "analytics", ["sql"]);

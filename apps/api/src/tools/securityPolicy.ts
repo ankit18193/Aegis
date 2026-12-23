@@ -6,7 +6,11 @@ import type { IAuthorizationPolicy } from "./authorization.js";
 import { calculateTool, echoTool, noopTool } from "./builtins/index.js";
 import type { Tool, ToolExecutionContext } from "./tool.js";
 
-export { loadToolSecurityConfig, securityConfigSchema, type ToolSecurityConfig } from "@aegis/agent-runtime";
+export {
+  loadToolSecurityConfig,
+  securityConfigSchema,
+  type ToolSecurityConfig,
+} from "@aegis/agent-runtime";
 
 const builtin = new Set<Tool>([calculateTool, echoTool, noopTool] as Tool[]);
 

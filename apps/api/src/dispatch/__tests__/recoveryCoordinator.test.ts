@@ -19,10 +19,7 @@ describe("OrphanRecoveryCoordinator (Phase 12D — Commit 3)", () => {
   let workerRegistry: InMemoryWorkerRegistry;
   let workerSelector: DeterministicWorkerSelector;
 
-  function createTestWorker(
-    id: string,
-    overrides?: Partial<WorkerDescriptor>,
-  ): WorkerDescriptor {
+  function createTestWorker(id: string, overrides?: Partial<WorkerDescriptor>): WorkerDescriptor {
     return {
       workerId: workerId(id),
       lifecycleState: "ready",
@@ -151,7 +148,9 @@ describe("OrphanRecoveryCoordinator (Phase 12D — Commit 3)", () => {
 
       expect(res.error).toBeInstanceOf(TaskNotRecoverableError);
       expect(res.error.code).toBe("TASK_NOT_RECOVERABLE");
-      expect(res.error.message).toContain("not currently in 'running' status with an expired lease");
+      expect(res.error.message).toContain(
+        "not currently in 'running' status with an expired lease",
+      );
     });
 
     it("rejects completed tasks with TaskNotRecoverableError", async () => {
@@ -187,18 +186,10 @@ describe("OrphanRecoveryCoordinator (Phase 12D — Commit 3)", () => {
         workerSelector,
       });
 
-      const run = createOrphanedTestRun(
-        "run-active",
-        "task-active",
-        "worker-a",
-        undefined,
-        1,
-        1,
-        {
-          leaseExpiredAt: undefined,
-          leaseUntil: new Date(Date.now() + 30000).toISOString(),
-        },
-      );
+      const run = createOrphanedTestRun("run-active", "task-active", "worker-a", undefined, 1, 1, {
+        leaseExpiredAt: undefined,
+        leaseUntil: new Date(Date.now() + 30000).toISOString(),
+      });
       await repository.save(run);
 
       const res = await coordinator.recoverOrphan(taskId("task-active"));
@@ -338,7 +329,14 @@ describe("OrphanRecoveryCoordinator (Phase 12D — Commit 3)", () => {
       workerRegistry.register(workerB);
 
       const expiredAt = "2026-10-06T12:00:00.000Z";
-      const testRun = createOrphanedTestRun("run-exhausted", "task-exhausted", "worker-a", expiredAt, 3, 3);
+      const testRun = createOrphanedTestRun(
+        "run-exhausted",
+        "task-exhausted",
+        "worker-a",
+        expiredAt,
+        3,
+        3,
+      );
       await repository.save(testRun);
 
       const res = await coordinator.recoverOrphan(taskId("task-exhausted"));
@@ -439,9 +437,7 @@ describe("OrphanRecoveryCoordinator (Phase 12D — Commit 3)", () => {
       });
 
       workerRegistry.register(createTestWorker("worker-a"));
-      workerRegistry.register(
-        createTestWorker("worker-b", { presenceState: "STALE" }),
-      );
+      workerRegistry.register(createTestWorker("worker-b", { presenceState: "STALE" }));
 
       const testRun = createOrphanedTestRun(
         "run-stale-b",
@@ -619,7 +615,12 @@ describe("OrphanRecoveryCoordinator (Phase 12D — Commit 3)", () => {
 
       workerRegistry.register(createTestWorker("worker-b"));
 
-      const run = createOrphanedTestRun("run-sw-occ", "task-sw-occ", "worker-a", new Date().toISOString());
+      const run = createOrphanedTestRun(
+        "run-sw-occ",
+        "task-sw-occ",
+        "worker-a",
+        new Date().toISOString(),
+      );
       await repository.save(run);
 
       // Mock recoverOrphan to return OCC conflict for sweep
@@ -669,7 +670,12 @@ describe("OrphanRecoveryCoordinator (Phase 12D — Commit 3)", () => {
       });
 
       workerRegistry.register(createTestWorker("worker-b"));
-      const run = createOrphanedTestRun("run-overlap", "task-overlap", "worker-a", new Date().toISOString());
+      const run = createOrphanedTestRun(
+        "run-overlap",
+        "task-overlap",
+        "worker-a",
+        new Date().toISOString(),
+      );
       await repository.save(run);
 
       let signalStarted!: () => void;
@@ -717,7 +723,12 @@ describe("OrphanRecoveryCoordinator (Phase 12D — Commit 3)", () => {
       });
 
       workerRegistry.register(createTestWorker("worker-b"));
-      const run = createOrphanedTestRun("run-drain", "task-drain", "worker-a", new Date().toISOString());
+      const run = createOrphanedTestRun(
+        "run-drain",
+        "task-drain",
+        "worker-a",
+        new Date().toISOString(),
+      );
       await repository.save(run);
 
       let signalStarted!: () => void;

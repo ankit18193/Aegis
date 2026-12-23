@@ -23,7 +23,10 @@ export async function runMigrations(
 
   if (!fs.existsSync(folder) || !fs.existsSync(path.resolve(folder, "meta/_journal.json"))) {
     const srcFallback = path.resolve(currentDir, "../../src/db/migrations");
-    if (fs.existsSync(srcFallback) && fs.existsSync(path.resolve(srcFallback, "meta/_journal.json"))) {
+    if (
+      fs.existsSync(srcFallback) &&
+      fs.existsSync(path.resolve(srcFallback, "meta/_journal.json"))
+    ) {
       folder = srcFallback;
     }
   }

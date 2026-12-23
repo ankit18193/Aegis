@@ -39,7 +39,11 @@ describe("InMemoryWorkerHeartbeatPublisher", () => {
 
   it("simulates publishing failures when configured", async () => {
     const publisher = new InMemoryWorkerHeartbeatPublisher();
-    const simError = createWorkerHeartbeatError("HEARTBEAT_PUBLICATION_FAILED", "Broker connection failed", false);
+    const simError = createWorkerHeartbeatError(
+      "HEARTBEAT_PUBLICATION_FAILED",
+      "Broker connection failed",
+      false,
+    );
     publisher.setSimulatedFailure(simError);
 
     const result = await publisher.publish({

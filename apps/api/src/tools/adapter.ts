@@ -7,7 +7,12 @@
 import type { Result } from "@aegis/types";
 import { ok } from "@aegis/types";
 
-import type { ActionExecutionError, AgentAction, IActionExecutor, Observation } from "../agent/action.js";
+import type {
+  ActionExecutionError,
+  AgentAction,
+  IActionExecutor,
+  Observation,
+} from "../agent/action.js";
 
 import type { IToolExecutor } from "./executor.js";
 import { sanitizePayload } from "./safety.js";
@@ -30,12 +35,7 @@ export class ToolActionExecutor implements IActionExecutor {
     if (toolResult.success) {
       // Strictly sanitize the persisted observation copy
       const sanitizedData = sanitizePayload(toolResult.data) as
-        | Record<string, unknown>
-        | string
-        | number
-        | boolean
-        | null
-        | undefined;
+        Record<string, unknown> | string | number | boolean | null | undefined;
 
       return ok({
         actionName: action.name,

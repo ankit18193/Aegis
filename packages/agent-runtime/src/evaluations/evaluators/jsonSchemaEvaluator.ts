@@ -126,9 +126,7 @@ function validateSchemaNode(
         case "array":
           return Array.isArray(data);
         default:
-          throw new SchemaConfigurationError(
-            `Unsupported JSON Schema type '${type}' at '${path}'`,
-          );
+          throw new SchemaConfigurationError(`Unsupported JSON Schema type '${type}' at '${path}'`);
       }
     });
 
@@ -230,7 +228,10 @@ function validateSchemaNode(
     if (Array.isArray(schema.required)) {
       for (const requiredProp of schema.required) {
         if (typeof requiredProp === "string") {
-          if (!Object.prototype.hasOwnProperty.call(record, requiredProp) || record[requiredProp] === undefined) {
+          if (
+            !Object.prototype.hasOwnProperty.call(record, requiredProp) ||
+            record[requiredProp] === undefined
+          ) {
             throw new SchemaValidationError(
               `Required property '${requiredProp}' is missing at '${path}'`,
             );
@@ -280,9 +281,7 @@ export class JsonSchemaEvaluator implements IEvaluator {
   readonly kind: EvaluatorKind = "deterministic";
   readonly metricType: EvaluatorMetricType = "binary";
 
-  evaluate(
-    input: EvaluatorInput,
-  ): Promise<Result<EvaluatorOutput, EvaluatorErrorContract>> {
+  evaluate(input: EvaluatorInput): Promise<Result<EvaluatorOutput, EvaluatorErrorContract>> {
     // 1. Validate configuration
     const parsedConfig = jsonSchemaConfigSchema.safeParse(input.config ?? {});
     if (!parsedConfig.success) {
@@ -301,9 +300,7 @@ export class JsonSchemaEvaluator implements IEvaluator {
     // 2. Resolve output from evidence (target task output or run output)
     let output: string | undefined;
     if (input.target.taskId) {
-      const task = input.executionEvidence.run.tasks.find(
-        (t) => t.id === input.target.taskId,
-      );
+      const task = input.executionEvidence.run.tasks.find((t) => t.id === input.target.taskId);
       if (!task) {
         return Promise.resolve(
           ok({

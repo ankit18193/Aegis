@@ -1,4 +1,9 @@
-import type { EventEnvelope, EventPublishErrorContract, EventPublishResult, IEventPublisher } from "@aegis/contracts";
+import type {
+  EventEnvelope,
+  EventPublishErrorContract,
+  EventPublishResult,
+  IEventPublisher,
+} from "@aegis/contracts";
 import { err, eventId, ok, outboxEventId, runId, type Result } from "@aegis/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -37,7 +42,10 @@ class MockEventPublisher implements IEventPublisher {
   public shouldFail = false;
   public failureError = "Simulated Kafka broker outage";
 
-  publish(envelope: EventEnvelope, topic?: string): Promise<Result<EventPublishResult, EventPublishErrorContract>> {
+  publish(
+    envelope: EventEnvelope,
+    topic?: string,
+  ): Promise<Result<EventPublishResult, EventPublishErrorContract>> {
     return this.publishBatch([envelope], topic).then((res) => {
       if (!res.ok) {
         return err(res.error);
@@ -240,13 +248,15 @@ describe("OutboxPublisher (Phase 12C — Commit 4)", () => {
       publishBatch: async () => {
         signalStarted();
         await releasePromise;
-        return ok([{
-          success: true,
-          topic: "aegis.events",
-          partition: 0,
-          offset: "1",
-          messageId: env.id,
-        }]);
+        return ok([
+          {
+            success: true,
+            topic: "aegis.events",
+            partition: 0,
+            offset: "1",
+            messageId: env.id,
+          },
+        ]);
       },
     };
 

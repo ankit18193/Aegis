@@ -8,7 +8,10 @@ import { taskIdSchema, workerIdSchema } from "./runs.js";
 // Lease Schemas & Nominal Branded Types
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const leaseIdSchema = z.string().min(1).transform((v) => leaseId(v));
+export const leaseIdSchema = z
+  .string()
+  .min(1)
+  .transform((v) => leaseId(v));
 
 export const taskLeaseSchema = z.object({
   leaseId: leaseIdSchema,

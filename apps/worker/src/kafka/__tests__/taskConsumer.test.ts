@@ -6,15 +6,7 @@ import type {
   TaskResultEnvelope,
 } from "@aegis/contracts";
 import { createTaskExecutionError } from "@aegis/contracts";
-import {
-  assignmentId,
-  err,
-  eventId,
-  ok,
-  runId,
-  taskId,
-  workerId,
-} from "@aegis/types";
+import { assignmentId, err, eventId, ok, runId, taskId, workerId } from "@aegis/types";
 import type { Consumer, EachMessagePayload, KafkaMessage } from "kafkajs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -130,9 +122,7 @@ describe("WorkerTaskConsumer (Phase 11B — Commit 3)", () => {
       topic: "aegis.tasks.assign",
       fromBeginning: false,
     });
-    expect(mockConsumer.run).toHaveBeenCalledWith(
-      expect.objectContaining({ autoCommit: false }),
-    );
+    expect(mockConsumer.run).toHaveBeenCalledWith(expect.objectContaining({ autoCommit: false }));
     expect(consumer.isRunning).toBe(true);
   });
 
@@ -440,4 +430,3 @@ describe("WorkerTaskConsumer (Phase 11B — Commit 3)", () => {
     });
   });
 });
-

@@ -1,8 +1,4 @@
-import type {
-  EventEnvelope,
-  EventHandler,
-  RunEvent,
-} from "@aegis/contracts";
+import type { EventEnvelope, EventHandler, RunEvent } from "@aegis/contracts";
 import type { Logger } from "@aegis/logger";
 import { err, eventId, ok, runId, taskId } from "@aegis/types";
 import type { Consumer, EachMessagePayload, KafkaMessage } from "kafkajs";
@@ -10,10 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { InMemoryDeduplicator } from "../../../events/deduplicator.js";
 import { serializeEnvelope, toEventEnvelope } from "../../../events/envelope.js";
-import {
-  HandlerExecutionError,
-  KafkaNotConnectedError,
-} from "../../../events/errors.js";
+import { HandlerExecutionError, KafkaNotConnectedError } from "../../../events/errors.js";
 import { InMemoryEventPublisher } from "../../../events/inMemoryPublisher.js";
 import { EventPublicationService } from "../../../events/publicationService.js";
 import { InMemoryRunRepository } from "../../../repositories/inMemoryRunRepository.js";
@@ -139,9 +132,9 @@ describe("Event Backbone Hardening & Failure Boundaries (Phase 10C — Commit 4)
       });
 
       // Handler fails with structured HandlerExecutionError
-      const failingHandler: EventHandler = vi.fn().mockResolvedValue(
-        err(new HandlerExecutionError("Transient downstream failure")),
-      );
+      const failingHandler: EventHandler = vi
+        .fn()
+        .mockResolvedValue(err(new HandlerExecutionError("Transient downstream failure")));
       consumer.subscribe("task_started", failingHandler);
 
       const envelope = toEventEnvelope(sampleEvent);

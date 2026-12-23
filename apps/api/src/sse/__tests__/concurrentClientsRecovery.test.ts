@@ -57,11 +57,7 @@ class MockSubscriber implements IEventSubscriber {
   }
 }
 
-function makeRunEvent(
-  idNum: number,
-  targetRunId: string,
-  timestampIso: string,
-): RunEvent {
+function makeRunEvent(idNum: number, targetRunId: string, timestampIso: string): RunEvent {
   return {
     id: eventId(`evt-${String(idNum).padStart(3, "0")}`),
     runId: runId(targetRunId),
@@ -184,7 +180,10 @@ describe("Concurrent Clients & Failure Recovery (Phase 13E — Commit 6)", () =>
       const rId = "run-conc-isolation";
 
       const streamFast = new TestWritableStream();
-      const connFast = manager.createConnection(streamFast, { connectionId: "conn-fast", runId: rId });
+      const connFast = manager.createConnection(streamFast, {
+        connectionId: "conn-fast",
+        runId: rId,
+      });
       connFast.open();
 
       const streamSlow = new TestWritableStream();
@@ -285,15 +284,24 @@ describe("Concurrent Clients & Failure Recovery (Phase 13E — Commit 6)", () =>
       });
 
       const streamRunA1 = new TestWritableStream();
-      const connA1 = manager.createConnection(streamRunA1, { connectionId: "conn-A1", runId: "run-alpha" });
+      const connA1 = manager.createConnection(streamRunA1, {
+        connectionId: "conn-A1",
+        runId: "run-alpha",
+      });
       connA1.open();
 
       const streamRunA2 = new TestWritableStream();
-      const connA2 = manager.createConnection(streamRunA2, { connectionId: "conn-A2", runId: "run-alpha" });
+      const connA2 = manager.createConnection(streamRunA2, {
+        connectionId: "conn-A2",
+        runId: "run-alpha",
+      });
       connA2.open();
 
       const streamRunB = new TestWritableStream();
-      const connB = manager.createConnection(streamRunB, { connectionId: "conn-B", runId: "run-beta" });
+      const connB = manager.createConnection(streamRunB, {
+        connectionId: "conn-B",
+        runId: "run-beta",
+      });
       connB.open();
 
       const eventA = makeRunEvent(1, "run-alpha", "2026-10-15T12:00:01.000Z");

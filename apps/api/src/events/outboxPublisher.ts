@@ -203,11 +203,14 @@ export class OutboxPublisher {
       const executableRecords: OutboxRecord[] = [];
       for (const record of groupRecords) {
         if (record.attemptCount > this.maxAttempts) {
-          this.logger?.error("Outbox record exceeded maxAttempts due to repeated process crashes; marking permanently failed", {
-            id: record.id,
-            attemptCount: record.attemptCount,
-            maxAttempts: this.maxAttempts,
-          });
+          this.logger?.error(
+            "Outbox record exceeded maxAttempts due to repeated process crashes; marking permanently failed",
+            {
+              id: record.id,
+              attemptCount: record.attemptCount,
+              maxAttempts: this.maxAttempts,
+            },
+          );
           try {
             await this.outboxRepository.markFailed(
               record.id,
@@ -238,7 +241,10 @@ export class OutboxPublisher {
         publishResult = await this.eventPublisher.publishBatch(envelopes, topic);
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
-        publishResult = { ok: false as const, error: { code: "BROKER_UNAVAILABLE" as const, message: msg } };
+        publishResult = {
+          ok: false as const,
+          error: { code: "BROKER_UNAVAILABLE" as const, message: msg },
+        };
       }
 
       if (publishResult.ok) {

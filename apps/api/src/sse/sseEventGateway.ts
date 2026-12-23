@@ -222,8 +222,7 @@ export class SseEventGateway {
         runId,
         eventId: envelope.id,
         type: envelope.type,
-        error:
-          broadcastError instanceof Error ? broadcastError.message : String(broadcastError),
+        error: broadcastError instanceof Error ? broadcastError.message : String(broadcastError),
       });
     }
 

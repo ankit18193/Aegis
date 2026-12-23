@@ -199,7 +199,9 @@ function runLeaseLifecycleScenarios(getRepo: () => IRunRepository, prefix: strin
     );
     expect(renewRes.ok).toBe(false);
     if (!renewRes.ok) {
-      expect(renewRes.error.code === "LEASE_EXPIRED" || renewRes.error.code === "CONCURRENCY_CONFLICT").toBe(true);
+      expect(
+        renewRes.error.code === "LEASE_EXPIRED" || renewRes.error.code === "CONCURRENCY_CONFLICT",
+      ).toBe(true);
     }
   });
 

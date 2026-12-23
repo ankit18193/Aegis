@@ -177,7 +177,8 @@ export class InMemoryRunEventReplayRepository implements IRunEventReplayReposito
       isCatchUpComplete = true;
     }
 
-    const nextCursor = hasMore && pageEvents.length > 0 ? (pageEvents[pageEvents.length - 1]?.id ?? null) : null;
+    const nextCursor =
+      hasMore && pageEvents.length > 0 ? (pageEvents[pageEvents.length - 1]?.id ?? null) : null;
 
     return Promise.resolve(
       ok(
@@ -195,9 +196,7 @@ export class InMemoryRunEventReplayRepository implements IRunEventReplayReposito
     );
   }
 
-  getLatestEvent(
-    runId: RunId,
-  ): Promise<Result<RunEvent | null, RunEventReplayErrorContract>> {
+  getLatestEvent(runId: RunId): Promise<Result<RunEvent | null, RunEventReplayErrorContract>> {
     const list = this.events.get(runId) ?? [];
     if (list.length === 0) {
       return Promise.resolve(ok(null));
@@ -212,9 +211,7 @@ export class InMemoryRunEventReplayRepository implements IRunEventReplayReposito
     return Promise.resolve(ok(sorted[0] ?? null));
   }
 
-  getEarliestEvent(
-    runId: RunId,
-  ): Promise<Result<RunEvent | null, RunEventReplayErrorContract>> {
+  getEarliestEvent(runId: RunId): Promise<Result<RunEvent | null, RunEventReplayErrorContract>> {
     const list = this.events.get(runId) ?? [];
     if (list.length === 0) {
       return Promise.resolve(ok(null));

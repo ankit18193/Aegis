@@ -401,7 +401,9 @@ function runFailureBoundaryTests(
     const wIdNew = `${prefix}-worker-new`;
 
     const expiredIso = new Date(Date.now() - 5000).toISOString();
-    await runRepo.save(createRunningRun(rId, tId, wIdOld, { leaseExpiredAt: expiredIso, version: 2 }));
+    await runRepo.save(
+      createRunningRun(rId, tId, wIdOld, { leaseExpiredAt: expiredIso, version: 2 }),
+    );
 
     workerRegistry.register(createWorkerDescriptor(wIdOld, 1, 5));
     workerRegistry.register(createWorkerDescriptor(wIdNew, 0, 5));
@@ -662,11 +664,13 @@ function runFailureBoundaryTests(
     });
 
     const originalReassign = runRepo.reassignTask.bind(runRepo);
-    const reassignSpy = vi.spyOn(runRepo, "reassignTask").mockImplementation(async (params, outbox) => {
-      signalStarted();
-      await delayedPromise;
-      return originalReassign(params, outbox);
-    });
+    const reassignSpy = vi
+      .spyOn(runRepo, "reassignTask")
+      .mockImplementation(async (params, outbox) => {
+        signalStarted();
+        await delayedPromise;
+        return originalReassign(params, outbox);
+      });
 
     // Start background loop
     await coordinator.start();

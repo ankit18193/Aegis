@@ -1,23 +1,7 @@
-import {
-  DefaultActionExecutor,
-  DeterministicPlanner,
-} from "@aegis/agent-runtime";
+import { DefaultActionExecutor, DeterministicPlanner } from "@aegis/agent-runtime";
 import type { TaskAssignmentEnvelope, TaskResultEnvelope } from "@aegis/contracts";
-import {
-  assignmentId,
-  eventId,
-  ok,
-  runId,
-  taskId,
-  workerId,
-} from "@aegis/types";
-import type {
-  Consumer,
-  EachMessagePayload,
-  KafkaMessage,
-  Producer,
-  ProducerRecord,
-} from "kafkajs";
+import { assignmentId, eventId, ok, runId, taskId, workerId } from "@aegis/types";
+import type { Consumer, EachMessagePayload, KafkaMessage, Producer, ProducerRecord } from "kafkajs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TaskAssignmentHandler } from "../assignment/handler.js";
@@ -125,9 +109,7 @@ describe("Worker Task Execution & Result Reporting End-to-End Integration (Phase
       disconnect: vi.fn(() => Promise.resolve()),
       send: vi.fn((record: ProducerRecord) => {
         publishedRecords.push(record);
-        return Promise.resolve([
-          { topicName: record.topic, partition: 0, errorCode: 0 },
-        ]);
+        return Promise.resolve([{ topicName: record.topic, partition: 0, errorCode: 0 }]);
       }),
     };
 
@@ -219,9 +201,7 @@ describe("Worker Task Execution & Result Reporting End-to-End Integration (Phase
     expect(headers?.["ce-correlationid"]).toBe("corr-11c-root");
     expect(headers?.["ce-type"]).toBe("task_result");
 
-    const resultEnvelope = JSON.parse(
-      sentMessage?.value?.toString() ?? "{}",
-    ) as TaskResultEnvelope;
+    const resultEnvelope = JSON.parse(sentMessage?.value?.toString() ?? "{}") as TaskResultEnvelope;
 
     expect(resultEnvelope.type).toBe("task_result");
     expect(resultEnvelope.aggregateId).toBe(currentTaskId);
@@ -298,9 +278,7 @@ describe("Worker Task Execution & Result Reporting End-to-End Integration (Phase
     // Business failure result must be published
     expect(publishedRecords).toHaveLength(1);
     const sentMessage = publishedRecords[0]?.messages[0];
-    const resultEnvelope = JSON.parse(
-      sentMessage?.value?.toString() ?? "{}",
-    ) as TaskResultEnvelope;
+    const resultEnvelope = JSON.parse(sentMessage?.value?.toString() ?? "{}") as TaskResultEnvelope;
 
     expect(resultEnvelope.data.status).toBe("FAILED");
     expect(resultEnvelope.data.error?.message).toContain("Division by zero");
@@ -494,10 +472,7 @@ describe("Worker Task Execution & Result Reporting End-to-End Integration (Phase
       completeExecution();
     }, 50);
 
-    const [processResult, stopResult] = await Promise.all([
-      processPromise,
-      stopPromise,
-    ]);
+    const [processResult, stopResult] = await Promise.all([processPromise, stopPromise]);
 
     expect(processResult).toBe(true);
     expect(stopResult.ok).toBe(true);

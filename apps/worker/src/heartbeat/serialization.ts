@@ -1,11 +1,5 @@
-import type {
-  WorkerHeartbeatEnvelope,
-  WorkerHeartbeatError,
-} from "@aegis/contracts";
-import {
-  createWorkerHeartbeatError,
-  workerHeartbeatEnvelopeSchema,
-} from "@aegis/contracts";
+import type { WorkerHeartbeatEnvelope, WorkerHeartbeatError } from "@aegis/contracts";
+import { createWorkerHeartbeatError, workerHeartbeatEnvelopeSchema } from "@aegis/contracts";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 
@@ -53,10 +47,7 @@ export function deserializeWorkerHeartbeatEnvelope(
   const rawString = typeof raw === "string" ? raw : raw.toString("utf8");
   if (!rawString.trim()) {
     return err(
-      createWorkerHeartbeatError(
-        "INVALID_HEARTBEAT_ENVELOPE",
-        "Kafka message value is empty.",
-      ),
+      createWorkerHeartbeatError("INVALID_HEARTBEAT_ENVELOPE", "Kafka message value is empty."),
     );
   }
 

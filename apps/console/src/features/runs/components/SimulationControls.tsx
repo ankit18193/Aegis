@@ -39,7 +39,9 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({ run }) =
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => { void cancel(); }}
+            onClick={() => {
+              void cancel();
+            }}
             data-testid="cancel-simulation-btn"
             title="Cancel execution run"
           >
@@ -52,7 +54,9 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({ run }) =
           <Button
             variant="primary"
             size="sm"
-            onClick={() => { void start(600); }}
+            onClick={() => {
+              void start(600);
+            }}
             data-testid="rerun-simulation-btn"
             title="Restart and simulate run from beginning"
           >
@@ -62,7 +66,9 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({ run }) =
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => { void reset(); }}
+            onClick={() => {
+              void reset();
+            }}
             data-testid="reset-simulation-btn"
             title="Reset to pending state"
           >
@@ -74,7 +80,9 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({ run }) =
           <Button
             variant="primary"
             size="sm"
-            onClick={() => { void start(600); }}
+            onClick={() => {
+              void start(600);
+            }}
             data-testid="start-simulation-btn"
             title="Start deterministic execution simulation"
           >
@@ -84,7 +92,9 @@ export const SimulationControls: React.FC<SimulationControlsProps> = ({ run }) =
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => { void cancel(); }}
+            onClick={() => {
+              void cancel();
+            }}
             data-testid="cancel-simulation-btn"
             title="Cancel execution run"
           >

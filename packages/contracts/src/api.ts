@@ -24,7 +24,11 @@ export const createRunTaskDefinitionSchema = z.object({
 export type CreateRunTaskDefinition = z.infer<typeof createRunTaskDefinitionSchema>;
 
 export const createRunRequestSchema = z.object({
-  goal: z.string().trim().min(3, "Goal must be at least 3 characters").max(1000, "Goal must not exceed 1000 characters"),
+  goal: z
+    .string()
+    .trim()
+    .min(3, "Goal must be at least 3 characters")
+    .max(1000, "Goal must not exceed 1000 characters"),
   workflowTemplateId: workflowIdSchema.optional(),
   parameters: z.record(z.unknown()).optional(),
   tasks: z.array(createRunTaskDefinitionSchema).optional(),

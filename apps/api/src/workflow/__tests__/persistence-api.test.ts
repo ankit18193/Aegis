@@ -111,14 +111,18 @@ describe("Workflow Engine Persistence & API Integration", () => {
     const toolEvents = allEvents.filter((e) => e.type === "tool_invoked");
     expect(toolEvents).toHaveLength(2);
 
-    const calcEvent = toolEvents.find((e) => (e.metadata as { actionName?: string }).actionName === "calculate");
+    const calcEvent = toolEvents.find(
+      (e) => (e.metadata as { actionName?: string }).actionName === "calculate",
+    );
     expect(calcEvent).toBeDefined();
     expect(calcEvent?.metadata).toMatchObject({
       actionName: "calculate",
       output: { result: 100 },
     });
 
-    const echoEvent = toolEvents.find((e) => (e.metadata as { actionName?: string }).actionName === "echo");
+    const echoEvent = toolEvents.find(
+      (e) => (e.metadata as { actionName?: string }).actionName === "echo",
+    );
     expect(echoEvent).toBeDefined();
     expect(echoEvent?.metadata).toMatchObject({
       actionName: "echo",
@@ -200,7 +204,12 @@ describe("Workflow Engine Persistence & API Integration", () => {
       goal: "Test cancellation persistence",
       tasks: [
         { id: task1Id, name: "Task 1", input: { tool: "echo", payload: { text: "1" } } },
-        { id: task2Id, name: "Task 2", dependencies: [task1Id], input: { tool: "echo", payload: { text: "2" } } },
+        {
+          id: task2Id,
+          name: "Task 2",
+          dependencies: [task1Id],
+          input: { tool: "echo", payload: { text: "2" } },
+        },
       ],
     });
 

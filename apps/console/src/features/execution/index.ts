@@ -40,12 +40,6 @@ export {
   type UseExecutionStreamResult,
 } from "./hooks/useExecutionStream";
 
-export {
-  ConnectionStatus,
-  type ConnectionStatusProps,
-} from "./components/ConnectionStatus";
+export { ConnectionStatus, type ConnectionStatusProps } from "./components/ConnectionStatus";
 
-export {
-  ExecutionTimeline,
-  type ExecutionTimelineProps,
-} from "./components/ExecutionTimeline";
+export { ExecutionTimeline, type ExecutionTimelineProps } from "./components/ExecutionTimeline";

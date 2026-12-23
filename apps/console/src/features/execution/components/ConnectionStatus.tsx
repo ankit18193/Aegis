@@ -10,11 +10,7 @@ export interface ConnectionStatusProps {
   readonly className?: string;
 }
 
-export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({
-  status,
-  error,
-  className,
-}) => {
+export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({ status, error, className }) => {
   const config = React.useMemo(() => {
     switch (status) {
       case "connected":
@@ -23,10 +19,12 @@ export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({
           dotColor: "bg-emerald-500",
           textColor: "text-emerald-400",
           borderColor: "border-emerald-500/20",
-          icon: <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-          </span>,
+          icon: (
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+          ),
         };
       case "connecting":
         return {
@@ -69,9 +67,7 @@ export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({
       data-status={status}
     >
       {config.icon}
-      <span className={cn("font-medium", config.textColor)}>
-        {config.label}
-      </span>
+      <span className={cn("font-medium", config.textColor)}>{config.label}</span>
     </div>
   );
 };

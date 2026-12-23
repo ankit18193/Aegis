@@ -24,10 +24,7 @@ import type { Consumer, EachMessagePayload, KafkaMessage } from "kafkajs";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { InMemoryDeduplicator } from "../../../events/deduplicator.js";
-import {
-  serializeEnvelope,
-  toEventEnvelope,
-} from "../../../events/envelope.js";
+import { serializeEnvelope, toEventEnvelope } from "../../../events/envelope.js";
 import { InMemoryEventSubscriber } from "../../../events/inMemorySubscriber.js";
 import { KafkaClientManager } from "../client.js";
 import { KafkaEventConsumer } from "../consumer.js";
@@ -239,83 +236,90 @@ describe("Hermetic Consumer Event Pipeline Integration (Zero External Dependenci
   });
 });
 
-describe.runIf(kafkaAvailable)("Live Kafka Broker Consumer Integration (Optional Live Broker)", () => {
-  let clientManager: KafkaClientManager;
-  let publisher: KafkaEventPublisher;
-  let consumer: KafkaEventConsumer;
-  const testTopic = `aegis.events.consumer-integration-${String(Date.now())}`;
-  const testGroupId = `aegis-consumer-test-group-${String(Date.now())}`;
+describe.runIf(kafkaAvailable)(
+  "Live Kafka Broker Consumer Integration (Optional Live Broker)",
+  () => {
+    let clientManager: KafkaClientManager;
+    let publisher: KafkaEventPublisher;
+    let consumer: KafkaEventConsumer;
+    const testTopic = `aegis.events.consumer-integration-${String(Date.now())}`;
+    const testGroupId = `aegis-consumer-test-group-${String(Date.now())}`;
 
-  beforeAll(async () => {
-    clientManager = new KafkaClientManager({
-      config: {
-        brokers: ["localhost:9092"],
-        clientId: "aegis-consumer-integration-client",
-        eventsTopic: testTopic,
-        connectionTimeoutMs: 5000,
-        requestTimeoutMs: 15000,
-        maxRetries: 3,
-        retryInitialDelayMs: 100,
-        retryMaxDelayMs: 1000,
-        groupId: testGroupId,
-        sessionTimeoutMs: 30000,
-        heartbeatIntervalMs: 3000,
-        shutdownTimeoutMs: 10000,
+    beforeAll(async () => {
+      clientManager = new KafkaClientManager({
+        config: {
+          brokers: ["localhost:9092"],
+          clientId: "aegis-consumer-integration-client",
+          eventsTopic: testTopic,
+          connectionTimeoutMs: 5000,
+          requestTimeoutMs: 15000,
+          maxRetries: 3,
+          retryInitialDelayMs: 100,
+          retryMaxDelayMs: 1000,
+          groupId: testGroupId,
+          sessionTimeoutMs: 30000,
+          heartbeatIntervalMs: 3000,
+          shutdownTimeoutMs: 10000,
+          fromBeginning: true,
+        },
+      });
+
+      publisher = new KafkaEventPublisher({
+        producer: clientManager.getProducer(),
+        topic: testTopic,
+      });
+
+      consumer = new KafkaEventConsumer({
+        consumer: clientManager.getConsumer(),
+        topic: testTopic,
         fromBeginning: true,
-      },
+      });
+
+      await publisher.connect();
     });
 
-    publisher = new KafkaEventPublisher({
-      producer: clientManager.getProducer(),
-      topic: testTopic,
+    afterAll(async () => {
+      await consumer.stop();
+      await publisher.disconnect();
     });
 
-    consumer = new KafkaEventConsumer({
-      consumer: clientManager.getConsumer(),
-      topic: testTopic,
-      fromBeginning: true,
+    it("publishes and consumes real event envelope with broker partition and offset metadata", async () => {
+      const receivedEnvelopes: EventEnvelope[] = [];
+      let resolveReceived: () => void;
+      const receivedPromise = new Promise<void>((resolve) => {
+        resolveReceived = resolve;
+      });
+
+      consumer.subscribe("workflow_started", (envelope, metadata) => {
+        receivedEnvelopes.push(envelope);
+        expect(metadata.topic).toBe(testTopic);
+        expect(metadata.partition).toBeGreaterThanOrEqual(0);
+        expect(metadata.offset).toBeDefined();
+        resolveReceived();
+        return Promise.resolve(ok(undefined));
+      });
+
+      await consumer.start();
+
+      const sample = createSampleEvent(
+        "workflow_started",
+        `evt-live-${String(Date.now())}`,
+        `run-live-${String(Date.now())}`,
+      );
+      const envelope = toEventEnvelope(sample);
+
+      const pubRes = await publisher.publish(envelope);
+      expect(pubRes.ok).toBe(true);
+
+      // Await message consumption with 10s timeout
+      await Promise.race([
+        receivedPromise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Consumer timeout")), 10000)),
+      ]);
+
+      expect(receivedEnvelopes).toHaveLength(1);
+      expect(receivedEnvelopes[0]?.id).toBe(envelope.id);
+      expect(receivedEnvelopes[0]?.aggregateId).toBe(envelope.aggregateId);
     });
-
-    await publisher.connect();
-  });
-
-  afterAll(async () => {
-    await consumer.stop();
-    await publisher.disconnect();
-  });
-
-  it("publishes and consumes real event envelope with broker partition and offset metadata", async () => {
-    const receivedEnvelopes: EventEnvelope[] = [];
-    let resolveReceived: () => void;
-    const receivedPromise = new Promise<void>((resolve) => {
-      resolveReceived = resolve;
-    });
-
-    consumer.subscribe("workflow_started", (envelope, metadata) => {
-      receivedEnvelopes.push(envelope);
-      expect(metadata.topic).toBe(testTopic);
-      expect(metadata.partition).toBeGreaterThanOrEqual(0);
-      expect(metadata.offset).toBeDefined();
-      resolveReceived();
-      return Promise.resolve(ok(undefined));
-    });
-
-    await consumer.start();
-
-    const sample = createSampleEvent("workflow_started", `evt-live-${String(Date.now())}`, `run-live-${String(Date.now())}`);
-    const envelope = toEventEnvelope(sample);
-
-    const pubRes = await publisher.publish(envelope);
-    expect(pubRes.ok).toBe(true);
-
-    // Await message consumption with 10s timeout
-    await Promise.race([
-      receivedPromise,
-      new Promise((_, reject) => setTimeout(() => reject(new Error("Consumer timeout")), 10000)),
-    ]);
-
-    expect(receivedEnvelopes).toHaveLength(1);
-    expect(receivedEnvelopes[0]?.id).toBe(envelope.id);
-    expect(receivedEnvelopes[0]?.aggregateId).toBe(envelope.aggregateId);
-  });
-});
+  },
+);

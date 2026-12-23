@@ -1,9 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type {
-  WorkerCapabilities,
-  WorkerIdentity,
-} from "@aegis/contracts";
+import type { WorkerCapabilities, WorkerIdentity } from "@aegis/contracts";
 import { workerIdentitySchema } from "@aegis/contracts";
 import type { WorkerId } from "@aegis/types";
 import { workerId } from "@aegis/types";
@@ -24,9 +21,7 @@ export interface CreateWorkerIdentityOptions {
 /**
  * Creates and validates a canonical WorkerIdentity representing a logical worker instance.
  */
-export function createWorkerIdentity(
-  options: CreateWorkerIdentityOptions = {},
-): WorkerIdentity {
+export function createWorkerIdentity(options: CreateWorkerIdentityOptions = {}): WorkerIdentity {
   const id = options.id ?? workerId(`worker-${randomUUID()}`);
   const name = options.name ?? `worker-${id.slice(-8)}`;
   const startedAt = options.startedAt ?? new Date().toISOString();

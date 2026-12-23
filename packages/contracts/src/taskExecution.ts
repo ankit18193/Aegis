@@ -104,10 +104,7 @@ export type TaskResultEnvelope = z.infer<typeof taskResultEnvelopeSchema>;
  * Owns execution orchestration without leaking broker or distributed concerns.
  */
 export interface ITaskExecutor {
-  execute(
-    assignment: TaskAssignment,
-    context: TaskExecutionContext,
-  ): Promise<TaskExecutionResult>;
+  execute(assignment: TaskAssignment, context: TaskExecutionContext): Promise<TaskExecutionResult>;
 }
 
 /**
@@ -117,6 +114,9 @@ export interface ITaskExecutor {
 export interface ITaskResultPublisher {
   publish(
     result: TaskExecutionResult,
-    metadata?: { readonly correlationId?: string | undefined; readonly causationId?: string | undefined },
+    metadata?: {
+      readonly correlationId?: string | undefined;
+      readonly causationId?: string | undefined;
+    },
   ): Promise<Result<TaskResultEnvelope, TaskExecutionError>>;
 }

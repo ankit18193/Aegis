@@ -62,7 +62,9 @@ export function validateWorkflowDefinition(
     const error = dagResult.error;
     switch (error.code) {
       case "DUPLICATE_TASK_ID":
-        return err(new InvalidWorkflowError(`Duplicate task ID '${error.taskId}' found in workflow`));
+        return err(
+          new InvalidWorkflowError(`Duplicate task ID '${error.taskId}' found in workflow`),
+        );
       case "SELF_DEPENDENCY_ERROR":
         return err(new InvalidDependencyError(error.taskId, error.taskId, "self"));
       case "MISSING_DEPENDENCY_ERROR":

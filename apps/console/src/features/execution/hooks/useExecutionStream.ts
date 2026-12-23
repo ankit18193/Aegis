@@ -1,10 +1,7 @@
 import type { Run, RunEvent } from "@aegis/contracts";
 import * as React from "react";
 
-import {
-  initialExecutionState,
-  reduceExecutionState,
-} from "../state/execution.reducer";
+import { initialExecutionState, reduceExecutionState } from "../state/execution.reducer";
 import type {
   ConnectionState,
   ExecutionStreamError,
@@ -86,9 +83,7 @@ const EMPTY_EVENTS: readonly RunEvent[] = [];
  * triggers authoritative state reconciliation on gap/overflow, and deterministically
  * cleans up subscriptions when navigating or unmounting.
  */
-export function useExecutionStream(
-  options: UseExecutionStreamOptions,
-): UseExecutionStreamResult {
+export function useExecutionStream(options: UseExecutionStreamOptions): UseExecutionStreamResult {
   const {
     runId,
     initialRun = null,

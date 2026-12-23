@@ -7,9 +7,7 @@ import type { Run } from "../types";
 
 import { RUNS_QUERY_KEY } from "./useRuns";
 
-export function useCreateRun(options?: {
-  onSuccess?: (run: Run) => void;
-}): {
+export function useCreateRun(options?: { onSuccess?: (run: Run) => void }): {
   createRun: (input: CreateRunInput) => Promise<Run>;
   isPending: boolean;
   error: Error | null;

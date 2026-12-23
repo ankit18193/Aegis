@@ -1,13 +1,6 @@
 import { AgentState } from "@aegis/agent-runtime";
-import type {
-  TaskAssignment,
-  TaskExecutionContext,
-  TaskExecutionResult,
-} from "@aegis/contracts";
-import {
-  createTaskExecutionError,
-  TaskResultStatusValue,
-} from "@aegis/contracts";
+import type { TaskAssignment, TaskExecutionContext, TaskExecutionResult } from "@aegis/contracts";
+import { createTaskExecutionError, TaskResultStatusValue } from "@aegis/contracts";
 
 import type { TaskExecutionRequest } from "./types.js";
 
@@ -127,8 +120,7 @@ export function mapAgentOutcomeToResult(
   }
 
   // Handle failed or cancelled runtime states
-  const reason =
-    state.termination?.error ?? state.termination?.reason ?? "Task execution failed";
+  const reason = state.termination?.error ?? state.termination?.reason ?? "Task execution failed";
 
   return {
     taskId: context.taskId,

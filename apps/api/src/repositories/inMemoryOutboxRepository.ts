@@ -16,10 +16,7 @@ import type {
 export class InMemoryOutboxRepository implements IOutboxRepository {
   private readonly records = new Map<OutboxEventId, OutboxRecord>();
 
-  insert(
-    records: readonly CreateOutboxRecord[],
-    _tx?: unknown,
-  ): Promise<void> {
+  insert(records: readonly CreateOutboxRecord[], _tx?: unknown): Promise<void> {
     const now = new Date().toISOString();
     for (const r of records) {
       const id = r.id ? outboxEventId(r.id) : outboxEventId(r.payload.id || crypto.randomUUID());
@@ -50,8 +47,7 @@ export class InMemoryOutboxRepository implements IOutboxRepository {
     const candidates: OutboxRecord[] = [];
     for (const record of this.records.values()) {
       const isPendingUnlocked =
-        record.status === "pending" &&
-        (!record.lockedUntil || new Date(record.lockedUntil) <= now);
+        record.status === "pending" && (!record.lockedUntil || new Date(record.lockedUntil) <= now);
       const isExpiredLock =
         record.status === "publishing" &&
         Boolean(record.lockedUntil && new Date(record.lockedUntil) <= now);
@@ -61,9 +57,7 @@ export class InMemoryOutboxRepository implements IOutboxRepository {
       }
     }
 
-    candidates.sort(
-      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-    );
+    candidates.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 
     const toClaim = candidates.slice(0, request.batchSize);
     const claimed: OutboxRecord[] = [];
@@ -83,10 +77,7 @@ export class InMemoryOutboxRepository implements IOutboxRepository {
     return Promise.resolve(claimed);
   }
 
-  markPublished(
-    ids: readonly OutboxEventId[],
-    publishedAt: Date = new Date(),
-  ): Promise<void> {
+  markPublished(ids: readonly OutboxEventId[], publishedAt: Date = new Date()): Promise<void> {
     for (const id of ids) {
       const existing = this.records.get(id);
       if (existing) {
@@ -102,11 +93,7 @@ export class InMemoryOutboxRepository implements IOutboxRepository {
     return Promise.resolve();
   }
 
-  markFailed(
-    id: OutboxEventId,
-    error: string,
-    nextAttemptAt?: Date,
-  ): Promise<void> {
+  markFailed(id: OutboxEventId, error: string, nextAttemptAt?: Date): Promise<void> {
     const existing = this.records.get(id);
     if (existing) {
       this.records.set(id, {

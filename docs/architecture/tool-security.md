@@ -12,9 +12,9 @@ Apply `pnpm db:migrate` before starting the updated API. Migration `0006_task_in
 
 The default configuration needs no operator token and exposes no approval endpoints. To enable review, configure the API process with both settings below.
 
-| Variable | Value |
-| --- | --- |
-| `AEGIS_TOOL_POLICY` | JSON such as `{"requireApproval":["mcp_reports_publish"],"deny":["mcp_reports_delete"],"timeoutMs":60000}` |
+| Variable               | Value                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `AEGIS_TOOL_POLICY`    | JSON such as `{"requireApproval":["mcp_reports_publish"],"deny":["mcp_reports_delete"],"timeoutMs":60000}`               |
 | `AEGIS_APPROVAL_TOKEN` | A dedicated random secret of 32–256 printable non-space ASCII characters, supplied through the operator's secret manager |
 
 Do not place the token in a browser bundle, a query string, source control or MCP server environments. Serve the operator endpoints only on a trusted network over TLS. Anyone holding the token can inspect pending arguments and decide any pending request on that process. Rotate it by replacing the secret and restarting the process. Missing approval credentials cause review-required calls to fail closed. Invalid configuration prevents startup.

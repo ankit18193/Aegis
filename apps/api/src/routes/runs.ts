@@ -59,25 +59,28 @@ export function registerRunRoutes(
   });
 
   // GET /runs/:runId — Retrieve full details for an execution run
-  app.get("/runs/:runId", async (request: FastifyRequest<{ Params: { runId: string } }>, reply: FastifyReply) => {
-    const traceId = request.requestId;
-    const idParse = runIdSchema.safeParse(request.params.runId);
+  app.get(
+    "/runs/:runId",
+    async (request: FastifyRequest<{ Params: { runId: string } }>, reply: FastifyReply) => {
+      const traceId = request.requestId;
+      const idParse = runIdSchema.safeParse(request.params.runId);
 
-    if (!idParse.success) {
-      const envelope = formatZodError(idParse.error, traceId);
-      void reply.status(400).send(envelope);
-      return;
-    }
+      if (!idParse.success) {
+        const envelope = formatZodError(idParse.error, traceId);
+        void reply.status(400).send(envelope);
+        return;
+      }
 
-    const result = await service.getRun(idParse.data);
-    if (!result.ok) {
-      const statusCode = statusFromErrorCode(result.error.error.code);
-      void reply.status(statusCode).send(result.error);
-      return;
-    }
+      const result = await service.getRun(idParse.data);
+      if (!result.ok) {
+        const statusCode = statusFromErrorCode(result.error.error.code);
+        void reply.status(statusCode).send(result.error);
+        return;
+      }
 
-    void reply.status(200).send(result.value);
-  });
+      void reply.status(200).send(result.value);
+    },
+  );
 
   // POST /runs/:runId/cancel — Cancel an in-flight run
   app.post(

@@ -8,7 +8,8 @@ export const SEED_EVENTS: Record<string, RunEvent[]> = {
       type: "run_created",
       severity: "info",
       timestamp: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
-      message: "Run created with goal: 'Analyze repository performance bottlenecks and optimize database queries'",
+      message:
+        "Run created with goal: 'Analyze repository performance bottlenecks and optimize database queries'",
     },
     {
       id: "ev-002",
@@ -80,7 +81,8 @@ export const SEED_EVENTS: Record<string, RunEvent[]> = {
       taskId: "task-102",
       taskName: "Repository Code Inspection",
       worker: "worker-node-beta",
-      message: "Task 'Repository Code Inspection' completed. 2 unindexed query patterns identified.",
+      message:
+        "Task 'Repository Code Inspection' completed. 2 unindexed query patterns identified.",
     },
     {
       id: "ev-009",
@@ -101,7 +103,8 @@ export const SEED_EVENTS: Record<string, RunEvent[]> = {
       type: "run_created",
       severity: "info",
       timestamp: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-      message: "Run created with goal: 'Automated vulnerability scan across package dependencies and lockfiles'",
+      message:
+        "Run created with goal: 'Automated vulnerability scan across package dependencies and lockfiles'",
     },
     {
       id: "ev-202",
@@ -149,7 +152,8 @@ export const SEED_EVENTS: Record<string, RunEvent[]> = {
       type: "run_created",
       severity: "info",
       timestamp: new Date(Date.now() - 1000 * 60 * 360).toISOString(),
-      message: "Run created with goal: 'Audit architectural invariants and package boundaries in monorepo'",
+      message:
+        "Run created with goal: 'Audit architectural invariants and package boundaries in monorepo'",
     },
     {
       id: "ev-302",
@@ -167,7 +171,8 @@ export const SEED_EVENTS: Record<string, RunEvent[]> = {
       severity: "error",
       timestamp: new Date(Date.now() - 1000 * 60 * 340).toISOString(),
       taskId: "task-302",
-      message: "Task 'Dependency Direction Verification' failed: cyclic dependency detected between logger and config",
+      message:
+        "Task 'Dependency Direction Verification' failed: cyclic dependency detected between logger and config",
     },
     {
       id: "ev-304",
@@ -179,4 +184,3 @@ export const SEED_EVENTS: Record<string, RunEvent[]> = {
     },
   ],
 } as unknown as Record<string, RunEvent[]>;
-

@@ -208,7 +208,9 @@ describe("MCP JSON Schema to Zod Translator", () => {
     expect(res.ok).toBe(false);
     if (res.ok) return;
     expect(res.error.code).toBe("MCP_UNSUPPORTED_SCHEMA");
-    expect(res.error.message).toContain("Property 'b' listed in 'required' is not defined in 'properties'");
+    expect(res.error.message).toContain(
+      "Property 'b' listed in 'required' is not defined in 'properties'",
+    );
   });
 
   it("rejects unsupported types like 'date' or 'symbol'", () => {

@@ -38,7 +38,11 @@ class BufferedWritableStream extends Writable {
   }
 }
 
-function createSampleEvent(rId: string, tId: string, status: "task_started" | "task_completed"): RunEvent {
+function createSampleEvent(
+  rId: string,
+  tId: string,
+  status: "task_started" | "task_completed",
+): RunEvent {
   return {
     id: eventId(`evt-${rId}-${tId}-${status}`),
     runId: runId(rId),

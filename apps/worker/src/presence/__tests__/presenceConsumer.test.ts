@@ -100,7 +100,9 @@ describe("WorkerPresenceConsumer", () => {
     expect(registry.size()).toBe(0);
 
     // Invalid schema
-    const invalidSchemaSuccess = await consumer.handleMessage(JSON.stringify({ not: "a valid envelope" }));
+    const invalidSchemaSuccess = await consumer.handleMessage(
+      JSON.stringify({ not: "a valid envelope" }),
+    );
     expect(invalidSchemaSuccess).toBe(false);
     expect(registry.size()).toBe(0);
 

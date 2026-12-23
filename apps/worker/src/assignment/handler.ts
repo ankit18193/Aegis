@@ -1,10 +1,5 @@
-import type {
-  AssignmentDecisionContract,
-  TaskAssignment,
-} from "@aegis/contracts";
-import {
-  createAssignmentError,
-} from "@aegis/contracts";
+import type { AssignmentDecisionContract, TaskAssignment } from "@aegis/contracts";
+import { createAssignmentError } from "@aegis/contracts";
 import type { Logger } from "@aegis/logger";
 import { err, ok } from "@aegis/types";
 
@@ -45,9 +40,7 @@ export class TaskAssignmentHandler {
    * 3. If capability mismatch: records and returns ok({ status: "rejected" }).
    * 4. If valid & targeted: records and returns ok({ status: "accepted" }).
    */
-  public handleAssignment(
-    assignment: TaskAssignment,
-  ): AssignmentHandlingResult {
+  public handleAssignment(assignment: TaskAssignment): AssignmentHandlingResult {
     // 1. Target check
     const targetCheck = this.validator.validateTarget(assignment);
     if (!targetCheck.isTargeted) {

@@ -18,7 +18,6 @@ import { TaskDag } from "./taskDag.js";
 
 export type { TaskSnapshot } from "./task.js";
 
-
 export interface WorkflowSpec {
   readonly id: WorkflowId;
   readonly name: string;
@@ -258,7 +257,10 @@ export class ExecutionRun {
     this._result = {
       summary: summary ?? `Execution run completed successfully`,
       metrics: {
-        durationMs: Math.max(0, new Date(completedAt).getTime() - new Date(this.createdAt).getTime()),
+        durationMs: Math.max(
+          0,
+          new Date(completedAt).getTime() - new Date(this.createdAt).getTime(),
+        ),
         tasksTotal: this._tasks.size,
         tasksCompleted: this._tasks.size,
         toolInvocations: 0,

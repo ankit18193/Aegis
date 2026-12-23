@@ -219,7 +219,9 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
 
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
-    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry, new AllowAllAuthorizationPolicy()));
+    const actionExecutor = new ToolActionExecutor(
+      new ToolExecutor(registry, new AllowAllAuthorizationPolicy()),
+    );
 
     const planner = new DeterministicPlanner((state: AgentState) => {
       if (state.iteration === 0) {
@@ -274,7 +276,9 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
 
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
-    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry, new AllowAllAuthorizationPolicy()));
+    const actionExecutor = new ToolActionExecutor(
+      new ToolExecutor(registry, new AllowAllAuthorizationPolicy()),
+    );
 
     const planner = new DeterministicPlanner((state: AgentState) => {
       if (state.iteration === 0) {
@@ -327,7 +331,9 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
 
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
-    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry, new AllowAllAuthorizationPolicy()));
+    const actionExecutor = new ToolActionExecutor(
+      new ToolExecutor(registry, new AllowAllAuthorizationPolicy()),
+    );
 
     const planner = new DeterministicPlanner((state: AgentState) => {
       if (state.iteration === 0) {
@@ -377,14 +383,18 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
 
     const registry = new ToolRegistry();
     registry.register(adapterRes.value);
-    const actionExecutor = new ToolActionExecutor(new ToolExecutor(registry, new AllowAllAuthorizationPolicy()));
+    const actionExecutor = new ToolActionExecutor(
+      new ToolExecutor(registry, new AllowAllAuthorizationPolicy()),
+    );
 
     const controller = new AbortController();
 
     const planner = new DeterministicPlanner((state: AgentState) => {
       if (state.iteration === 0) {
         // Abort during execution
-        setTimeout(() => { controller.abort(new Error("Run aborted")); }, 10);
+        setTimeout(() => {
+          controller.abort(new Error("Run aborted"));
+        }, 10);
         return ok<ActionDecision>({
           type: "execute",
           action: {
@@ -487,7 +497,8 @@ describe("MCP & Agent Runtime End-to-End Execution Coverage", () => {
   });
 
   it("verifies sanitized tool_invoked persistence while passing raw credentials to MCP server", async () => {
-    const { clientTransport, serverTransport, server, getLastRawPayload } = createHermeticMcpServer();
+    const { clientTransport, serverTransport, server, getLastRawPayload } =
+      createHermeticMcpServer();
     await server.connect(serverTransport);
 
     const config: McpServerConfig = {

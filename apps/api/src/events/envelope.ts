@@ -8,14 +8,8 @@ import { eventEnvelopeSchema } from "@aegis/contracts";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 
-import type {
-  EventPublishError,
-} from "./errors.js";
-import {
-  DeserializationError,
-  InvalidEnvelopeError,
-  SerializationError,
-} from "./errors.js";
+import type { EventPublishError } from "./errors.js";
+import { DeserializationError, InvalidEnvelopeError, SerializationError } from "./errors.js";
 
 export interface CreateEnvelopeOptions {
   readonly source?: string | undefined;
@@ -48,9 +42,7 @@ export function toEventEnvelope(
  * Explicit JSON serialization boundary.
  * Serializes an EventEnvelope to a UTF-8 JSON string.
  */
-export function serializeEnvelope(
-  envelope: EventEnvelope,
-): Result<string, EventPublishError> {
+export function serializeEnvelope(envelope: EventEnvelope): Result<string, EventPublishError> {
   try {
     const json = JSON.stringify(envelope);
     return ok(json);
@@ -68,9 +60,7 @@ export function serializeEnvelope(
  * Explicit JSON deserialization boundary.
  * Parses a UTF-8 JSON string and validates the envelope schema.
  */
-export function deserializeEnvelope(
-  json: string,
-): Result<EventEnvelope, EventPublishError> {
+export function deserializeEnvelope(json: string): Result<EventEnvelope, EventPublishError> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);

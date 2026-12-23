@@ -85,8 +85,12 @@ export class ToolError extends Error {
   }
 
   static invalidDefinition(name: string, reason: string): ToolError {
-    return new ToolError("INVALID_TOOL_DEFINITION", `Invalid tool definition for '${name}': ${reason}`, {
-      toolName: name,
-    });
+    return new ToolError(
+      "INVALID_TOOL_DEFINITION",
+      `Invalid tool definition for '${name}': ${reason}`,
+      {
+        toolName: name,
+      },
+    );
   }
 }

@@ -75,7 +75,9 @@ export class MockRunRepository {
 
   public async getAllRuns(): Promise<RunListItem[]> {
     this.initialize();
-    await new Promise((resolve) => { setTimeout(resolve, 15); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 15);
+    });
 
     const items: RunListItem[] = Array.from(this.runs.values()).map((r) => ({
       id: r.id,
@@ -94,7 +96,9 @@ export class MockRunRepository {
 
   public async getRunById(id: string): Promise<Run | null> {
     this.initialize();
-    await new Promise((resolve) => { setTimeout(resolve, 15); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 15);
+    });
 
     const run = this.runs.get(id);
     if (!run) return null;
@@ -103,7 +107,9 @@ export class MockRunRepository {
 
   public async createRun(input: CreateRunInput): Promise<Run> {
     this.initialize();
-    await new Promise((resolve) => { setTimeout(resolve, 25); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 25);
+    });
 
     const now = new Date().toISOString();
     const newId = runId(`run-${Date.now().toString().slice(-4)}`);
@@ -123,7 +129,8 @@ export class MockRunRepository {
             id: taskId(`task-${newId}-1`),
             name: "Initial Goal Analysis & Scope",
             status: "pending",
-            description: "Parse execution requirements, inspect target boundaries, and sequence tasks.",
+            description:
+              "Parse execution requirements, inspect target boundaries, and sequence tasks.",
             attemptCount: 0,
             version: 1,
           },
@@ -158,7 +165,8 @@ export class MockRunRepository {
           id: taskId(`task-${newId}-1`),
           name: "Initial Goal Analysis & Scope",
           status: "pending",
-          description: "Parse execution requirements, inspect target boundaries, and sequence tasks.",
+          description:
+            "Parse execution requirements, inspect target boundaries, and sequence tasks.",
           attemptCount: 0,
           version: 1,
         },
@@ -196,7 +204,9 @@ export class MockRunRepository {
 
   public async updateRun(id: string, updates: Partial<Run>): Promise<Run> {
     this.initialize();
-    await new Promise((resolve) => { setTimeout(resolve, 15); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 15);
+    });
 
     const existing = this.runs.get(id);
     if (!existing) {
@@ -220,7 +230,9 @@ export class MockRunRepository {
       this.runs.set(run.id, { ...run });
     }
     this.notify();
-    await new Promise((resolve) => { setTimeout(resolve, 15); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 15);
+    });
   }
 }
 

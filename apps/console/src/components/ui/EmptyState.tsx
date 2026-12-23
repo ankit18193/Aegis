@@ -22,7 +22,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     <div
       className={cn(
         "flex flex-col items-center justify-center p-8 text-center max-w-sm mx-auto",
-        className
+        className,
       )}
       data-testid="empty-state"
     >
@@ -33,9 +33,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       ) : null}
       <h3 className="text-sm font-medium text-foreground">{title}</h3>
       {description ? (
-        <p className="text-xs text-foreground-muted mt-1 leading-relaxed">
-          {description}
-        </p>
+        <p className="text-xs text-foreground-muted mt-1 leading-relaxed">{description}</p>
       ) : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>

@@ -97,12 +97,20 @@ describe("DependencyResolver", () => {
       taskA.start();
       taskA.complete("A result");
 
-      const taskB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
+      const taskB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
       taskB.markQueued();
       taskB.start();
       taskB.complete("B result");
 
-      const taskC = TaskEntity.create({ id: taskId("C"), name: "Task C", dependencies: [taskId("A")] });
+      const taskC = TaskEntity.create({
+        id: taskId("C"),
+        name: "Task C",
+        dependencies: [taskId("A")],
+      });
       taskC.markQueued();
       taskC.start();
       taskC.complete("C result");
@@ -134,7 +142,11 @@ describe("DependencyResolver", () => {
       taskA.start();
       taskA.fail("Upstream crashed");
 
-      const taskB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
+      const taskB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
 
       const result = resolver.resolveExecutionInput(taskB, [taskA, taskB]);
       expect(result.ok).toBe(false);
@@ -150,7 +162,11 @@ describe("DependencyResolver", () => {
       const taskA = TaskEntity.create({ id: taskId("A"), name: "Task A" });
       taskA.cancel("Cancelled by user");
 
-      const taskB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
+      const taskB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
 
       const result = resolver.resolveExecutionInput(taskB, [taskA, taskB]);
       expect(result.ok).toBe(false);
@@ -166,7 +182,11 @@ describe("DependencyResolver", () => {
       taskA.markQueued();
       taskA.start(); // Still running
 
-      const taskB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
+      const taskB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
 
       const result = resolver.resolveExecutionInput(taskB, [taskA, taskB]);
       expect(result.ok).toBe(false);
@@ -177,7 +197,11 @@ describe("DependencyResolver", () => {
     });
 
     it("returns InvalidDependencyError if declared dependency does not exist", () => {
-      const taskB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("MISSING")] });
+      const taskB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("MISSING")],
+      });
 
       const result = resolver.resolveExecutionInput(taskB, [taskB]);
       expect(result.ok).toBe(false);

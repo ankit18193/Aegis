@@ -2,10 +2,7 @@ import type { Run, RunEvent, Task } from "@aegis/contracts";
 import { eventId, runId, taskId, workflowId, workerId } from "@aegis/types";
 import { describe, expect, it } from "vitest";
 
-import {
-  initialExecutionState,
-  reduceExecutionState,
-} from "./execution.reducer";
+import { initialExecutionState, reduceExecutionState } from "./execution.reducer";
 
 function createMockRun(rId = "run-100", initialStatus: Run["status"] = "pending"): Run {
   const t1: Task = {
@@ -377,7 +374,9 @@ describe("Execution State Model & Event Reducer", () => {
   describe("RECONCILE_STATE Action & State Recovery", () => {
     it("merges authoritative run snapshot and deduplicates reconciled events with seen events", () => {
       const initialRun = createMockRun("run-rec", "running");
-      const evt1 = createEvent("evt-1", "workflow_started", { timestamp: "2026-10-15T00:00:01.000Z" });
+      const evt1 = createEvent("evt-1", "workflow_started", {
+        timestamp: "2026-10-15T00:00:01.000Z",
+      });
 
       let state = reduceExecutionState(initialExecutionState, {
         type: "INIT_RUN",
@@ -423,7 +422,9 @@ describe("Execution State Model & Event Reducer", () => {
       });
 
       // Older event arrived during reconciliation
-      const evt1 = createEvent("evt-1", "workflow_started", { timestamp: "2026-10-15T00:00:01.000Z" });
+      const evt1 = createEvent("evt-1", "workflow_started", {
+        timestamp: "2026-10-15T00:00:01.000Z",
+      });
 
       state = reduceExecutionState(state, {
         type: "RECONCILE_STATE",
@@ -483,10 +484,7 @@ describe("Execution State Model & Event Reducer", () => {
       // Stale snapshot with task 0 still "running"
       const staleSnapshot: Run = {
         ...runWithCompletedTask,
-        tasks: [
-          { ...completedTask, status: "running" as const },
-          secondTask,
-        ],
+        tasks: [{ ...completedTask, status: "running" as const }, secondTask],
       };
 
       state = reduceExecutionState(state, {
@@ -521,5 +519,3 @@ describe("Execution State Model & Event Reducer", () => {
     });
   });
 });
-
-

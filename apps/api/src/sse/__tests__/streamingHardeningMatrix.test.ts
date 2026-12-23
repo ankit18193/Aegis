@@ -35,19 +35,8 @@ import {
   type SseErrorEnvelope,
   type SseExecutionEnvelope,
 } from "@aegis/contracts";
-import {
-  createReplayError,
-  encodeReplayCursor,
-} from "@aegis/contracts";
-import {
-  err,
-  eventId,
-  ok,
-  runId,
-  taskId,
-  workerId,
-  type Result,
-} from "@aegis/types";
+import { createReplayError, encodeReplayCursor } from "@aegis/contracts";
+import { err, eventId, ok, runId, taskId, workerId, type Result } from "@aegis/types";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -293,12 +282,7 @@ describe("SSE Streaming End-to-End Hardening Matrix (Phase 13E — Commit 1)", (
 
       const delivered = sink2.getReceivedExecutionEnvelopes();
       expect(delivered).toHaveLength(4);
-      expect(delivered.map((e) => e.id)).toEqual([
-        "evt-dc-3",
-        "evt-dc-4",
-        "evt-dc-5",
-        "evt-dc-6",
-      ]);
+      expect(delivered.map((e) => e.id)).toEqual(["evt-dc-3", "evt-dc-4", "evt-dc-5", "evt-dc-6"]);
 
       await conn2.close();
     });
@@ -328,9 +312,24 @@ describe("SSE Streaming End-to-End Hardening Matrix (Phase 13E — Commit 1)", (
       // While replay is queued/buffering, broker delivers:
       // - duplicate of evt-hist-3 (already in DB)
       // - new live events: evt-live-4 and evt-live-5
-      const brokerDup = createSampleEvent(testRunId, "evt-hist-3", "2026-10-15T11:00:03.000Z", "Historical 3 re-broadcast");
-      const brokerLive4 = createSampleEvent(testRunId, "evt-live-4", "2026-10-15T11:00:04.000Z", "Live 4");
-      const brokerLive5 = createSampleEvent(testRunId, "evt-live-5", "2026-10-15T11:00:05.000Z", "Live 5");
+      const brokerDup = createSampleEvent(
+        testRunId,
+        "evt-hist-3",
+        "2026-10-15T11:00:03.000Z",
+        "Historical 3 re-broadcast",
+      );
+      const brokerLive4 = createSampleEvent(
+        testRunId,
+        "evt-live-4",
+        "2026-10-15T11:00:04.000Z",
+        "Live 4",
+      );
+      const brokerLive5 = createSampleEvent(
+        testRunId,
+        "evt-live-5",
+        "2026-10-15T11:00:05.000Z",
+        "Live 5",
+      );
 
       await subscriber.publish(makeEventEnvelope(testRunId, brokerDup));
       await subscriber.publish(makeEventEnvelope(testRunId, brokerLive4));
@@ -496,7 +495,9 @@ describe("SSE Streaming End-to-End Hardening Matrix (Phase 13E — Commit 1)", (
   describe("Matrix 06: Persistence Fault Injection Handling", () => {
     it("gracefully catches repository failures, sends INTERNAL_TRANSPORT_ERROR, and cleans up buffering", async () => {
       const faultyRepo: IRunEventReplayRepository = {
-        replayEvents: (_req: RunEventReplayRequest): Promise<Result<RunEventReplayResult, RunEventReplayErrorContract>> => {
+        replayEvents: (
+          _req: RunEventReplayRequest,
+        ): Promise<Result<RunEventReplayResult, RunEventReplayErrorContract>> => {
           return Promise.resolve(
             err(
               createReplayError(

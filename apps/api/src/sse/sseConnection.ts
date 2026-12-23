@@ -72,8 +72,7 @@ export class SseConnection implements ISseConnection {
     this.targetStream = targetStream;
     this.connectionId = options.connectionId ?? randomUUID();
     this.runId = options.runId;
-    this.heartbeatIntervalMs =
-      options.heartbeatIntervalMs ?? DEFAULT_HEARTBEAT_INTERVAL_MS;
+    this.heartbeatIntervalMs = options.heartbeatIntervalMs ?? DEFAULT_HEARTBEAT_INTERVAL_MS;
     this.heartbeatMode = options.heartbeatMode ?? "comment";
     this.drainTimeoutMs = options.drainTimeoutMs ?? DEFAULT_DRAIN_TIMEOUT_MS;
     this.logger = options.logger;
@@ -86,17 +85,13 @@ export class SseConnection implements ISseConnection {
 
   get isOpen(): boolean {
     return (
-      this._status === "open" &&
-      !this.targetStream.destroyed &&
-      !this.targetStream.writableEnded
+      this._status === "open" && !this.targetStream.destroyed && !this.targetStream.writableEnded
     );
   }
 
   get isClosed(): boolean {
     return (
-      this._status === "closed" ||
-      this.targetStream.destroyed ||
-      this.targetStream.writableEnded
+      this._status === "closed" || this.targetStream.destroyed || this.targetStream.writableEnded
     );
   }
 
@@ -584,11 +579,14 @@ export class SseConnection implements ISseConnection {
       drainTimeout = setTimeout(() => {
         cleanupListeners();
         this.errorsCount += 1;
-        this.logger?.warn("SSE stream backpressure drain timed out; closing unresponsive connection", {
-          connectionId: this.connectionId,
-          runId: this.runId,
-          drainTimeoutMs: this.drainTimeoutMs,
-        });
+        this.logger?.warn(
+          "SSE stream backpressure drain timed out; closing unresponsive connection",
+          {
+            connectionId: this.connectionId,
+            runId: this.runId,
+            drainTimeoutMs: this.drainTimeoutMs,
+          },
+        );
 
         // Evict slow consumer to protect server resources
         this.handleStreamTermination("backpressure_timeout");

@@ -13,7 +13,11 @@ import type { ExecutionPolicy } from "./policy.js";
 import type { AgentRuntimeStatus, AgentState } from "./state.js";
 
 export interface AgentRuntimeHooks {
-  onStep?: (state: AgentState, action: AgentAction, observation: Observation) => Promise<void> | void;
+  onStep?: (
+    state: AgentState,
+    action: AgentAction,
+    observation: Observation,
+  ) => Promise<void> | void;
   onComplete?: (state: AgentState) => Promise<void> | void;
   onFail?: (state: AgentState, error: string) => Promise<void> | void;
   onCancel?: (state: AgentState, reason: string) => Promise<void> | void;

@@ -177,10 +177,14 @@ describe("ToolExecutor & Validation Pipeline", () => {
     const controller = new AbortController();
     controller.abort("User cancelled before tool start");
 
-    const result = await executor.execute("abortable", {}, {
-      toolName: "abortable",
-      abortSignal: controller.signal,
-    });
+    const result = await executor.execute(
+      "abortable",
+      {},
+      {
+        toolName: "abortable",
+        abortSignal: controller.signal,
+      },
+    );
 
     expect(result.success).toBe(false);
     expect(result.error?.message).toContain("User cancelled before tool start");

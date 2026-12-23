@@ -1,9 +1,4 @@
-import type {
-  ITaskLeaseClient,
-  LeaseError,
-  TaskLease,
-  TaskLeaseConfig,
-} from "@aegis/contracts";
+import type { ITaskLeaseClient, LeaseError, TaskLease, TaskLeaseConfig } from "@aegis/contracts";
 import { DEFAULT_TASK_LEASE_CONFIG } from "@aegis/contracts";
 import type { Logger } from "@aegis/logger";
 import type { Result, TaskId, WorkerId } from "@aegis/types";

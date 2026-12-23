@@ -16,7 +16,10 @@ export class InMemoryWorkerHeartbeatPublisher implements IWorkerHeartbeatPublish
 
   public publish(
     heartbeat: WorkerHeartbeat,
-    metadata?: { readonly correlationId?: string | undefined; readonly causationId?: string | undefined },
+    metadata?: {
+      readonly correlationId?: string | undefined;
+      readonly causationId?: string | undefined;
+    },
   ): Promise<Result<WorkerHeartbeatEnvelope, WorkerHeartbeatError>> {
     if (this.simulatedFailure) {
       return Promise.resolve(err(this.simulatedFailure));

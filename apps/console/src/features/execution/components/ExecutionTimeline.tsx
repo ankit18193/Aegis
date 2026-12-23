@@ -2,7 +2,11 @@ import { Activity } from "lucide-react";
 import * as React from "react";
 
 import { ActivityTimeline } from "../../events/components/ActivityTimeline";
-import type { ConnectionState, ExecutionStreamError, ExecutionStreamEvent } from "../stream/executionStream.types";
+import type {
+  ConnectionState,
+  ExecutionStreamError,
+  ExecutionStreamEvent,
+} from "../stream/executionStream.types";
 
 import { ConnectionStatus } from "./ConnectionStatus";
 
@@ -30,9 +34,7 @@ export const ExecutionTimeline: React.FC<ExecutionTimelineProps> = ({
             Live Execution Stream ({events.length.toString()})
           </h2>
         </div>
-        {connectionState ? (
-          <ConnectionStatus status={connectionState} error={error} />
-        ) : null}
+        {connectionState ? <ConnectionStatus status={connectionState} error={error} /> : null}
       </div>
 
       <ActivityTimeline events={[...events]} isLoading={isLoading} className={className} />

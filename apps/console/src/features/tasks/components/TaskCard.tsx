@@ -23,13 +23,15 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   return (
     <button
       type="button"
-      onClick={() => { onClick(task); }}
+      onClick={() => {
+        onClick(task);
+      }}
       className={cn(
         "w-full text-left p-3.5 rounded-lg border transition-all flex items-center justify-between gap-4 group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent",
         isSelected
           ? "bg-surface-raised border-accent/40 shadow-xs"
           : "bg-surface border-border hover:bg-surface-raised/60 hover:border-border",
-        className
+        className,
       )}
       data-testid={`task-card-${task.id}`}
       aria-expanded={isSelected}
@@ -44,9 +46,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             <span
               className={cn(
                 "text-xs font-semibold tracking-tight transition-colors",
-                isSelected
-                  ? "text-white"
-                  : "text-foreground group-hover:text-white"
+                isSelected ? "text-white" : "text-foreground group-hover:text-white",
               )}
             >
               {task.name}
@@ -66,9 +66,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({
             ) : null}
           </div>
 
-          <p className="text-xs text-foreground-muted line-clamp-1">
-            {task.description}
-          </p>
+          <p className="text-xs text-foreground-muted line-clamp-1">{task.description}</p>
         </div>
       </div>
 

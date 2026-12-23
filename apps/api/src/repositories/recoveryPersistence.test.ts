@@ -1,15 +1,7 @@
 import * as net from "node:net";
 
 import type { CreateOutboxRecord, Run, RunEvent, Task } from "@aegis/contracts";
-import {
-  eventId,
-  leaseId,
-  outboxEventId,
-  runId,
-  taskId,
-  workerId,
-  workflowId,
-} from "@aegis/types";
+import { eventId, leaseId, outboxEventId, runId, taskId, workerId, workflowId } from "@aegis/types";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createDatabaseContext, type DatabaseContext } from "../db/client.js";
@@ -259,7 +251,13 @@ function executeRecoveryPersistenceTests(
       const repo = getRepo();
 
       const expiredAt = "2026-10-06T11:00:00.000Z";
-      const testRun = createOrphanedTestRun("run-reassign-1", "task-reassign-1", "worker-old", expiredAt, 1);
+      const testRun = createOrphanedTestRun(
+        "run-reassign-1",
+        "task-reassign-1",
+        "worker-old",
+        expiredAt,
+        1,
+      );
       await repo.save(testRun);
 
       const reassignEvent: RunEvent = {
@@ -361,7 +359,13 @@ function executeRecoveryPersistenceTests(
       const repo = getRepo();
 
       const expiredAt = "2026-10-06T11:00:00.000Z";
-      const testRun = createOrphanedTestRun("run-conflict-1", "task-conflict-1", "worker-old", expiredAt, 2);
+      const testRun = createOrphanedTestRun(
+        "run-conflict-1",
+        "task-conflict-1",
+        "worker-old",
+        expiredAt,
+        2,
+      );
       await repo.save(testRun);
 
       const result = await repo.reassignTask({
@@ -442,7 +446,13 @@ function executeRecoveryPersistenceTests(
       const repo = getRepo();
 
       const expiredAt = "2026-10-06T11:00:00.000Z";
-      const testRun = createOrphanedTestRun("run-exhaust-1", "task-exhaust-1", "worker-old", expiredAt, 3);
+      const testRun = createOrphanedTestRun(
+        "run-exhaust-1",
+        "task-exhaust-1",
+        "worker-old",
+        expiredAt,
+        3,
+      );
       await repo.save(testRun);
 
       const failEvent: RunEvent = {
@@ -481,7 +491,13 @@ function executeRecoveryPersistenceTests(
       const repo = getRepo();
 
       const expiredAt = "2026-10-06T11:00:00.000Z";
-      const testRun = createOrphanedTestRun("run-fail-conflict", "task-fail-conflict", "worker-old", expiredAt, 2);
+      const testRun = createOrphanedTestRun(
+        "run-fail-conflict",
+        "task-fail-conflict",
+        "worker-old",
+        expiredAt,
+        2,
+      );
       await repo.save(testRun);
 
       const result = await repo.failExhaustedTask({

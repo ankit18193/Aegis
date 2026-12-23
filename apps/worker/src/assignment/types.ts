@@ -13,12 +13,6 @@ export interface ValidatedAssignment {
   readonly isTargeted: boolean;
 }
 
-export type AssignmentValidationResult = Result<
-  ValidatedAssignment,
-  AssignmentErrorContract
->;
+export type AssignmentValidationResult = Result<ValidatedAssignment, AssignmentErrorContract>;
 
-export type AssignmentHandlingResult = Result<
-  AssignmentDecisionContract,
-  AssignmentErrorContract
->;
+export type AssignmentHandlingResult = Result<AssignmentDecisionContract, AssignmentErrorContract>;

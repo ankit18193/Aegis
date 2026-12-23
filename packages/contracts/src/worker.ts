@@ -7,13 +7,7 @@ import { workerIdSchema } from "./runs.js";
 // Worker Lifecycle States & Transition Rules
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const workerStateSchema = z.enum([
-  "starting",
-  "ready",
-  "draining",
-  "stopped",
-  "failed",
-]);
+export const workerStateSchema = z.enum(["starting", "ready", "draining", "stopped", "failed"]);
 export type WorkerState = z.infer<typeof workerStateSchema>;
 
 export const WorkerLifecycleState = {

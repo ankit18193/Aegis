@@ -168,7 +168,9 @@ describe("Console Durable Replay & State Recovery Integration Suite (Phase 13D)"
         },
       ];
 
-      let hookRef: ReturnType<typeof renderHook<ReturnType<typeof useExecutionStream>, unknown>> | null = null;
+      let hookRef: ReturnType<
+        typeof renderHook<ReturnType<typeof useExecutionStream>, unknown>
+      > | null = null;
 
       const onReconcileMock = vi.fn().mockImplementation(() => {
         // Simulates REST fetch and dispatching reconcileState
@@ -216,7 +218,9 @@ describe("Console Durable Replay & State Recovery Integration Suite (Phase 13D)"
         progress: 100,
       };
 
-      let hookRef: ReturnType<typeof renderHook<ReturnType<typeof useExecutionStream>, unknown>> | null = null;
+      let hookRef: ReturnType<
+        typeof renderHook<ReturnType<typeof useExecutionStream>, unknown>
+      > | null = null;
 
       const onReconcileMock = vi.fn().mockImplementation(() => {
         hookRef?.result.current.reconcileState(authoritativeRun, []);
@@ -340,4 +344,3 @@ describe("Console Durable Replay & State Recovery Integration Suite (Phase 13D)"
     });
   });
 });
-

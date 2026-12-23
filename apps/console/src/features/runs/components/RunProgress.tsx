@@ -15,18 +15,11 @@ export const RunProgress: React.FC<RunProgressProps> = ({ run, className }) => {
   const isFailed = run.status === "failed";
   const isCompleted = run.status === "completed";
 
-  const barColor = isFailed
-    ? "bg-rose-500"
-    : isCompleted
-      ? "bg-emerald-500"
-      : "bg-accent";
+  const barColor = isFailed ? "bg-rose-500" : isCompleted ? "bg-emerald-500" : "bg-accent";
 
   return (
     <div
-      className={cn(
-        "p-4 px-6 border-b border-border bg-surface-raised/40 select-none",
-        className
-      )}
+      className={cn("p-4 px-6 border-b border-border bg-surface-raised/40 select-none", className)}
       data-testid="run-progress-container"
     >
       <div className="flex items-center justify-between text-xs font-mono mb-2">

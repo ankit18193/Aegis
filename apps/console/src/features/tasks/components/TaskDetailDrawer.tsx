@@ -18,10 +18,7 @@ export interface TaskDetailDrawerProps {
   onClose: () => void;
 }
 
-export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
-  task,
-  onClose,
-}) => {
+export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({ task, onClose }) => {
   // Close on Escape key
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
@@ -31,7 +28,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     };
     if (task) {
       window.addEventListener("keydown", handleKeyDown);
-      return () => { window.removeEventListener("keydown", handleKeyDown); };
+      return () => {
+        window.removeEventListener("keydown", handleKeyDown);
+      };
     }
     return undefined;
   }, [task, onClose]);
@@ -49,7 +48,9 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
     >
       <div
         className="w-full max-w-lg bg-surface border-l border-border h-full flex flex-col shadow-2xl overflow-hidden animate-in slide-in-from-right duration-200"
-        onClick={(e) => { e.stopPropagation(); }}
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
       >
         {/* Drawer Header */}
         <div className="p-5 border-b border-border flex items-center justify-between shrink-0">
@@ -80,9 +81,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
             >
               {task.name}
             </h3>
-            <p className="text-xs text-foreground-muted mt-1 leading-relaxed">
-              {task.description}
-            </p>
+            <p className="text-xs text-foreground-muted mt-1 leading-relaxed">{task.description}</p>
           </div>
 
           {/* Execution Metadata Table */}
@@ -102,9 +101,7 @@ export const TaskDetailDrawer: React.FC<TaskDetailDrawerProps> = ({
                 <RotateCw className="w-3.5 h-3.5 text-foreground-muted/70" />
                 <span>Execution Attempts</span>
               </span>
-              <span className="text-foreground font-medium">
-                {task.attemptCount.toString()}
-              </span>
+              <span className="text-foreground font-medium">{task.attemptCount.toString()}</span>
             </div>
 
             {task.startedAt ? (

@@ -200,7 +200,10 @@ export class McpClient implements IMcpClient {
     options?: McpCallOptions,
   ): Promise<McpCallToolResult> {
     if (this._status !== "connected" || !this.client) {
-      throw McpError.disconnected(this.serverId, `Cannot call tool '${name}' when client is not connected`);
+      throw McpError.disconnected(
+        this.serverId,
+        `Cannot call tool '${name}' when client is not connected`,
+      );
     }
 
     if (options?.abortSignal?.aborted) {

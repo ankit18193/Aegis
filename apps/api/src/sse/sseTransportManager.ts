@@ -41,13 +41,9 @@ export class SseTransportManager {
    * Creates, registers, and tracks a new SseConnection instance.
    * Automatically unregisters when the connection closes.
    */
-  createConnection(
-    targetStream: Writable,
-    options: SseConnectionOptions = {},
-  ): SseConnection {
+  createConnection(targetStream: Writable, options: SseConnectionOptions = {}): SseConnection {
     const mergedOptions: SseConnectionOptions = {
-      heartbeatIntervalMs:
-        options.heartbeatIntervalMs ?? this.defaultHeartbeatIntervalMs,
+      heartbeatIntervalMs: options.heartbeatIntervalMs ?? this.defaultHeartbeatIntervalMs,
       logger: options.logger ?? this.logger,
       ...options,
     };
@@ -140,11 +136,12 @@ export class SseTransportManager {
    * Broadcasts an SSE transport envelope to all active connections for a given runId.
    * Returns the count of connections to which the message was successfully dispatched.
    */
-  async broadcastToRun(
-    runId: string,
-    envelope: SseTransportEnvelope,
-  ): Promise<number> {
-    if (envelope.type === "execution" && envelope.payload.runId && envelope.payload.runId !== runId) {
+  async broadcastToRun(runId: string, envelope: SseTransportEnvelope): Promise<number> {
+    if (
+      envelope.type === "execution" &&
+      envelope.payload.runId &&
+      envelope.payload.runId !== runId
+    ) {
       this.logger?.warn("Prevented cross-run broadcast leakage in transport manager", {
         targetRunId: runId,
         envelopeRunId: envelope.payload.runId,

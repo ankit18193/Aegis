@@ -22,4 +22,3 @@ export interface OrphanRecoveryCoordinatorOptions {
   readonly eventsTopic?: string | undefined;
   readonly logger?: Logger | undefined;
 }
-

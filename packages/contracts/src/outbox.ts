@@ -23,15 +23,13 @@ import { taskAssignmentEnvelopeSchema } from "./taskAssignment.js";
 // Outbox Status & Nominal Branded Types
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const outboxStatusSchema = z.enum([
-  "pending",
-  "publishing",
-  "published",
-  "failed",
-]);
+export const outboxStatusSchema = z.enum(["pending", "publishing", "published", "failed"]);
 export type OutboxStatus = z.infer<typeof outboxStatusSchema>;
 
-export const outboxEventIdSchema = z.string().min(1).transform((v) => outboxEventId(v));
+export const outboxEventIdSchema = z
+  .string()
+  .min(1)
+  .transform((v) => outboxEventId(v));
 
 export const outboxPayloadSchema = z.union([
   eventEnvelopeSchema,
@@ -89,7 +87,10 @@ export const createOutboxRecordSchema = z.object({
   createdAt: z.string().optional(),
 });
 
-export type CreateOutboxRecord<TData = unknown> = Omit<z.input<typeof createOutboxRecordSchema>, "payload"> & {
+export type CreateOutboxRecord<TData = unknown> = Omit<
+  z.input<typeof createOutboxRecordSchema>,
+  "payload"
+> & {
   readonly payload: GenericEnvelope<TData>;
 };
 

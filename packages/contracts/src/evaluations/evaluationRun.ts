@@ -82,8 +82,7 @@ export const evaluationMetricsSchema = z
     durationMs: z.number().nonnegative(),
   })
   .superRefine((data, ctx) => {
-    const terminalSum =
-      data.passedCases + data.failedCases + data.errorCases + data.skippedCases;
+    const terminalSum = data.passedCases + data.failedCases + data.errorCases + data.skippedCases;
     if (terminalSum > data.totalCases) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

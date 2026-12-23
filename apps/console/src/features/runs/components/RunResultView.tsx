@@ -9,16 +9,13 @@ export interface RunResultViewProps {
   className?: string;
 }
 
-export const RunResultView: React.FC<RunResultViewProps> = ({
-  result,
-  className,
-}) => {
+export const RunResultView: React.FC<RunResultViewProps> = ({ result, className }) => {
   return (
     <section
       aria-labelledby="result-section-title"
       className={cn(
         "rounded-lg border border-emerald-500/30 bg-surface overflow-hidden shadow-xs select-none",
-        className
+        className,
       )}
       data-testid="run-result-view"
     >
@@ -60,9 +57,7 @@ export const RunResultView: React.FC<RunResultViewProps> = ({
           <h3 className="text-xs font-mono font-semibold text-foreground-muted uppercase tracking-wider mb-1.5">
             Summary
           </h3>
-          <p className="text-sm text-foreground leading-relaxed">
-            {result.summary}
-          </p>
+          <p className="text-sm text-foreground leading-relaxed">{result.summary}</p>
         </div>
 
         {/* Detailed Output / Report */}

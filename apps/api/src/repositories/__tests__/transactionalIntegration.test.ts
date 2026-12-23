@@ -1,25 +1,13 @@
 import * as net from "node:net";
 
 import type { EventEnvelope, Run, RunEvent, Task } from "@aegis/contracts";
-import {
-  assignmentId,
-  eventId,
-  runId,
-  taskId,
-  workerId,
-  workflowId,
-} from "@aegis/types";
+import { assignmentId, eventId, runId, taskId, workerId, workflowId } from "@aegis/types";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createDatabaseContext, type DatabaseContext } from "../../db/client.js";
 import { runMigrations } from "../../db/migrator.js";
-import {
-  outboxEventsTable,
-  runEventsTable,
-  runsTable,
-  tasksTable,
-} from "../../db/schema.js";
+import { outboxEventsTable, runEventsTable, runsTable, tasksTable } from "../../db/schema.js";
 import { TaskLeaseMonitor } from "../../dispatch/leaseMonitor.js";
 import { TaskResultConsumer } from "../../dispatch/resultConsumer.js";
 import { InMemoryOutboxRepository } from "../inMemoryOutboxRepository.js";
@@ -197,18 +185,29 @@ describe("Transactional Outbox Integration (Phase 12C — Commit 3)", () => {
       await repo.save(run, events);
 
       // 1. Verify runsTable
-      const [runRow] = await dbCtx.db.select().from(runsTable).where(eq(runsTable.id, rId)).limit(1);
+      const [runRow] = await dbCtx.db
+        .select()
+        .from(runsTable)
+        .where(eq(runsTable.id, rId))
+        .limit(1);
       expect(runRow).toBeDefined();
       expect(runRow?.status).toBe("running");
 
       // 2. Verify tasksTable
-      const [taskRow] = await dbCtx.db.select().from(tasksTable).where(eq(tasksTable.id, tId)).limit(1);
+      const [taskRow] = await dbCtx.db
+        .select()
+        .from(tasksTable)
+        .where(eq(tasksTable.id, tId))
+        .limit(1);
       expect(taskRow).toBeDefined();
       expect(taskRow?.status).toBe("running");
       expect(taskRow?.version).toBe(1);
 
       // 3. Verify runEventsTable
-      const eventRows = await dbCtx.db.select().from(runEventsTable).where(eq(runEventsTable.runId, rId));
+      const eventRows = await dbCtx.db
+        .select()
+        .from(runEventsTable)
+        .where(eq(runEventsTable.runId, rId));
       expect(eventRows).toHaveLength(2);
 
       // 4. Verify outboxEventsTable
@@ -268,7 +267,11 @@ describe("Transactional Outbox Integration (Phase 12C — Commit 3)", () => {
       expect(updateRes.value.newVersion).toBe(2);
 
       // Verify task row was updated
-      const [taskRow] = await dbCtx.db.select().from(tasksTable).where(eq(tasksTable.id, tId)).limit(1);
+      const [taskRow] = await dbCtx.db
+        .select()
+        .from(tasksTable)
+        .where(eq(tasksTable.id, tId))
+        .limit(1);
       expect(taskRow?.status).toBe("completed");
       expect(taskRow?.version).toBe(2);
       expect(taskRow?.output).toBe("Task output result");
@@ -319,7 +322,11 @@ describe("Transactional Outbox Integration (Phase 12C — Commit 3)", () => {
       expect(updateRes.error.code).toBe("CONCURRENCY_CONFLICT");
 
       // Verify task remains in status 'running' and version 1
-      const [taskRow] = await dbCtx.db.select().from(tasksTable).where(eq(tasksTable.id, tId)).limit(1);
+      const [taskRow] = await dbCtx.db
+        .select()
+        .from(tasksTable)
+        .where(eq(tasksTable.id, tId))
+        .limit(1);
       expect(taskRow?.status).toBe("running");
       expect(taskRow?.version).toBe(1);
 
@@ -359,17 +366,16 @@ describe("Transactional Outbox Integration (Phase 12C — Commit 3)", () => {
         taskId: taskId(tId),
       };
 
-      const marked = await repo.markTaskLeaseExpired(
-        taskId(tId),
-        1,
-        now,
-        expEvent,
-      );
+      const marked = await repo.markTaskLeaseExpired(taskId(tId), 1, now, expEvent);
 
       expect(marked).toBe(true);
 
       // Verify task row
-      const [taskRow] = await dbCtx.db.select().from(tasksTable).where(eq(tasksTable.id, tId)).limit(1);
+      const [taskRow] = await dbCtx.db
+        .select()
+        .from(tasksTable)
+        .where(eq(tasksTable.id, tId))
+        .limit(1);
       expect(taskRow?.status).toBe("running"); // preserved status per Phase 12B invariant
       expect(taskRow?.version).toBe(2);
       expect(taskRow?.leaseExpiredAt).not.toBeNull();
@@ -422,7 +428,11 @@ describe("Transactional Outbox Integration (Phase 12C — Commit 3)", () => {
       expect(handled).toBe(true);
 
       // Verify task completed in DB
-      const [taskRow] = await dbCtx.db.select().from(tasksTable).where(eq(tasksTable.id, tId)).limit(1);
+      const [taskRow] = await dbCtx.db
+        .select()
+        .from(tasksTable)
+        .where(eq(tasksTable.id, tId))
+        .limit(1);
       expect(taskRow?.status).toBe("completed");
       expect(taskRow?.version).toBe(2);
 

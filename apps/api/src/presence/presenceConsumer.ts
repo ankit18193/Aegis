@@ -102,9 +102,7 @@ export class WorkerPresenceConsumer {
    * Processes a single raw heartbeat message value.
    * Returns true if successfully updated registry, false if ignored/invalid.
    */
-  public async handleMessage(
-    raw: Buffer | string | null | undefined,
-  ): Promise<boolean> {
+  public async handleMessage(raw: Buffer | string | null | undefined): Promise<boolean> {
     this._messagesProcessed++;
 
     const deserializeResult = deserializeWorkerHeartbeatEnvelope(raw);

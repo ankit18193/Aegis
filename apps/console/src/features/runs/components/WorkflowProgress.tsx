@@ -1,11 +1,4 @@
-import {
-  Ban,
-  CheckCircle2,
-  Clock,
-  Loader2,
-  RotateCw,
-  XCircle,
-} from "lucide-react";
+import { Ban, CheckCircle2, Clock, Loader2, RotateCw, XCircle } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "../../../lib/utils/cn";
@@ -58,10 +51,7 @@ export const WorkflowProgress: React.FC<WorkflowProgressProps> = ({
 }) => {
   return (
     <div
-      className={cn(
-        "p-5 rounded-lg border border-border bg-surface select-none",
-        className
-      )}
+      className={cn("p-5 rounded-lg border border-border bg-surface select-none", className)}
       data-testid="workflow-progress"
       aria-label="Workflow step progress"
     >
@@ -89,7 +79,7 @@ export const WorkflowProgress: React.FC<WorkflowProgressProps> = ({
                 <div
                   className={cn(
                     "hidden md:block absolute top-4 left-1/2 w-full h-[2px] z-0 -translate-y-1/2 transition-colors",
-                    getStepLineColor(task.status)
+                    getStepLineColor(task.status),
                   )}
                   aria-hidden="true"
                 />
@@ -97,12 +87,14 @@ export const WorkflowProgress: React.FC<WorkflowProgressProps> = ({
 
               <button
                 type="button"
-                onClick={() => { onTaskClick?.(task); }}
+                onClick={() => {
+                  onTaskClick?.(task);
+                }}
                 className={cn(
                   "relative z-10 w-full flex items-center md:flex-col gap-2 p-2 rounded-md transition-all text-left md:text-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent",
                   isSelected
                     ? "bg-surface-raised border border-border"
-                    : "hover:bg-surface-raised/50"
+                    : "hover:bg-surface-raised/50",
                 )}
                 aria-current={isSelected ? "step" : undefined}
                 data-testid={`workflow-step-${task.id}`}
@@ -117,7 +109,7 @@ export const WorkflowProgress: React.FC<WorkflowProgressProps> = ({
                         ? "bg-blue-950/40 border-blue-500/40 shadow-xs shadow-blue-500/10"
                         : task.status === "failed"
                           ? "bg-rose-950/40 border-rose-500/30"
-                          : "bg-surface-raised border-border text-foreground-muted"
+                          : "bg-surface-raised border-border text-foreground-muted",
                   )}
                 >
                   {getStepIcon(task.status)}
@@ -133,7 +125,7 @@ export const WorkflowProgress: React.FC<WorkflowProgressProps> = ({
                       "block text-xs font-medium truncate mt-0.5",
                       isSelected
                         ? "text-white"
-                        : "text-foreground-muted group-hover:text-foreground"
+                        : "text-foreground-muted group-hover:text-foreground",
                     )}
                     title={task.name}
                   >

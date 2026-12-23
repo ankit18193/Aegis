@@ -97,7 +97,11 @@ describe("Outbox Persistence (Phase 12C — Commit 2)", () => {
       expect(repo).toBeDefined();
     });
 
-    executeOutboxScenarios(() => repo, "pg", () => dbAvailable);
+    executeOutboxScenarios(
+      () => repo,
+      "pg",
+      () => dbAvailable,
+    );
   });
 });
 

@@ -17,10 +17,7 @@ export class WorkerLivenessMonitor {
   private timer: ReturnType<typeof setInterval> | null = null;
   private _running = false;
 
-  constructor(
-    registry: IWorkerRegistry,
-    options?: WorkerLivenessMonitorOptions,
-  ) {
+  constructor(registry: IWorkerRegistry, options?: WorkerLivenessMonitorOptions) {
     this.registry = registry;
     this.intervalMs = options?.intervalMs ?? 5000;
     this.logger = options?.logger;

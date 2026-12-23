@@ -4,10 +4,7 @@ import type {
   WorkerHeartbeatEnvelope,
   WorkerHeartbeatError,
 } from "@aegis/contracts";
-import {
-  createWorkerHeartbeatError,
-  workerHeartbeatEnvelopeSchema,
-} from "@aegis/contracts";
+import { createWorkerHeartbeatError, workerHeartbeatEnvelopeSchema } from "@aegis/contracts";
 import type { Logger } from "@aegis/logger";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
@@ -60,7 +57,10 @@ export class KafkaWorkerHeartbeatPublisher implements IWorkerHeartbeatPublisher 
 
   public async publish(
     heartbeat: WorkerHeartbeat,
-    metadata?: { readonly correlationId?: string | undefined; readonly causationId?: string | undefined },
+    metadata?: {
+      readonly correlationId?: string | undefined;
+      readonly causationId?: string | undefined;
+    },
   ): Promise<Result<WorkerHeartbeatEnvelope, WorkerHeartbeatError>> {
     // 1. Construct canonical CloudEvent envelope
     const envelope: WorkerHeartbeatEnvelope = {

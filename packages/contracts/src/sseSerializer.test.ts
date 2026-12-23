@@ -48,9 +48,7 @@ describe("Deterministic SSE Frame Serialization (Phase 13B — Commit 2)", () =>
       expect(res.ok).toBe(true);
       if (res.ok) {
         expect(res.value).toBe(
-          "id: evt-1\n" +
-          "event: task_started\n" +
-          'data: {"status":"ok"}\n\n'
+          "id: evt-1\n" + "event: task_started\n" + 'data: {"status":"ok"}\n\n',
         );
       }
     });
@@ -66,10 +64,7 @@ describe("Deterministic SSE Frame Serialization (Phase 13B — Commit 2)", () =>
       expect(res.ok).toBe(true);
       if (res.ok) {
         expect(res.value).toBe(
-          "id: evt-2\n" +
-          "event: message\n" +
-          "retry: 3000\n" +
-          "data: hello\n\n"
+          "id: evt-2\n" + "event: message\n" + "retry: 3000\n" + "data: hello\n\n",
         );
       }
     });
@@ -96,10 +91,10 @@ describe("Deterministic SSE Frame Serialization (Phase 13B — Commit 2)", () =>
       if (res.ok) {
         expect(res.value).toBe(
           "id: evt-multi\n" +
-          "event: log\n" +
-          "data: Line 1: Initialize\n" +
-          "data: Line 2: Compute\n" +
-          "data: Line 3: Finalize\n\n"
+            "event: log\n" +
+            "data: Line 1: Initialize\n" +
+            "data: Line 2: Compute\n" +
+            "data: Line 3: Finalize\n\n",
         );
       }
     });
@@ -117,9 +112,7 @@ describe("Deterministic SSE Frame Serialization (Phase 13B — Commit 2)", () =>
       if (parsed.ok) {
         expect(parsed.value.id).toBe("42");
         expect(parsed.value.event).toBe("report");
-        expect(parsed.value.data).toBe(
-          "# Markdown Header\n- Item 1\n- Item 2"
-        );
+        expect(parsed.value.data).toBe("# Markdown Header\n- Item 1\n- Item 2");
       }
     });
   });
@@ -132,9 +125,7 @@ describe("Deterministic SSE Frame Serialization (Phase 13B — Commit 2)", () =>
 
     it("handles multiline comments with each line prefixed by colon", () => {
       const comment = "Heartbeat Header\nTimestamp: 2026-10-15";
-      expect(formatSseComment(comment)).toBe(
-        ": Heartbeat Header\n: Timestamp: 2026-10-15\n\n"
-      );
+      expect(formatSseComment(comment)).toBe(": Heartbeat Header\n: Timestamp: 2026-10-15\n\n");
     });
 
     it("parses comment frames correctly with parseSseFrame", () => {
@@ -267,7 +258,7 @@ describe("Deterministic SSE Frame Serialization (Phase 13B — Commit 2)", () =>
         metadata: {
           japanese: "エージェント実行完了",
           symbols: "∑(x_i) ≈ √π",
-          quotes: 'Single \' and Double " in text',
+          quotes: "Single ' and Double \" in text",
         },
       };
 
@@ -282,7 +273,7 @@ describe("Deterministic SSE Frame Serialization (Phase 13B — Commit 2)", () =>
           expect(deserialized.value.type).toBe("execution");
           if (deserialized.value.type === "execution") {
             expect(deserialized.value.payload.message).toBe(
-              "Pipeline completed successfully! 🚀 実行完了 (Tokyo, 東京) — €100 & 100% ⚡"
+              "Pipeline completed successfully! 🚀 実行完了 (Tokyo, 東京) — €100 & 100% ⚡",
             );
             expect(deserialized.value.payload.metadata?.["japanese"]).toBe("エージェント実行完了");
             expect(deserialized.value.payload.metadata?.["symbols"]).toBe("∑(x_i) ≈ √π");

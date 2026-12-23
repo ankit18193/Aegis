@@ -98,7 +98,9 @@ class MockEventRepository {
 
   public async getEvents(runId: string): Promise<RunEvent[]> {
     this.initialize();
-    await new Promise((resolve) => { setTimeout(resolve, 10); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 10);
+    });
 
     const list = this.eventsByRunId.get(runId) ?? [];
     return [...list].sort(
@@ -111,7 +113,9 @@ class MockEventRepository {
     eventData: Omit<RunEvent, "id" | "runId">,
   ): Promise<RunEvent> {
     this.initialize();
-    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 5);
+    });
 
     const existing = this.eventsByRunId.get(runId) ?? [];
     const newEvent: RunEvent = {
@@ -130,7 +134,9 @@ class MockEventRepository {
     this.initialize();
     this.eventsByRunId.delete(runId);
     this.notify();
-    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 5);
+    });
   }
 
   public async resetToDefaults(): Promise<void> {
@@ -139,7 +145,9 @@ class MockEventRepository {
       this.eventsByRunId.set(runId, [...list]);
     }
     this.notify();
-    await new Promise((resolve) => { setTimeout(resolve, 10); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 10);
+    });
   }
 }
 
@@ -167,10 +175,7 @@ export const eventService = {
     throw new Error(result.error.error.message);
   },
 
-  async recordEvent(
-    runId: string,
-    eventData: Omit<RunEvent, "id" | "runId">,
-  ): Promise<RunEvent> {
+  async recordEvent(runId: string, eventData: Omit<RunEvent, "id" | "runId">): Promise<RunEvent> {
     return mockEventRepository.addEvent(runId, eventData);
   },
 

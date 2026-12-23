@@ -10,10 +10,7 @@ import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 import type { Producer } from "kafkajs";
 
-import {
-  createTaskResultEnvelope,
-  serializeTaskResultEnvelope,
-} from "./resultMapper.js";
+import { createTaskResultEnvelope, serializeTaskResultEnvelope } from "./resultMapper.js";
 import type { TaskResultPublishOptions } from "./types.js";
 
 export interface KafkaTaskResultPublisherOptions {

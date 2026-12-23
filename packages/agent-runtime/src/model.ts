@@ -15,10 +15,12 @@ export interface ModelPrompt {
 export interface ModelResponse {
   readonly content: string;
   readonly raw?: unknown;
-  readonly usage?: {
-    readonly inputTokens: number;
-    readonly outputTokens: number;
-  } | undefined;
+  readonly usage?:
+    | {
+        readonly inputTokens: number;
+        readonly outputTokens: number;
+      }
+    | undefined;
 }
 
 export interface ModelError {

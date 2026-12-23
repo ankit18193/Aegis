@@ -38,13 +38,13 @@ POST the following JSON to `/evaluations/suites`, replacing the example ID with 
 
 `GET /evaluations/suites/:id?version=1` reads a snapshot. `GET /evaluations/runs` filters by `suiteId` and `status`. Both list and results endpoints accept `limit` (1–100, default 50) and the previous page's last ID as `cursor`.
 
-| Evaluator | Configuration in `evaluatorConfig` |
-| --- | --- |
-| `run_lifecycle` | `expectedStatus` defaults to completed. Optional duration bounds in milliseconds. |
-| `exact_match` | `expectedPattern`, `matchMode` (contains or exact) and `caseSensitive`. |
-| `json_schema` | `schema` and optional `requiredKeys`. The runtime implements a subset of JSON Schema. |
-| `tool_call` | `requiredTools`, `forbiddenTools` and `expectedArguments` check recorded invocations. |
-| `grounding` | `facts` lists literal strings that must appear in both the answer and successful tool output. Optional `toolName` narrows the sources. This cannot verify semantic truth or detect paraphrases. |
+| Evaluator       | Configuration in `evaluatorConfig`                                                                                                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `run_lifecycle` | `expectedStatus` defaults to completed. Optional duration bounds in milliseconds.                                                                                                               |
+| `exact_match`   | `expectedPattern`, `matchMode` (contains or exact) and `caseSensitive`.                                                                                                                         |
+| `json_schema`   | `schema` and optional `requiredKeys`. The runtime implements a subset of JSON Schema.                                                                                                           |
+| `tool_call`     | `requiredTools`, `forbiddenTools` and `expectedArguments` check recorded invocations.                                                                                                           |
+| `grounding`     | `facts` lists literal strings that must appear in both the answer and successful tool output. Optional `toolName` narrows the sources. This cannot verify semantic truth or detect paraphrases. |
 
 Set `target.taskId` for task-specific evidence. Nonterminal or missing targets, unknown tasks and unavailable evidence produce case errors. The provider pages through up to 10,000 events per execution and refuses incomplete histories. HTTP configuration excludes arbitrary regular expressions to bound work on the server event loop.
 
@@ -59,10 +59,16 @@ POST to `/evaluations/scenarios`. This operation creates fresh executions and wa
   "maxAttempts": 2,
   "criteria": [
     { "name": "Completed", "evaluatorId": "run_lifecycle" },
-    { "name": "Expected output", "evaluatorId": "exact_match",
-      "expectedOutcome": { "outputPattern": "apricot" } },
-    { "name": "Tool evidence", "evaluatorId": "grounding",
-      "evaluatorConfig": { "facts": ["apricot"], "toolName": "echo" } }
+    {
+      "name": "Expected output",
+      "evaluatorId": "exact_match",
+      "expectedOutcome": { "outputPattern": "apricot" }
+    },
+    {
+      "name": "Tool evidence",
+      "evaluatorId": "grounding",
+      "evaluatorConfig": { "facts": ["apricot"], "toolName": "echo" }
+    }
   ]
 }
 ```

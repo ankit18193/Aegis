@@ -1,11 +1,5 @@
-import type {
-  AssignmentErrorContract,
-  TaskAssignmentEnvelope,
-} from "@aegis/contracts";
-import {
-  createAssignmentError,
-  taskAssignmentEnvelopeSchema,
-} from "@aegis/contracts";
+import type { AssignmentErrorContract, TaskAssignmentEnvelope } from "@aegis/contracts";
+import { createAssignmentError, taskAssignmentEnvelopeSchema } from "@aegis/contracts";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 
@@ -22,20 +16,14 @@ export function deserializeAssignmentEnvelope(
 ): Result<TaskAssignmentEnvelope, AssignmentErrorContract> {
   if (raw === null || raw === undefined) {
     return err(
-      createAssignmentError(
-        "INVALID_ASSIGNMENT_ENVELOPE",
-        "Kafka message value is null or empty.",
-      ),
+      createAssignmentError("INVALID_ASSIGNMENT_ENVELOPE", "Kafka message value is null or empty."),
     );
   }
 
   const rawString = typeof raw === "string" ? raw : raw.toString("utf8");
   if (!rawString.trim()) {
     return err(
-      createAssignmentError(
-        "INVALID_ASSIGNMENT_ENVELOPE",
-        "Kafka message value is empty.",
-      ),
+      createAssignmentError("INVALID_ASSIGNMENT_ENVELOPE", "Kafka message value is empty."),
     );
   }
 

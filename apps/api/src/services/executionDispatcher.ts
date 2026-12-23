@@ -58,7 +58,10 @@ export class InProcessExecutionDispatcher implements IExecutionDispatcher {
         await executeFn(abortController.signal);
       } catch (err) {
         // Unhandled execution errors are caught to avoid uncaught promise rejections
-        console.error(`[InProcessExecutionDispatcher] Unhandled execution error for run ${runId}:`, err);
+        console.error(
+          `[InProcessExecutionDispatcher] Unhandled execution error for run ${runId}:`,
+          err,
+        );
       } finally {
         this.activeExecutions.delete(runId);
       }
@@ -89,7 +92,11 @@ export class InProcessExecutionDispatcher implements IExecutionDispatcher {
     let timer: NodeJS.Timeout | undefined;
     const timeoutPromise = new Promise<void>((_, reject) => {
       timer = setTimeout(() => {
-        reject(new Error(`Timed out waiting for run '${runId}' completion after ${timeoutMs.toString()}ms`));
+        reject(
+          new Error(
+            `Timed out waiting for run '${runId}' completion after ${timeoutMs.toString()}ms`,
+          ),
+        );
       }, timeoutMs);
     });
 

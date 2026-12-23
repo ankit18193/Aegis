@@ -64,13 +64,13 @@ export class KafkaTaskAssignmentPublisher implements ITaskAssignmentPublisher {
             key: envelope.data.taskId,
             value: serialized,
             headers: {
-              "ce_id": envelope.id,
-              "ce_type": envelope.type,
-              "ce_source": envelope.source,
-              "ce_time": envelope.time,
-              "ce_specversion": envelope.specVersion,
-              "ce_correlationid": envelope.correlationId,
-              ...(envelope.causationId ? { "ce_causationid": envelope.causationId } : {}),
+              ce_id: envelope.id,
+              ce_type: envelope.type,
+              ce_source: envelope.source,
+              ce_time: envelope.time,
+              ce_specversion: envelope.specVersion,
+              ce_correlationid: envelope.correlationId,
+              ...(envelope.causationId ? { ce_causationid: envelope.causationId } : {}),
             },
           },
         ],
@@ -130,12 +130,7 @@ export class InMemoryTaskAssignmentPublisher implements ITaskAssignmentPublisher
   ): Promise<Result<TaskAssignmentEnvelope, DispatchError>> {
     if (this.shouldFail) {
       return Promise.resolve(
-        err(
-          createDispatchError(
-            "DISPATCH_PUBLISH_FAILED",
-            this.failureMessage,
-          ),
-        ),
+        err(createDispatchError("DISPATCH_PUBLISH_FAILED", this.failureMessage)),
       );
     }
 

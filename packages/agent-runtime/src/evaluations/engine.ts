@@ -6,10 +6,7 @@ import type {
   EvaluationRun,
   EvaluationSuite,
 } from "@aegis/contracts";
-import {
-  calculateEvaluationMetrics,
-  evaluatorOutputSchema,
-} from "@aegis/contracts";
+import { calculateEvaluationMetrics, evaluatorOutputSchema } from "@aegis/contracts";
 import type { EvaluationRunId, EvaluationSuiteId } from "@aegis/types";
 import { evaluationResultId, evaluationRunId } from "@aegis/types";
 
@@ -60,8 +57,14 @@ export class DeterministicEvaluationEngine {
    * Evaluates an individual evaluation case within an isolated execution boundary.
    */
   async evaluateCase(params: EvaluateCaseParams): Promise<EvaluationResult> {
-    const { caseDef, suiteId, suiteVersion, evaluationRunId: runId, captureRawOutput, abortSignal } =
-      params;
+    const {
+      caseDef,
+      suiteId,
+      suiteVersion,
+      evaluationRunId: runId,
+      captureRawOutput,
+      abortSignal,
+    } = params;
 
     const evaluatedAt = new Date().toISOString();
 
@@ -318,9 +321,7 @@ export class DeterministicEvaluationEngine {
           reason: out.reason,
           evidence: {
             inspectedRunId: caseDef.target.runId,
-            ...(inspectedEventIds && inspectedEventIds.length > 0
-              ? { inspectedEventIds }
-              : {}),
+            ...(inspectedEventIds && inspectedEventIds.length > 0 ? { inspectedEventIds } : {}),
             assertions: out.assertions,
             ...(out.rawOutputSnippet !== undefined
               ? { rawOutputSnippet: out.rawOutputSnippet }

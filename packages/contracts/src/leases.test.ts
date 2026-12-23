@@ -142,7 +142,12 @@ describe("Lease Contracts & Schemas", () => {
 
   describe("Typed Lease Errors", () => {
     it("instantiates base LeaseError correctly", () => {
-      const err = new LeaseError("CONCURRENCY_CONFLICT", "Conflict detected", sampleTaskId, sampleWorkerId);
+      const err = new LeaseError(
+        "CONCURRENCY_CONFLICT",
+        "Conflict detected",
+        sampleTaskId,
+        sampleWorkerId,
+      );
       expect(err.code).toBe("CONCURRENCY_CONFLICT");
       expect(err.taskId).toBe(sampleTaskId);
       expect(err.workerId).toBe(sampleWorkerId);

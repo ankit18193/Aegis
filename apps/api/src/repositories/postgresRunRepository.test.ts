@@ -402,11 +402,7 @@ describe.runIf(dbAvailable)("PostgresRunRepository Integration Tests (Real Postg
 
     it("rejects concurrent update with mismatched version in real PostgreSQL", async () => {
       // Current version is 1, caller supplies version 99
-      const res = await repository.updateTaskState(
-        taskId("task-104"),
-        { status: "running" },
-        99,
-      );
+      const res = await repository.updateTaskState(taskId("task-104"), { status: "running" }, 99);
 
       expect(res.ok).toBe(false);
       if (!res.ok) {
@@ -439,4 +435,3 @@ describe.runIf(dbAvailable)("PostgresRunRepository Integration Tests (Real Postg
     });
   });
 });
-

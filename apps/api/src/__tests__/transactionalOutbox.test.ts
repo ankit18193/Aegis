@@ -513,10 +513,7 @@ describe("Phase 12C: Transactional Outbox Durability Verification", () => {
     });
 
     // Execute concurrent sweeps simultaneously
-    const [resultA, resultB] = await Promise.all([
-      publisherA.sweepOnce(),
-      publisherB.sweepOnce(),
-    ]);
+    const [resultA, resultB] = await Promise.all([publisherA.sweepOnce(), publisherB.sweepOnce()]);
 
     expect(resultA.publishedCount + resultB.publishedCount).toBe(6);
     expect(publisherAEvents.length + publisherBEvents.length).toBe(6);
@@ -634,7 +631,8 @@ describe("Phase 12C: Transactional Outbox Durability Verification", () => {
     let postgresOutboxRepo: PostgresOutboxRepository;
 
     beforeAll(async () => {
-      const dbUrl = process.env["DATABASE_URL"] ?? "postgresql://postgres:postgres@localhost:5433/aegis";
+      const dbUrl =
+        process.env["DATABASE_URL"] ?? "postgresql://postgres:postgres@localhost:5433/aegis";
       dbContext = createDatabaseContext({
         url: dbUrl,
         poolMin: 1,
@@ -657,10 +655,7 @@ describe("Phase 12C: Transactional Outbox Durability Verification", () => {
       await postgresRunRepo.save(run, events);
 
       // Verify row in runsTable
-      const runRows = await dbContext.db
-        .select()
-        .from(runsTable)
-        .where(eq(runsTable.id, run.id));
+      const runRows = await dbContext.db.select().from(runsTable).where(eq(runsTable.id, run.id));
       expect(runRows).toHaveLength(1);
 
       // Verify row in outboxEventsTable

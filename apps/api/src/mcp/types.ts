@@ -62,7 +62,11 @@ export interface McpResourceContent {
   };
 }
 
-export type McpContent = McpTextContent | McpImageContent | McpResourceContent | { readonly type: string; readonly [key: string]: unknown };
+export type McpContent =
+  | McpTextContent
+  | McpImageContent
+  | McpResourceContent
+  | { readonly type: string; readonly [key: string]: unknown };
 
 /**
  * Result returned by an MCP tool invocation from the SDK client.
@@ -101,7 +105,8 @@ export interface IMcpClient {
 /**
  * JSON Schema primitives supported by Phase 8 schema converter.
  */
-export type JsonSchemaPrimitiveType = "string" | "number" | "integer" | "boolean" | "array" | "object" | "null";
+export type JsonSchemaPrimitiveType =
+  "string" | "number" | "integer" | "boolean" | "array" | "object" | "null";
 
 export interface JsonSchemaProperty {
   readonly type?: JsonSchemaPrimitiveType | readonly JsonSchemaPrimitiveType[] | undefined;

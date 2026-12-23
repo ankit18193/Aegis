@@ -1,11 +1,5 @@
-import type {
-  WorkerErrorContract,
-  WorkerState,
-} from "@aegis/contracts";
-import {
-  createWorkerError,
-  isValidWorkerTransition,
-} from "@aegis/contracts";
+import type { WorkerErrorContract, WorkerState } from "@aegis/contracts";
+import { createWorkerError, isValidWorkerTransition } from "@aegis/contracts";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 

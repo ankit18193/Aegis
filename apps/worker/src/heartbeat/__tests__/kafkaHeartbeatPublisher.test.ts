@@ -25,7 +25,9 @@ describe("KafkaWorkerHeartbeatPublisher", () => {
     const mockDisconnect = vi.fn(() => Promise.resolve());
     const mockSend = vi.fn((payload: ProducerRecord) => {
       sentPayload = payload;
-      return Promise.resolve([{ topicName: "aegis.workers.heartbeat", partition: 0, errorCode: 0 }]);
+      return Promise.resolve([
+        { topicName: "aegis.workers.heartbeat", partition: 0, errorCode: 0 },
+      ]);
     });
 
     const mockProducer = {

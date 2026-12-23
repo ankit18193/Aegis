@@ -1,8 +1,4 @@
-import type {
-  ExecutionPolicy,
-  IActionExecutor,
-  IPlanner,
-} from "@aegis/agent-runtime";
+import type { ExecutionPolicy, IActionExecutor, IPlanner } from "@aegis/agent-runtime";
 import {
   AgentRuntime,
   DEFAULT_EXECUTION_POLICY,
@@ -48,22 +44,28 @@ export class TaskExecutor implements ITaskExecutor {
   constructor(options: TaskExecutorOptions = {}) {
     this.planner =
       options.planner ??
-      new DeterministicPlanner([
-        { type: "complete", summary: "Default deterministic completion" },
-      ]);
+      new DeterministicPlanner([{ type: "complete", summary: "Default deterministic completion" }]);
     const delegate = options.executor ?? new DefaultActionExecutor();
     const security = loadToolSecurityConfig(process.env["AEGIS_TOOL_POLICY"]);
     const restricted = new Set([...(security.deny ?? []), ...(security.requireApproval ?? [])]);
     // Workers have no operator approval channel. External actions stay on the API.
     this.executor = {
       execute: async (action) => {
-        if (["echo", "noop", "calculate"].includes(action.name) && !restricted.has(action.name) && !inspectContent(action.payload)) {
+        if (
+          ["echo", "noop", "calculate"].includes(action.name) &&
+          !restricted.has(action.name) &&
+          !inspectContent(action.payload)
+        ) {
           const result = await delegate.execute(action);
           if (!inspectContent(result.ok ? result.value : result.error)) return result;
         }
         return ok({
-          actionName: action.name, success: false, policyDenied: true,
-          error: "Worker action blocked by policy", durationMs: 0, timestamp: new Date().toISOString(),
+          actionName: action.name,
+          success: false,
+          policyDenied: true,
+          error: "Worker action blocked by policy",
+          durationMs: 0,
+          timestamp: new Date().toISOString(),
         });
       },
     };

@@ -11,7 +11,10 @@ export interface SimulationState {
 }
 
 class SimulationEngine {
-  private activeSimulations = new Map<string, { timerId?: ReturnType<typeof setTimeout>; abortController: AbortController }>();
+  private activeSimulations = new Map<
+    string,
+    { timerId?: ReturnType<typeof setTimeout>; abortController: AbortController }
+  >();
   private listeners = new Set<(runId: string, state: SimulationState) => void>();
 
   public isSimulating(runId: string): boolean {
@@ -143,7 +146,11 @@ class SimulationEngine {
     });
   }
 
-  private async runLoop(initialRun: Run, stepDurationMs: number, signal: AbortSignal): Promise<void> {
+  private async runLoop(
+    initialRun: Run,
+    stepDurationMs: number,
+    signal: AbortSignal,
+  ): Promise<void> {
     const runId = initialRun.id;
 
     // Step 1: Transition Run from PENDING to RUNNING

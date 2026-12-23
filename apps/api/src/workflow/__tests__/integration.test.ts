@@ -109,8 +109,16 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
       const linearEngine = new WorkflowEngine({ taskExecutor: executor });
 
       const tA = TaskEntity.create({ id: taskId("A"), name: "Task A" });
-      const tB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
-      const tC = TaskEntity.create({ id: taskId("C"), name: "Task C", dependencies: [taskId("B")] });
+      const tB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
+      const tC = TaskEntity.create({
+        id: taskId("C"),
+        name: "Task C",
+        dependencies: [taskId("B")],
+      });
 
       const run = mustCreateRun({
         id: runId("run-sc-2"),
@@ -136,8 +144,16 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
 
     it("Scenario 3: Fan-out workflow (A -> B, C) triggers parallel dependents", async () => {
       const tA = TaskEntity.create({ id: taskId("A"), name: "Task A" });
-      const tB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
-      const tC = TaskEntity.create({ id: taskId("C"), name: "Task C", dependencies: [taskId("A")] });
+      const tB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
+      const tC = TaskEntity.create({
+        id: taskId("C"),
+        name: "Task C",
+        dependencies: [taskId("A")],
+      });
 
       const run = mustCreateRun({
         id: runId("run-sc-3"),
@@ -165,7 +181,11 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
     it("Scenario 4: Fan-in workflow (B, C -> D) waits until all parents complete", async () => {
       const tB = TaskEntity.create({ id: taskId("B"), name: "Task B" });
       const tC = TaskEntity.create({ id: taskId("C"), name: "Task C" });
-      const tD = TaskEntity.create({ id: taskId("D"), name: "Task D", dependencies: [taskId("B"), taskId("C")] });
+      const tD = TaskEntity.create({
+        id: taskId("D"),
+        name: "Task D",
+        dependencies: [taskId("B"), taskId("C")],
+      });
 
       const run = mustCreateRun({
         id: runId("run-sc-4"),
@@ -201,9 +221,21 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
       const diamondEngine = new WorkflowEngine({ taskExecutor: executor });
 
       const tA = TaskEntity.create({ id: taskId("A"), name: "Task A" });
-      const tB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
-      const tC = TaskEntity.create({ id: taskId("C"), name: "Task C", dependencies: [taskId("A")] });
-      const tD = TaskEntity.create({ id: taskId("D"), name: "Task D", dependencies: [taskId("B"), taskId("C")] });
+      const tB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
+      const tC = TaskEntity.create({
+        id: taskId("C"),
+        name: "Task C",
+        dependencies: [taskId("A")],
+      });
+      const tD = TaskEntity.create({
+        id: taskId("D"),
+        name: "Task D",
+        dependencies: [taskId("B"), taskId("C")],
+      });
 
       const run = mustCreateRun({
         id: runId("run-sc-5"),
@@ -257,9 +289,7 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
       const def: WorkflowDefinition = {
         id: workflowId("wf-7"),
         name: "Unknown Dep",
-        tasks: [
-          { id: taskId("A"), name: "Task A", dependencies: [taskId("GHOST")] },
-        ],
+        tasks: [{ id: taskId("A"), name: "Task A", dependencies: [taskId("GHOST")] }],
       };
       const res = validateWorkflowDefinition(def);
       expect(res.ok).toBe(false);
@@ -288,9 +318,7 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
       const def: WorkflowDefinition = {
         id: workflowId("wf-9"),
         name: "Self Dep",
-        tasks: [
-          { id: taskId("A"), name: "Task A", dependencies: [taskId("A")] },
-        ],
+        tasks: [{ id: taskId("A"), name: "Task A", dependencies: [taskId("A")] }],
       };
       const res = validateWorkflowDefinition(def);
       expect(res.ok).toBe(false);
@@ -434,7 +462,7 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
       const tA = TaskEntity.create({ id: taskId("A"), name: "A" });
       tA.markQueued();
       tA.start();
-      tA.complete("{\"processedRecords\": 42}");
+      tA.complete('{"processedRecords": 42}');
 
       const tB = TaskEntity.create({
         id: taskId("B"),
@@ -446,7 +474,7 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
       const res = resolver.resolveExecutionInput(tB, [tA, tB]);
       expect(res.ok).toBe(true);
       if (res.ok) {
-        expect(res.value.dependencyOutputs[taskId("A")]).toBe("{\"processedRecords\": 42}");
+        expect(res.value.dependencyOutputs[taskId("A")]).toBe('{"processedRecords": 42}');
         expect(res.value.staticInput).toEqual({ format: "csv" });
       }
     });
@@ -543,7 +571,11 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
       const cancelEngine = new WorkflowEngine({ taskExecutor: pausingExecutor });
 
       const tA = TaskEntity.create({ id: taskId("A"), name: "Task A" });
-      const tB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
+      const tB = TaskEntity.create({
+        id: taskId("B"),
+        name: "Task B",
+        dependencies: [taskId("A")],
+      });
 
       const run = mustCreateRun({
         id: runId("run-sc-19"),
@@ -688,7 +720,10 @@ describe("Aegis Phase 9 — 28 Comprehensive Integration Scenarios", () => {
       const registry = new ToolRegistry();
       registry.register(adapterRes.value);
 
-      const toolExecutor = new ToolExecutor(registry, new ConfigurableAuthorizationPolicy({ allowedTools: [adapterRes.value.name] }));
+      const toolExecutor = new ToolExecutor(
+        registry,
+        new ConfigurableAuthorizationPolicy({ allowedTools: [adapterRes.value.name] }),
+      );
       const actionExecutor = new ToolActionExecutor(toolExecutor);
       const taskExecutor = new WorkflowTaskExecutor({ actionExecutor });
       const mcpEngine = new WorkflowEngine({ taskExecutor });

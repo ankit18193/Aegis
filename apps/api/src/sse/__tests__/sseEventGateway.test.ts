@@ -103,9 +103,7 @@ class MockSubscriber {
 const TEST_RUN_ID = runId(randomUUID());
 const TEST_TASK_ID = taskId(randomUUID());
 
-function makeEventEnvelope(
-  overrides: Partial<EventEnvelope> = {},
-): EventEnvelope {
+function makeEventEnvelope(overrides: Partial<EventEnvelope> = {}): EventEnvelope {
   return {
     id: eventId(randomUUID()),
     type: "task_completed",
@@ -248,7 +246,7 @@ describe("SseEventGateway", () => {
 
     it("does NOT deliver to connections bound to a different runId", async () => {
       gateway.register();
-  const otherRunId = runId(randomUUID());
+      const otherRunId = runId(randomUUID());
       makeWritableConnection(transportManager, otherRunId);
 
       // This connection exists but is for a different run
@@ -445,10 +443,7 @@ describe("SseEventGateway", () => {
         message: "Bad event",
       };
 
-      const result = await gateway.deliverRunEvent(
-        badEvent as unknown as RunEvent,
-        TEST_RUN_ID,
-      );
+      const result = await gateway.deliverRunEvent(badEvent as unknown as RunEvent, TEST_RUN_ID);
 
       expect(result.dropped).toBe(true);
       expect(result.delivered).toBe(0);

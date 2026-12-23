@@ -19,16 +19,20 @@ describe("AgentRunService — Post-Commit Event Publication (Phase 10C — Commi
 
     const callOrder: string[] = [];
     const originalSave = repository.save.bind(repository);
-    repository.save = vi.fn().mockImplementation(async (...args: Parameters<typeof originalSave>) => {
-      callOrder.push("repository.save");
-      return originalSave(...args);
-    });
+    repository.save = vi
+      .fn()
+      .mockImplementation(async (...args: Parameters<typeof originalSave>) => {
+        callOrder.push("repository.save");
+        return originalSave(...args);
+      });
 
     const originalPublish = publicationService.publishRunEvents.bind(publicationService);
-    const spyPublish = vi.spyOn(publicationService, "publishRunEvents").mockImplementation(async (events, options) => {
-      callOrder.push("publicationService.publishRunEvents");
-      return originalPublish(events, options);
-    });
+    const spyPublish = vi
+      .spyOn(publicationService, "publishRunEvents")
+      .mockImplementation(async (events, options) => {
+        callOrder.push("publicationService.publishRunEvents");
+        return originalPublish(events, options);
+      });
 
     const service = new AgentRunService(repository, undefined, {
       autoExecute: false,
@@ -146,16 +150,13 @@ describe("AgentRunService — Post-Commit Event Publication (Phase 10C — Commi
       expect(runCancelledEnv.aggregateId).toBe(runId);
       expect(runCancelledEnv.data.message).toContain("Execution budget exceeded");
     }
-
   });
 
   it("failure containment: createRun and cancelRun succeed even if Kafka publish fails", async () => {
     const repository = new InMemoryRunRepository(false);
     const publisher = new InMemoryEventPublisher();
     // Simulate broker disconnect
-    publisher.simulateFailure(
-      new KafkaNotConnectedError("Simulated Kafka cluster outage"),
-    );
+    publisher.simulateFailure(new KafkaNotConnectedError("Simulated Kafka cluster outage"));
 
     const warnSpy = vi.fn();
     const mockLogger: Logger = {

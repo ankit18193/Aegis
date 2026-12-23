@@ -391,9 +391,7 @@ function executeOrphanRecoverySuite(
 
     // Exactly one must succeed with reassignment; the other must fail or skip cleanly
     const reassignments = [res1, res2].filter((r) => r.ok && r.value.action === "reassigned");
-    const nonReassignments = [res1, res2].filter(
-      (r) => !r.ok || r.value.action !== "reassigned",
-    );
+    const nonReassignments = [res1, res2].filter((r) => !r.ok || r.value.action !== "reassigned");
 
     expect(reassignments.length).toBe(1);
     expect(nonReassignments.length).toBe(1);

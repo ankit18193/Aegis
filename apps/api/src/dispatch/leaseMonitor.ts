@@ -134,12 +134,7 @@ export class TaskLeaseMonitor {
         : undefined;
 
       // 2. Atomic optimistic mutation guarded by expectedVersion with transactional event and outbox record
-      const marked = await this.repository.markTaskLeaseExpired(
-        task.id,
-        task.version,
-        now,
-        event,
-      );
+      const marked = await this.repository.markTaskLeaseExpired(task.id, task.version, now, event);
 
       if (marked) {
         expiredMarked++;

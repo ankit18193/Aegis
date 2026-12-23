@@ -59,16 +59,10 @@ function deepEqual(a: unknown, b: unknown): boolean {
 
 function resolveToolName(event: RunEvent): string | undefined {
   const metadata = event.metadata;
-  if (
-    typeof metadata?.["actionName"] === "string" &&
-    metadata["actionName"].trim().length > 0
-  ) {
+  if (typeof metadata?.["actionName"] === "string" && metadata["actionName"].trim().length > 0) {
     return metadata["actionName"];
   }
-  if (
-    typeof metadata?.["toolName"] === "string" &&
-    metadata["toolName"].trim().length > 0
-  ) {
+  if (typeof metadata?.["toolName"] === "string" && metadata["toolName"].trim().length > 0) {
     return metadata["toolName"];
   }
   const match = /Action '([^']+)'/.exec(event.message);
@@ -97,9 +91,7 @@ export class ToolCallEvaluator implements IEvaluator {
   readonly kind: EvaluatorKind = "deterministic";
   readonly metricType: EvaluatorMetricType = "binary";
 
-  evaluate(
-    input: EvaluatorInput,
-  ): Promise<Result<EvaluatorOutput, EvaluatorErrorContract>> {
+  evaluate(input: EvaluatorInput): Promise<Result<EvaluatorOutput, EvaluatorErrorContract>> {
     // 1. Validate configuration
     const parsedConfig = toolCallConfigSchema.safeParse(input.config ?? {});
     if (!parsedConfig.success) {
@@ -131,9 +123,7 @@ export class ToolCallEvaluator implements IEvaluator {
     // 3. Extract tool invocations from events, optionally filtering by target taskId
     let candidateEvents = input.executionEvidence.events;
     if (input.target.taskId) {
-      candidateEvents = candidateEvents.filter(
-        (e) => e.taskId === input.target.taskId,
-      );
+      candidateEvents = candidateEvents.filter((e) => e.taskId === input.target.taskId);
     }
 
     const invocations: ExtractedInvocation[] = [];

@@ -1,5 +1,10 @@
 import type { Run, RunEvent } from "@aegis/contracts";
-import { eventId, runId as toRunId, taskId as toTaskId, workerId as toWorkerId } from "@aegis/types";
+import {
+  eventId,
+  runId as toRunId,
+  taskId as toTaskId,
+  workerId as toWorkerId,
+} from "@aegis/types";
 
 import type {
   ConnectionState,

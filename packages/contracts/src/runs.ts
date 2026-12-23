@@ -15,13 +15,7 @@ export const eventIdSchema = z.string().min(1) as unknown as z.ZodType<EventId>;
 // Lifecycle Statuses and Transition State Machines
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const runStatusSchema = z.enum([
-  "pending",
-  "running",
-  "completed",
-  "failed",
-  "cancelled",
-]);
+export const runStatusSchema = z.enum(["pending", "running", "completed", "failed", "cancelled"]);
 export type RunStatus = z.infer<typeof runStatusSchema>;
 
 export const taskStatusSchema = z.enum([

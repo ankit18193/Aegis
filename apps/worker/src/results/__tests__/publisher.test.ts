@@ -134,7 +134,9 @@ describe("Task Result Publishers (Phase 11C — Commit 3)", () => {
     });
 
     it("translates Kafka send rejection to TASK_RESULT_PUBLICATION_FAILED", async () => {
-      const mockSendFail = vi.fn(() => Promise.reject(new Error("Connection to Kafka broker lost")));
+      const mockSendFail = vi.fn(() =>
+        Promise.reject(new Error("Connection to Kafka broker lost")),
+      );
       const mockProducer = {
         connect: vi.fn(() => Promise.resolve()),
         disconnect: vi.fn(() => Promise.resolve()),

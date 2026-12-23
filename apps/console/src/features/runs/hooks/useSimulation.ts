@@ -35,7 +35,7 @@ export function useSimulation(runId: string | undefined): {
       if (!runId) return;
       await simulationEngine.startSimulation(runId, stepDurationMs);
     },
-    [runId]
+    [runId],
   );
 
   const pause = React.useCallback((): void => {

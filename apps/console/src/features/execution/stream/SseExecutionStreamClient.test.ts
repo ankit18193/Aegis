@@ -80,9 +80,7 @@ class MockEventSource {
     if (opts.readyState !== undefined) {
       this.readyState = opts.readyState;
     }
-    const event = opts.data
-      ? new MessageEvent("error", { data: opts.data })
-      : new Event("error");
+    const event = opts.data ? new MessageEvent("error", { data: opts.data }) : new Event("error");
 
     for (const listener of this.listeners.get("error") ?? []) {
       listener(event);
@@ -142,7 +140,9 @@ describe("SseExecutionStreamClient", () => {
       client.subscribe("run-abc-123", { onEvent: vi.fn() });
 
       expect(instances).toHaveLength(1);
-      expect(instances[0]?.url).toBe("http://localhost:3001/api/v1/stream/transport?runId=run-abc-123");
+      expect(instances[0]?.url).toBe(
+        "http://localhost:3001/api/v1/stream/transport?runId=run-abc-123",
+      );
     });
 
     it("passes withCredentials option to eventSourceFactory", () => {
@@ -154,8 +154,12 @@ describe("SseExecutionStreamClient", () => {
 
     it("rejects empty or whitespace runId", () => {
       const { client } = createTestClient();
-      expect(() => client.subscribe("", { onEvent: vi.fn() })).toThrow(/runId must be a non-empty string/);
-      expect(() => client.subscribe("   ", { onEvent: vi.fn() })).toThrow(/runId must be a non-empty string/);
+      expect(() => client.subscribe("", { onEvent: vi.fn() })).toThrow(
+        /runId must be a non-empty string/,
+      );
+      expect(() => client.subscribe("   ", { onEvent: vi.fn() })).toThrow(
+        /runId must be a non-empty string/,
+      );
     });
 
     it("rejects subscription after client is disposed", () => {
@@ -336,7 +340,10 @@ describe("SseExecutionStreamClient", () => {
 
       // Subscriber B still receives subsequent events
       const secondEvent = createSampleRunEvent("run-1", "evt-shared-2");
-      instances[0]?.simulateNamedEvent("execution", JSON.stringify(createSseExecutionEnvelope(secondEvent)));
+      instances[0]?.simulateNamedEvent(
+        "execution",
+        JSON.stringify(createSseExecutionEnvelope(secondEvent)),
+      );
 
       expect(run1EventsA).toHaveLength(1);
       expect(run1EventsB).toHaveLength(2);
@@ -360,13 +367,19 @@ describe("SseExecutionStreamClient", () => {
       expect(client.getActiveSessionCount()).toBe(2);
 
       const evtRun1 = createSampleRunEvent("run-1", "evt-r1");
-      instances[0]?.simulateNamedEvent("execution", JSON.stringify(createSseExecutionEnvelope(evtRun1)));
+      instances[0]?.simulateNamedEvent(
+        "execution",
+        JSON.stringify(createSseExecutionEnvelope(evtRun1)),
+      );
 
       expect(run1Events).toHaveLength(1);
       expect(run2Events).toHaveLength(0);
 
       const evtRun2 = createSampleRunEvent("run-2", "evt-r2");
-      instances[1]?.simulateNamedEvent("execution", JSON.stringify(createSseExecutionEnvelope(evtRun2)));
+      instances[1]?.simulateNamedEvent(
+        "execution",
+        JSON.stringify(createSseExecutionEnvelope(evtRun2)),
+      );
 
       expect(run1Events).toHaveLength(1);
       expect(run2Events).toHaveLength(1);
@@ -533,7 +546,10 @@ describe("SseExecutionStreamClient", () => {
       const sub = client.subscribe("run-resume-2", { onEvent: vi.fn() });
 
       const domainEvent = createSampleRunEvent("run-resume-2", "evt-last-seen-99");
-      instances[0]?.simulateNamedEvent("execution", JSON.stringify(createSseExecutionEnvelope(domainEvent)));
+      instances[0]?.simulateNamedEvent(
+        "execution",
+        JSON.stringify(createSseExecutionEnvelope(domainEvent)),
+      );
 
       expect(client.getLastEventId("run-resume-2")).toBe("evt-last-seen-99");
 
@@ -568,7 +584,10 @@ describe("SseExecutionStreamClient", () => {
 
       // Simulate envelope with run-alien event
       const foreignEvent = createSampleRunEvent("run-alien", "evt-alien-1");
-      instances[0]?.simulateNamedEvent("execution", JSON.stringify(createSseExecutionEnvelope(foreignEvent)));
+      instances[0]?.simulateNamedEvent(
+        "execution",
+        JSON.stringify(createSseExecutionEnvelope(foreignEvent)),
+      );
 
       expect(onEventMock).not.toHaveBeenCalled();
       expect(client.getLastEventId("run-target")).toBeUndefined();

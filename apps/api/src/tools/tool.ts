@@ -44,5 +44,8 @@ export interface Tool<TInput = unknown, TOutput = unknown> {
   readonly description: string;
   readonly inputSchema: z.ZodType<TInput>;
   readonly outputSchema?: z.ZodType<TOutput> | undefined;
-  readonly execute: (input: TInput, context: ToolExecutionContext) => Promise<Result<TOutput, ToolError>>;
+  readonly execute: (
+    input: TInput,
+    context: ToolExecutionContext,
+  ) => Promise<Result<TOutput, ToolError>>;
 }

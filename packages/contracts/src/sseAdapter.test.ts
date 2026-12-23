@@ -36,9 +36,7 @@ describe("Execution Event to SSE Transport Adapter — Phase 13C (Commit 1)", ()
     metadata: { attempt: 1, step: "init" },
   });
 
-  const createSampleEventEnvelope = (
-    runEvent: RunEvent,
-  ): EventEnvelope => ({
+  const createSampleEventEnvelope = (runEvent: RunEvent): EventEnvelope => ({
     id: runEvent.id,
     type: runEvent.type,
     source: "aegis.execution.engine",

@@ -15,9 +15,7 @@
  *    as well as generic `message` events and native network error transitions.
  */
 
-import {
-  deserializeSseEnvelope,
-} from "@aegis/contracts";
+import { deserializeSseEnvelope } from "@aegis/contracts";
 
 import type {
   ConnectionState,

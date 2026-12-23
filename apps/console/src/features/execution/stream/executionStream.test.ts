@@ -96,7 +96,11 @@ class TestExecutionStreamClient implements IExecutionStreamClient {
   }
 }
 
-function createSampleEvent(runIdStr: string, eventIdStr: string, message = "Task started"): RunEvent {
+function createSampleEvent(
+  runIdStr: string,
+  eventIdStr: string,
+  message = "Task started",
+): RunEvent {
   return {
     id: eventId(eventIdStr),
     runId: runId(runIdStr),

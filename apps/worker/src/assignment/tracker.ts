@@ -15,8 +15,7 @@ export class AssignmentTracker {
   private readonly maxCapacity: number;
 
   constructor(options: AssignmentTrackerOptions = {}) {
-    this.maxCapacity =
-      options.maxCapacity && options.maxCapacity > 0 ? options.maxCapacity : 10000;
+    this.maxCapacity = options.maxCapacity && options.maxCapacity > 0 ? options.maxCapacity : 10000;
   }
 
   /**

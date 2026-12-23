@@ -60,4 +60,3 @@ export function loadApiConfig(): ApiServerConfig {
     mcpServers: loadMcpConfig(),
   };
 }
-

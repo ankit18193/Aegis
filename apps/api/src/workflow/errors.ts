@@ -74,7 +74,10 @@ export class TaskBlockedError extends WorkflowError {
 export class WorkflowCancelledError extends WorkflowError {
   readonly code = "WORKFLOW_CANCELLED" as const;
 
-  constructor(readonly runId: string, readonly reason?: string | undefined) {
+  constructor(
+    readonly runId: string,
+    readonly reason?: string | undefined,
+  ) {
     const detail = reason ? ` (Reason: ${reason})` : "";
     super(`Workflow execution for run '${runId}' was cancelled${detail}`);
   }
@@ -103,7 +106,10 @@ export class WorkflowExecutionFailedError extends WorkflowError {
 export class InvalidTaskInputError extends WorkflowError {
   readonly code = "INVALID_TASK_INPUT" as const;
 
-  constructor(readonly taskId: string, readonly reason: string) {
+  constructor(
+    readonly taskId: string,
+    readonly reason: string,
+  ) {
     super(`Invalid input for task '${taskId}': ${reason}`);
   }
 }

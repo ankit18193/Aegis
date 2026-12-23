@@ -20,10 +20,7 @@ describe("DeterministicWorkerSelector (Phase 11E — Commit 2)", () => {
     };
   }
 
-  function createMockWorker(
-    id: string,
-    overrides?: Partial<WorkerDescriptor>,
-  ): WorkerDescriptor {
+  function createMockWorker(id: string, overrides?: Partial<WorkerDescriptor>): WorkerDescriptor {
     return {
       workerId: workerId(id),
       lifecycleState: "ready",

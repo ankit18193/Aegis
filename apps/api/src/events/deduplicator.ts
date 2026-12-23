@@ -14,7 +14,9 @@ export class InMemoryDeduplicator implements IEventDeduplicator {
 
   constructor(public readonly maxEntries = 10_000) {
     if (maxEntries <= 0) {
-      throw new Error(`InMemoryDeduplicator maxEntries must be greater than 0, got ${String(maxEntries)}`);
+      throw new Error(
+        `InMemoryDeduplicator maxEntries must be greater than 0, got ${String(maxEntries)}`,
+      );
     }
   }
 

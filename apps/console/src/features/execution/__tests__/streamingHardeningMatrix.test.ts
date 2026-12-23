@@ -149,7 +149,9 @@ describe("Console Real-Time Execution Streaming Hardening Matrix (Phase 13E — 
       const initialRun = createMatrixTestRun("run-rec-retry");
 
       let attempt = 0;
-      let hookRef: ReturnType<typeof renderHook<ReturnType<typeof useExecutionStream>, unknown>> | null = null;
+      let hookRef: ReturnType<
+        typeof renderHook<ReturnType<typeof useExecutionStream>, unknown>
+      > | null = null;
 
       const onReconcileMock = vi.fn().mockImplementation(() => {
         attempt += 1;

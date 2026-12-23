@@ -20,7 +20,11 @@ describe("Workflow Cancellation & Terminal State Protection", () => {
 
   it("cancels execution before any task starts if signal is already aborted", async () => {
     const taskA = TaskEntity.create({ id: taskId("A"), name: "Task A" });
-    const taskB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
+    const taskB = TaskEntity.create({
+      id: taskId("B"),
+      name: "Task B",
+      dependencies: [taskId("A")],
+    });
 
     const run = mustCreateRun({
       id: runId("run-cancel-pre"),
@@ -84,7 +88,11 @@ describe("Workflow Cancellation & Terminal State Protection", () => {
     });
 
     const taskA = TaskEntity.create({ id: taskId("A"), name: "Task A" });
-    const taskB = TaskEntity.create({ id: taskId("B"), name: "Task B", dependencies: [taskId("A")] });
+    const taskB = TaskEntity.create({
+      id: taskId("B"),
+      name: "Task B",
+      dependencies: [taskId("A")],
+    });
 
     const run = mustCreateRun({
       id: runId("run-cancel-mid"),

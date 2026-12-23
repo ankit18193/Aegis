@@ -1,8 +1,4 @@
-import type {
-  EvaluationSuite,
-  Run,
-  RunEvent,
-} from "@aegis/contracts";
+import type { EvaluationSuite, Run, RunEvent } from "@aegis/contracts";
 import {
   areEvaluatorMetricsComparable,
   evaluationResultSchema,
@@ -90,7 +86,10 @@ describe("Evaluations End-to-End Suite Integration (Phase 14B — Milestone 5)",
       description: "Build docker container",
       version: 1,
       attemptCount: 1,
-      output: JSON.stringify({ artifact: "registry.example.com/app:v1.2.0", digest: "sha256:abc12345" }),
+      output: JSON.stringify({
+        artifact: "registry.example.com/app:v1.2.0",
+        digest: "sha256:abc12345",
+      }),
     };
 
     const taskDeploy = {
@@ -152,7 +151,8 @@ describe("Evaluations End-to-End Suite Integration (Phase 14B — Milestone 5)",
       id: evaluationSuiteId("suite-regression-prod"),
       version: 1,
       name: "Production Deployment Verification Suite",
-      description: "Comprehensive deterministic regression verification across output, schema, lifecycle, and tools",
+      description:
+        "Comprehensive deterministic regression verification across output, schema, lifecycle, and tools",
       createdAt: "2026-10-17T14:00:00.000Z",
       cases: [
         // Case 1: ExactMatch regex check (Pass)

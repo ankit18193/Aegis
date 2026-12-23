@@ -109,8 +109,16 @@ describe("Evaluator Contract Schemas & Comparability", () => {
     });
 
     it("returns false when metricType differs", () => {
-      const a = { id: evaluatorId("evaluator-score"), version: "1.0.0", metricType: "binary" as const };
-      const b = { id: evaluatorId("evaluator-score"), version: "1.0.0", metricType: "continuous_score" as const };
+      const a = {
+        id: evaluatorId("evaluator-score"),
+        version: "1.0.0",
+        metricType: "binary" as const,
+      };
+      const b = {
+        id: evaluatorId("evaluator-score"),
+        version: "1.0.0",
+        metricType: "continuous_score" as const,
+      };
       expect(areEvaluatorMetricsComparable(a, b)).toBe(false);
     });
   });

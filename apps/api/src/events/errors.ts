@@ -141,4 +141,3 @@ export class DispatchError extends EventConsumerError {
     this.name = "DispatchError";
   }
 }
-

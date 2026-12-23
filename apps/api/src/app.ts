@@ -33,7 +33,12 @@ import { ToolApprovals } from "./tools/approvals.js";
 import { registerBuiltinTools } from "./tools/builtins/index.js";
 import { ToolExecutor } from "./tools/executor.js";
 import { type IToolRegistry, ToolRegistry } from "./tools/registry.js";
-import { loadToolSecurityConfig, securityConfigSchema, ToolSecurityPolicy, type ToolSecurityConfig } from "./tools/securityPolicy.js";
+import {
+  loadToolSecurityConfig,
+  securityConfigSchema,
+  ToolSecurityPolicy,
+  type ToolSecurityConfig,
+} from "./tools/securityPolicy.js";
 
 export interface BuildAppOptions {
   toolPolicy?: ToolSecurityConfig;
@@ -59,15 +64,21 @@ export interface BuildAppOptions {
  */
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const config = loadApiConfig();
-  const policy = securityConfigSchema.parse(options.toolPolicy ?? loadToolSecurityConfig(process.env["AEGIS_TOOL_POLICY"]));
+  const policy = securityConfigSchema.parse(
+    options.toolPolicy ?? loadToolSecurityConfig(process.env["AEGIS_TOOL_POLICY"]),
+  );
   const token = options.approvalToken ?? process.env["AEGIS_APPROVAL_TOKEN"];
   if (token !== undefined && token !== "" && !/^[!-~]{32,256}$/.test(token)) {
-    throw new Error("AEGIS_APPROVAL_TOKEN must contain 32–256 printable non-space ASCII characters");
+    throw new Error(
+      "AEGIS_APPROVAL_TOKEN must contain 32–256 printable non-space ASCII characters",
+    );
   }
   const approvals = token ? new ToolApprovals(policy.timeoutMs) : undefined;
-  const logger = options.logger ?? createLogger(config.logLevel as Parameters<typeof createLogger>[0], {
-    service: "api",
-  });
+  const logger =
+    options.logger ??
+    createLogger(config.logLevel as Parameters<typeof createLogger>[0], {
+      service: "api",
+    });
 
   const app = fastify({
     logger: false, // We use @aegis/logger via hooks
@@ -88,7 +99,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerErrorHandlers(app, logger);
   if (approvals && token) {
     registerApprovalRoutes(app, approvals, token);
-    app.addHook("preClose", (done) => { approvals.close(); done(); });
+    app.addHook("preClose", (done) => {
+      approvals.close();
+      done();
+    });
   }
 
   // Resolve repository & service dependencies
@@ -114,8 +128,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // Resolve and initialize configured MCP servers
   let mcpManager = options.mcpClientManager;
   const mcpConfigs =
-    options.mcpServerConfigs ??
-    (config.nodeEnv !== "test" ? config.mcpServers : undefined);
+    options.mcpServerConfigs ?? (config.nodeEnv !== "test" ? config.mcpServers : undefined);
 
   if (!mcpManager && mcpConfigs && mcpConfigs.length > 0) {
     mcpManager = new McpClientManager({
@@ -147,7 +160,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   let runService = options.runService;
   if (!runService) {
-    const toolExecutor = new ToolExecutor(toolRegistry, new ToolSecurityPolicy(policy, approvals, logger));
+    const toolExecutor = new ToolExecutor(
+      toolRegistry,
+      new ToolSecurityPolicy(policy, approvals, logger),
+    );
     const actionExecutor = new ToolActionExecutor(toolExecutor);
 
     runService = new AgentRunService(repository, logger, {
@@ -161,7 +177,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   // Register run operations & event routes
   registerRunRoutes(app, runService);
-  const evaluations = new EvaluationService(new EvaluationRepository(database?.db), runService, logger);
+  const evaluations = new EvaluationService(
+    new EvaluationRepository(database?.db),
+    runService,
+    logger,
+  );
   registerEvaluationRoutes(app, evaluations, runService);
   app.addHook("onClose", () => evaluations.close());
 

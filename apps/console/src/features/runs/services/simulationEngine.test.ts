@@ -44,7 +44,9 @@ describe("SimulationEngine Deterministic Lifecycle", () => {
 
     // Start simulation with moderate duration and cancel
     void simulationEngine.startSimulation(run.id, 100);
-    await new Promise((resolve) => { setTimeout(resolve, 20); });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
     await simulationEngine.cancelSimulation(run.id);
 

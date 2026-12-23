@@ -1,11 +1,7 @@
 import { taskId, workflowId } from "@aegis/types";
 import { describe, expect, it } from "vitest";
 
-import {
-  InvalidDependencyError,
-  InvalidWorkflowError,
-  WorkflowCycleError,
-} from "../errors.js";
+import { InvalidDependencyError, InvalidWorkflowError, WorkflowCycleError } from "../errors.js";
 import type { WorkflowDefinition } from "../types.js";
 import { validateWorkflowDefinition } from "../validation.js";
 
@@ -192,9 +188,7 @@ describe("Workflow Definition Validation", () => {
       const workflow: WorkflowDefinition = {
         id: workflowId("wf-missing-dep"),
         name: "Missing Dependency",
-        tasks: [
-          { id: taskId("B"), name: "Task B", dependencies: [taskId("UNKNOWN")] },
-        ],
+        tasks: [{ id: taskId("B"), name: "Task B", dependencies: [taskId("UNKNOWN")] }],
       };
 
       const result = validateWorkflowDefinition(workflow);
@@ -211,9 +205,7 @@ describe("Workflow Definition Validation", () => {
       const workflow: WorkflowDefinition = {
         id: workflowId("wf-self-dep"),
         name: "Self Dependency",
-        tasks: [
-          { id: taskId("A"), name: "Task A", dependencies: [taskId("A")] },
-        ],
+        tasks: [{ id: taskId("A"), name: "Task A", dependencies: [taskId("A")] }],
       };
 
       const result = validateWorkflowDefinition(workflow);

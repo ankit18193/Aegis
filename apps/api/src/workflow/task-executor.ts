@@ -15,11 +15,7 @@ import { AgentRuntime } from "../agent/runtime.js";
 import { AgentState } from "../agent/state.js";
 import { sanitizePayload } from "../tools/safety.js";
 
-import type {
-  ITaskExecutor,
-  TaskExecutionInput,
-  TaskExecutionOutput,
-} from "./types.js";
+import type { ITaskExecutor, TaskExecutionInput, TaskExecutionOutput } from "./types.js";
 
 export interface WorkflowTaskExecutorOptions {
   /**
@@ -106,12 +102,15 @@ export class WorkflowTaskExecutor implements ITaskExecutor {
               ? { value: rawPayload }
               : {};
 
-        const execResult = await this.actionExecutor.execute({
-          name: actionName,
-          // Trusted workflow executors consume upstream results. The tool adapter
-          // removes this reserved field before crossing the registry boundary.
-          payload: { ...payload, _dependencyOutputs: input.dependencyOutputs },
-        }, {toolName: actionName, runId: input.runId, taskId: input.taskId, abortSignal});
+        const execResult = await this.actionExecutor.execute(
+          {
+            name: actionName,
+            // Trusted workflow executors consume upstream results. The tool adapter
+            // removes this reserved field before crossing the registry boundary.
+            payload: { ...payload, _dependencyOutputs: input.dependencyOutputs },
+          },
+          { toolName: actionName, runId: input.runId, taskId: input.taskId, abortSignal },
+        );
 
         if (this.onToolInvoked) {
           await this.onToolInvoked(
@@ -164,9 +163,8 @@ export class WorkflowTaskExecutor implements ITaskExecutor {
       const runtime = this.agentRuntime ?? this.createDefaultAgentRuntime(input, abortSignal);
 
       const syntheticRunId = toRunId(`task-run-${input.taskId}`);
-      const goal = input.description && input.description.trim() !== ""
-        ? input.description
-        : input.name;
+      const goal =
+        input.description && input.description.trim() !== "" ? input.description : input.name;
 
       const agentState = AgentState.init(syntheticRunId, goal, {
         taskId: input.taskId,
@@ -250,7 +248,10 @@ export class WorkflowTaskExecutor implements ITaskExecutor {
     return false;
   }
 
-  private createDefaultAgentRuntime(input: TaskExecutionInput, abortSignal?: AbortSignal): AgentRuntime {
+  private createDefaultAgentRuntime(
+    input: TaskExecutionInput,
+    abortSignal?: AbortSignal,
+  ): AgentRuntime {
     const shouldUsePlanner = this.isAgentTask(input);
     const planner =
       shouldUsePlanner && this.planner
@@ -278,9 +279,13 @@ export class WorkflowTaskExecutor implements ITaskExecutor {
 
     // Bind identity from the workflow, never from planner-controlled arguments.
     const scoped: IActionExecutor = {
-      execute: action => executor.execute(action, {
-        toolName: action.name, runId: input.runId, taskId: input.taskId, abortSignal,
-      }),
+      execute: (action) =>
+        executor.execute(action, {
+          toolName: action.name,
+          runId: input.runId,
+          taskId: input.taskId,
+          abortSignal,
+        }),
     };
     return new AgentRuntime(planner, scoped, this.policy, {
       onStep: async (_state, action, observation) => {

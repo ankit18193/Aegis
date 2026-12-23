@@ -57,9 +57,7 @@ describe("ExactMatchEvaluator (Phase 14B — Milestone 2)", () => {
     expect(res.value.score).toBe(1.0);
     expect(res.value.assertions).toHaveLength(1);
     expect(res.value.assertions[0]?.passed).toBe(true);
-    expect(res.value.rawOutputSnippet).toBe(
-      "Deployment completed successfully",
-    );
+    expect(res.value.rawOutputSnippet).toBe("Deployment completed successfully");
   });
 
   it("fails with assertion_failed when exact string does not match", async () => {

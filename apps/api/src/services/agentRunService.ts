@@ -21,13 +21,7 @@ import type {
 import { createApiError } from "@aegis/contracts";
 import type { Logger } from "@aegis/logger";
 import type { Result, RunId } from "@aegis/types";
-import {
-  err,
-  ok,
-  runId as toRunId,
-  taskId,
-  workflowId,
-} from "@aegis/types";
+import { err, ok, runId as toRunId, taskId, workflowId } from "@aegis/types";
 
 import type { IActionExecutor } from "../agent/action.js";
 import { DeterministicPlanner, type IPlanner } from "../agent/planner.js";
@@ -51,11 +45,7 @@ import type {
 } from "../workflow/types.js";
 
 import { InProcessExecutionDispatcher, type IExecutionDispatcher } from "./executionDispatcher.js";
-import {
-  mapDomainEventToRunEvent,
-  mapDtoToRunSnapshot,
-  mapSnapshotToRunDto,
-} from "./runMapper.js";
+import { mapDomainEventToRunEvent, mapDtoToRunSnapshot, mapSnapshotToRunDto } from "./runMapper.js";
 
 let runSequence = 100;
 
@@ -131,8 +121,7 @@ export class AgentRunService {
       query: query?.query,
     });
 
-    const nextCursor =
-      hasMore && items.length > 0 ? items[items.length - 1]?.id : undefined;
+    const nextCursor = hasMore && items.length > 0 ? items[items.length - 1]?.id : undefined;
 
     return ok({
       items,
@@ -144,9 +133,7 @@ export class AgentRunService {
   async getRun(id: RunId): Promise<Result<GetRunResponse, ApiErrorResponse>> {
     const run = await this.repository.findById(id);
     if (!run) {
-      return err(
-        createApiError("NOT_FOUND", `Execution run with ID '${id}' was not found.`),
-      );
+      return err(createApiError("NOT_FOUND", `Execution run with ID '${id}' was not found.`));
     }
 
     return ok({ run });
@@ -177,7 +164,8 @@ export class AgentRunService {
         TaskEntity.create({
           id: taskId(`task-${newId}-1`),
           name: "Initial Goal Analysis & Scope",
-          description: "Parse execution requirements, inspect target boundaries, and sequence tasks.",
+          description:
+            "Parse execution requirements, inspect target boundaries, and sequence tasks.",
         }),
         TaskEntity.create({
           id: taskId(`task-${newId}-2`),
@@ -369,9 +357,7 @@ export class AgentRunService {
     const latest = await this.repository.findById(runId);
     if (
       latest &&
-      (latest.status === "cancelled" ||
-        latest.status === "completed" ||
-        latest.status === "failed")
+      (latest.status === "cancelled" || latest.status === "completed" || latest.status === "failed")
     ) {
       return;
     }
@@ -391,9 +377,7 @@ export class AgentRunService {
   ): Promise<Result<CancelRunResponse, ApiErrorResponse>> {
     const existing = await this.repository.findById(id);
     if (!existing) {
-      return err(
-        createApiError("NOT_FOUND", `Execution run with ID '${id}' was not found.`),
-      );
+      return err(createApiError("NOT_FOUND", `Execution run with ID '${id}' was not found.`));
     }
 
     // Check terminal conflict per Phase 4 invariants
@@ -414,7 +398,10 @@ export class AgentRunService {
     const cancelResult = run.cancel(request?.reason);
     if (!cancelResult.ok) {
       return err(
-        createApiError("CONFLICT", `Cannot cancel run '${id}' with terminal status '${existing.status}'.`),
+        createApiError(
+          "CONFLICT",
+          `Cannot cancel run '${id}' with terminal status '${existing.status}'.`,
+        ),
       );
     }
 
@@ -441,9 +428,7 @@ export class AgentRunService {
   ): Promise<Result<GetRunEventsResponse, ApiErrorResponse>> {
     const run = await this.repository.findById(runId);
     if (!run) {
-      return err(
-        createApiError("NOT_FOUND", `Execution run with ID '${runId}' was not found.`),
-      );
+      return err(createApiError("NOT_FOUND", `Execution run with ID '${runId}' was not found.`));
     }
 
     const events = await this.repository.findEvents(runId, {
@@ -484,18 +469,23 @@ export class AgentRunService {
     try {
       const result = await this.eventPublicationService.publishRunEvents(events);
       if (!result.ok) {
-        this.logger?.warn("Post-commit event publication failed; PostgreSQL state remains authoritative", {
-          error: result.error.message,
-          errorCode: result.error.code,
-          eventCount: events.length,
-        });
+        this.logger?.warn(
+          "Post-commit event publication failed; PostgreSQL state remains authoritative",
+          {
+            error: result.error.message,
+            errorCode: result.error.code,
+            eventCount: events.length,
+          },
+        );
       }
     } catch (error) {
-      this.logger?.warn("Unexpected error during post-commit event publication; PostgreSQL state remains authoritative", {
-        error: error instanceof Error ? error.message : String(error),
-        eventCount: events.length,
-      });
+      this.logger?.warn(
+        "Unexpected error during post-commit event publication; PostgreSQL state remains authoritative",
+        {
+          error: error instanceof Error ? error.message : String(error),
+          eventCount: events.length,
+        },
+      );
     }
   }
 }
-

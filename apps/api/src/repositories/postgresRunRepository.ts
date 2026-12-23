@@ -42,30 +42,12 @@ import {
   type TaskId,
   type WorkerId,
 } from "@aegis/types";
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  ilike,
-  notInArray,
-  sql,
-  type SQL,
-} from "drizzle-orm";
+import { and, asc, desc, eq, ilike, notInArray, sql, type SQL } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import type { DatabaseContext } from "../db/client.js";
-import {
-  outboxEventsTable,
-  runEventsTable,
-  runsTable,
-  tasksTable,
-} from "../db/schema.js";
-import {
-  ConcurrencyConflictError,
-  type DomainError,
-  TaskNotFoundError,
-} from "../domain/errors.js";
+import { outboxEventsTable, runEventsTable, runsTable, tasksTable } from "../db/schema.js";
+import { ConcurrencyConflictError, type DomainError, TaskNotFoundError } from "../domain/errors.js";
 import { assertValidTaskTransition } from "../domain/lifecycle.js";
 import { toEventEnvelope } from "../events/envelope.js";
 
@@ -113,10 +95,7 @@ function mapTaskRowToTask(row: typeof tasksTable.$inferSelect): Task {
   };
 }
 
-function mapRunRowToRun(
-  row: typeof runsTable.$inferSelect,
-  tasks: Task[],
-): Run {
+function mapRunRowToRun(row: typeof runsTable.$inferSelect, tasks: Task[]): Run {
   return {
     id: runId(row.id),
     goal: row.goal,
@@ -158,11 +137,7 @@ export class PostgresRunRepository implements IRunRepository {
   }
 
   async findById(id: RunId): Promise<Run | null> {
-    const [runRow] = await this.db
-      .select()
-      .from(runsTable)
-      .where(eq(runsTable.id, id))
-      .limit(1);
+    const [runRow] = await this.db.select().from(runsTable).where(eq(runsTable.id, id)).limit(1);
 
     if (!runRow) {
       return null;
@@ -333,12 +308,7 @@ export class PostgresRunRepository implements IRunRepository {
         const currentTaskIds = run.tasks.map((t) => t.id as string);
         await tx
           .delete(tasksTable)
-          .where(
-            and(
-              eq(tasksTable.runId, run.id),
-              notInArray(tasksTable.id, currentTaskIds),
-            ),
-          );
+          .where(and(eq(tasksTable.runId, run.id), notInArray(tasksTable.id, currentTaskIds)));
       } else {
         await tx.delete(tasksTable).where(eq(tasksTable.runId, run.id));
       }
@@ -586,12 +556,7 @@ export class PostgresRunRepository implements IRunRepository {
           ...(update.leaseExpiredAt !== undefined ? { leaseExpiredAt: update.leaseExpiredAt } : {}),
           version: expectedVersion + 1,
         })
-        .where(
-          and(
-            eq(tasksTable.id, targetTaskId),
-            eq(tasksTable.version, expectedVersion),
-          ),
-        )
+        .where(and(eq(tasksTable.id, targetTaskId), eq(tasksTable.version, expectedVersion)))
         .returning({ version: tasksTable.version });
 
       if (updatedRows.length === 0) {
@@ -603,11 +568,7 @@ export class PostgresRunRepository implements IRunRepository {
           .limit(1);
 
         return err(
-          new ConcurrencyConflictError(
-            targetTaskId,
-            expectedVersion,
-            currentRow?.version,
-          ),
+          new ConcurrencyConflictError(targetTaskId, expectedVersion, currentRow?.version),
         );
       }
 
@@ -675,11 +636,7 @@ export class PostgresRunRepository implements IRunRepository {
     leaseDurationMs: number,
     expectedVersion: number,
   ): Promise<Result<TaskLease, LeaseError>> {
-    const [row] = await this.db
-      .select()
-      .from(tasksTable)
-      .where(eq(tasksTable.id, taskId))
-      .limit(1);
+    const [row] = await this.db.select().from(tasksTable).where(eq(tasksTable.id, taskId)).limit(1);
 
     if (!row) {
       return err(new LeaseError("TASK_NOT_FOUND", `Task '${taskId}' not found`, taskId, workerId));
@@ -770,14 +727,12 @@ export class PostgresRunRepository implements IRunRepository {
     leaseDurationMs: number,
     expectedVersion: number,
   ): Promise<Result<TaskLease, LeaseError>> {
-    const [row] = await this.db
-      .select()
-      .from(tasksTable)
-      .where(eq(tasksTable.id, taskId))
-      .limit(1);
+    const [row] = await this.db.select().from(tasksTable).where(eq(tasksTable.id, taskId)).limit(1);
 
     if (!row) {
-      return err(new LeaseError("TASK_NOT_FOUND", `Task '${taskId}' not found`, taskId, workerId, leaseId));
+      return err(
+        new LeaseError("TASK_NOT_FOUND", `Task '${taskId}' not found`, taskId, workerId, leaseId),
+      );
     }
 
     if (row.status !== "running") {
@@ -793,7 +748,13 @@ export class PostgresRunRepository implements IRunRepository {
     }
 
     if (!row.leaseId || row.leaseId !== leaseId) {
-      return err(new StaleLeaseError(taskId, leaseId, row.leaseId ? (row.leaseId as unknown as LeaseId) : undefined));
+      return err(
+        new StaleLeaseError(
+          taskId,
+          leaseId,
+          row.leaseId ? (row.leaseId as unknown as LeaseId) : undefined,
+        ),
+      );
     }
 
     if (row.workerId && row.workerId !== workerId) {
@@ -868,18 +829,22 @@ export class PostgresRunRepository implements IRunRepository {
     workerId: WorkerId,
     expectedVersion: number,
   ): Promise<Result<void, LeaseError>> {
-    const [row] = await this.db
-      .select()
-      .from(tasksTable)
-      .where(eq(tasksTable.id, taskId))
-      .limit(1);
+    const [row] = await this.db.select().from(tasksTable).where(eq(tasksTable.id, taskId)).limit(1);
 
     if (!row) {
-      return err(new LeaseError("TASK_NOT_FOUND", `Task '${taskId}' not found`, taskId, workerId, leaseId));
+      return err(
+        new LeaseError("TASK_NOT_FOUND", `Task '${taskId}' not found`, taskId, workerId, leaseId),
+      );
     }
 
     if (row.leaseId && row.leaseId !== leaseId) {
-      return err(new StaleLeaseError(taskId, leaseId, row.leaseId ? (row.leaseId as unknown as LeaseId) : undefined));
+      return err(
+        new StaleLeaseError(
+          taskId,
+          leaseId,
+          row.leaseId ? (row.leaseId as unknown as LeaseId) : undefined,
+        ),
+      );
     }
 
     if (row.workerId && row.workerId !== workerId) {
@@ -1022,12 +987,7 @@ export class PostgresRunRepository implements IRunRepository {
     const rows = await this.db
       .select()
       .from(tasksTable)
-      .where(
-        and(
-          eq(tasksTable.status, "running"),
-          sql`${tasksTable.leaseExpiredAt} IS NOT NULL`,
-        ),
-      )
+      .where(and(eq(tasksTable.status, "running"), sql`${tasksTable.leaseExpiredAt} IS NOT NULL`))
       .orderBy(asc(tasksTable.leaseExpiredAt))
       .limit(limit);
 

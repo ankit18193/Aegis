@@ -184,9 +184,7 @@ describe("SseReplayCoordinator (Phase 13D — Commit 3)", () => {
       // Suppose evt-002 arrived in live buffer while DB also had evt-002 committed,
       // and live buffer also has evt-003
       const liveEnvelope2 = createSseExecutionEnvelope(e2);
-      const liveEnvelope3 = createSseExecutionEnvelope(
-        makeRunEvent(3, "2026-10-15T10:00:03.000Z"),
-      );
+      const liveEnvelope3 = createSseExecutionEnvelope(makeRunEvent(3, "2026-10-15T10:00:03.000Z"));
 
       await connection.sendEnvelope(liveEnvelope2);
       await connection.sendEnvelope(liveEnvelope3);
@@ -216,8 +214,12 @@ describe("SseReplayCoordinator (Phase 13D — Commit 3)", () => {
       connection.enableBuffering(2);
 
       // Overflow the buffer by attempting to send 3 live events
-      await connection.sendEnvelope(createSseExecutionEnvelope(makeRunEvent(2, "2026-10-15T10:00:02.000Z")));
-      await connection.sendEnvelope(createSseExecutionEnvelope(makeRunEvent(3, "2026-10-15T10:00:03.000Z")));
+      await connection.sendEnvelope(
+        createSseExecutionEnvelope(makeRunEvent(2, "2026-10-15T10:00:02.000Z")),
+      );
+      await connection.sendEnvelope(
+        createSseExecutionEnvelope(makeRunEvent(3, "2026-10-15T10:00:03.000Z")),
+      );
       const overflowRes = await connection.sendEnvelope(
         createSseExecutionEnvelope(makeRunEvent(4, "2026-10-15T10:00:04.000Z")),
       );
@@ -473,7 +475,9 @@ describe("SseReplayCoordinator (Phase 13D — Commit 3)", () => {
 
       expect(result.success).toBe(false);
       expect(result.reconcileRequired).toBe(true);
-      expect(result.error?.message).toContain("Cannot coordinate replay for run 'run-other' on connection bound to run 'run-target'");
+      expect(result.error?.message).toContain(
+        "Cannot coordinate replay for run 'run-other' on connection bound to run 'run-target'",
+      );
       expect(stream.writtenChunks).toHaveLength(0);
     });
 
@@ -524,4 +528,3 @@ describe("SseReplayCoordinator (Phase 13D — Commit 3)", () => {
     });
   });
 });
-

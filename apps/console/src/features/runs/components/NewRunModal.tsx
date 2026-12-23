@@ -29,7 +29,9 @@ export const NewRunModal: React.FC<NewRunModalProps> = ({ isOpen, onClose }) => 
       const timer = setTimeout(() => {
         textareaRef.current?.focus();
       }, 50);
-      return () => { clearTimeout(timer); };
+      return () => {
+        clearTimeout(timer);
+      };
     }
     return undefined;
   }, [isOpen]);
@@ -43,7 +45,9 @@ export const NewRunModal: React.FC<NewRunModalProps> = ({ isOpen, onClose }) => 
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => { window.removeEventListener("keydown", handleKeyDown); };
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isOpen, isPending, onClose]);
 
   if (!isOpen) return null;
@@ -84,7 +88,9 @@ export const NewRunModal: React.FC<NewRunModalProps> = ({ isOpen, onClose }) => 
     >
       <div
         className="w-full max-w-xl bg-surface border border-border rounded-xl shadow-2xl overflow-hidden flex flex-col transition-all"
-        onClick={(e) => { e.stopPropagation(); }}
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
       >
         {/* Header */}
         <div className="px-5 py-4 border-b border-border flex items-center justify-between">
@@ -106,7 +112,12 @@ export const NewRunModal: React.FC<NewRunModalProps> = ({ isOpen, onClose }) => 
         </div>
 
         {/* Form Body */}
-        <form onSubmit={(e) => { void handleSubmit(e); }} className="p-5 flex flex-col gap-4">
+        <form
+          onSubmit={(e) => {
+            void handleSubmit(e);
+          }}
+          className="p-5 flex flex-col gap-4"
+        >
           <div>
             <label
               htmlFor="run-goal-input"
@@ -145,7 +156,11 @@ export const NewRunModal: React.FC<NewRunModalProps> = ({ isOpen, onClose }) => 
 
           <div className="flex items-center justify-between pt-2 border-t border-border-subtle">
             <span className="text-[11px] text-foreground-muted font-mono">
-              Press <kbd className="px-1.5 py-0.5 rounded bg-surface-raised border border-border-subtle text-foreground">Ctrl+Enter</kbd> to run
+              Press{" "}
+              <kbd className="px-1.5 py-0.5 rounded bg-surface-raised border border-border-subtle text-foreground">
+                Ctrl+Enter
+              </kbd>{" "}
+              to run
             </span>
             <div className="flex items-center gap-2">
               <Button

@@ -1,20 +1,9 @@
 import type { Result, RunId, WorkerId } from "@aegis/types";
 import { z } from "zod";
 
-import {
-  runIdSchema,
-  taskIdSchema,
-  workerIdSchema,
-  type Task,
-} from "./runs.js";
-import {
-  assignmentIdSchema,
-  type TaskAssignmentEnvelope,
-} from "./taskAssignment.js";
-import {
-  workerDescriptorSchema,
-  type WorkerDescriptor,
-} from "./workerHeartbeat.js";
+import { runIdSchema, taskIdSchema, workerIdSchema, type Task } from "./runs.js";
+import { assignmentIdSchema, type TaskAssignmentEnvelope } from "./taskAssignment.js";
+import { workerDescriptorSchema, type WorkerDescriptor } from "./workerHeartbeat.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Worker-Targeted Topic Routing Helper
@@ -25,10 +14,7 @@ import {
  * Follows the naming scheme: `${baseTopic}.${workerId}`.
  * Strictly enforces non-empty workerId; never allows unrouted fallback during dispatch.
  */
-export function resolveWorkerAssignmentTopic(
-  baseTopic: string,
-  workerId: WorkerId,
-): string {
+export function resolveWorkerAssignmentTopic(baseTopic: string, workerId: WorkerId): string {
   if (!baseTopic || typeof baseTopic !== "string" || baseTopic.trim() === "") {
     throw new Error(
       "Cannot resolve worker assignment topic: baseTopic must be a non-empty string.",
@@ -57,10 +43,7 @@ export type TaskRequirements = z.infer<typeof taskRequirementsSchema>;
  * Uses task.name as the primary task type.
  * Inspects task.input for optional requiredTools or tools arrays.
  */
-export function extractTaskRequirements(task: {
-  name: string;
-  input?: unknown;
-}): TaskRequirements {
+export function extractTaskRequirements(task: { name: string; input?: unknown }): TaskRequirements {
   const taskType = task.name;
   let requiredTools: string[] = [];
 
@@ -95,9 +78,7 @@ export const workerSelectionFailureReasonSchema = z.enum([
   "NO_CAPABLE_WORKERS",
   "CAPACITY_EXHAUSTED",
 ]);
-export type WorkerSelectionFailureReason = z.infer<
-  typeof workerSelectionFailureReasonSchema
->;
+export type WorkerSelectionFailureReason = z.infer<typeof workerSelectionFailureReasonSchema>;
 
 export const WorkerSelectionFailureReasonEnum = {
   NO_REGISTERED_WORKERS: "NO_REGISTERED_WORKERS",

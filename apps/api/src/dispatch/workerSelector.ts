@@ -5,10 +5,7 @@ import type {
   WorkerDescriptor,
   WorkerSelectionResult,
 } from "@aegis/contracts";
-import {
-  extractTaskRequirements,
-  WorkerSelectionFailureReasonEnum,
-} from "@aegis/contracts";
+import { extractTaskRequirements, WorkerSelectionFailureReasonEnum } from "@aegis/contracts";
 import type { Logger } from "@aegis/logger";
 
 import type { WorkerSelectorOptions } from "./types.js";
@@ -70,9 +67,7 @@ export class DeterministicWorkerSelector implements IWorkerSelector {
       const supportedTypes = w.capabilities.taskTypes;
       const matchesType =
         supportedTypes.includes("*") ||
-        supportedTypes.some(
-          (t) => t.toLowerCase() === resolvedRequirements.taskType.toLowerCase(),
-        );
+        supportedTypes.some((t) => t.toLowerCase() === resolvedRequirements.taskType.toLowerCase());
 
       if (!matchesType) {
         return false;
@@ -100,9 +95,7 @@ export class DeterministicWorkerSelector implements IWorkerSelector {
     }
 
     // 4. Capacity filter: activeTaskCount < maxConcurrentTasks
-    const availableWorkers = capableWorkers.filter(
-      (w) => w.activeTaskCount < w.maxConcurrentTasks,
-    );
+    const availableWorkers = capableWorkers.filter((w) => w.activeTaskCount < w.maxConcurrentTasks);
 
     if (availableWorkers.length === 0) {
       this.logger?.debug("Worker selection failed: all capable workers at maximum capacity.", {

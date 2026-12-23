@@ -213,7 +213,9 @@ describe("HttpRunApiClient", () => {
       error: {
         code: "VALIDATION_ERROR",
         message: "Validation failed for request body",
-        details: [{ field: "goal", message: "Goal must be at least 3 characters", code: "too_small" }],
+        details: [
+          { field: "goal", message: "Goal must be at least 3 characters", code: "too_small" },
+        ],
         traceId: "req-123",
       },
     };

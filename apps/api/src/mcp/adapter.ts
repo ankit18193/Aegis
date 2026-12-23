@@ -38,7 +38,10 @@ export const formattedMcpOutputSchema: z.ZodType<FormattedMcpOutput> = z.object(
  */
 export function formatMcpContent(content: readonly McpContent[]): FormattedMcpOutput {
   const textParts = content
-    .filter((c): c is McpTextContent => c.type === "text" && typeof (c as McpTextContent).text === "string")
+    .filter(
+      (c): c is McpTextContent =>
+        c.type === "text" && typeof (c as McpTextContent).text === "string",
+    )
     .map((c) => c.text);
 
   const text = textParts.length > 0 ? textParts.join("\n") : undefined;
@@ -145,5 +148,5 @@ export class McpToolAdapter implements Tool<unknown, FormattedMcpOutput> {
       }
       return err(toMcpError(error, this.serverId, this.name).toToolError());
     }
-  }
+  };
 }

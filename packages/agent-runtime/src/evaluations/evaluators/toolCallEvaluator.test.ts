@@ -39,7 +39,9 @@ function createToolEvent(opts: {
     runId: runId("run-eval-tool-1"),
     type: "tool_invoked",
     severity: "info",
-    message: opts.message ?? `Action '${opts.actionName ?? opts.toolName ?? "unknown"}' executed successfully`,
+    message:
+      opts.message ??
+      `Action '${opts.actionName ?? opts.toolName ?? "unknown"}' executed successfully`,
     timestamp: "2026-10-17T12:00:01.000Z",
     taskId: opts.taskId ? taskId(opts.taskId) : undefined,
     metadata: {
@@ -182,7 +184,9 @@ describe("ToolCallEvaluator (Phase 14B — Milestone 3)", () => {
     expect(result.value.verdict).toBe("fail");
     expect(result.value.score).toBe(0.0);
     expect(result.value.failureClassification).toBe("assertion_failed");
-    expect(result.value.reason).toContain("Tool 'calculate' arguments did not match expected parameters");
+    expect(result.value.reason).toContain(
+      "Tool 'calculate' arguments did not match expected parameters",
+    );
   });
 
   it("returns missing_evidence when events stream is undefined", async () => {

@@ -1,10 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type {
-  Task,
-  TaskAssignment,
-  TaskAssignmentEnvelope,
-} from "@aegis/contracts";
+import type { Task, TaskAssignment, TaskAssignmentEnvelope } from "@aegis/contracts";
 import type { RunId, WorkerId } from "@aegis/types";
 import { assignmentId, eventId, runId } from "@aegis/types";
 

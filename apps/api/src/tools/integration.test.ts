@@ -109,7 +109,9 @@ describe("Tool System & Agent Runtime End-to-End Integration", () => {
 
     expect(execResult.ok).toBe(true);
     expect(state.status).toBe("failed");
-    expect(state.termination?.reason).toContain("Tool 'non_existent_tool' was not found in registry.");
+    expect(state.termination?.reason).toContain(
+      "Tool 'non_existent_tool' was not found in registry.",
+    );
     expect(state.history[0]?.observation.success).toBe(false);
   });
 
@@ -141,7 +143,9 @@ describe("Tool System & Agent Runtime End-to-End Integration", () => {
     await runtime.run(state);
 
     expect(state.history[0]?.observation.success).toBe(false);
-    expect(state.history[0]?.observation.error).toContain("Input validation failed for tool 'calculate'");
+    expect(state.history[0]?.observation.error).toContain(
+      "Input validation failed for tool 'calculate'",
+    );
   });
 
   it("halts execution when tool is denied by authorization policy", async () => {
@@ -176,7 +180,9 @@ describe("Tool System & Agent Runtime End-to-End Integration", () => {
     await runtime.run(state);
 
     expect(state.history[0]?.observation.success).toBe(false);
-    expect(state.history[0]?.observation.error).toContain("Execution of tool 'echo' is not authorized");
+    expect(state.history[0]?.observation.error).toContain(
+      "Execution of tool 'echo' is not authorized",
+    );
   });
 
   it("integrates with AgentRunService, sanitizes sensitive tokens, and persists tool_invoked events", async () => {
@@ -202,7 +208,10 @@ describe("Tool System & Agent Runtime End-to-End Integration", () => {
     };
     registry.register(mockAuthTool);
 
-    const toolExecutor = new ToolExecutor(registry, new ConfigurableAuthorizationPolicy({ allowedTools: ["auth_service"] }));
+    const toolExecutor = new ToolExecutor(
+      registry,
+      new ConfigurableAuthorizationPolicy({ allowedTools: ["auth_service"] }),
+    );
     const actionExecutor = new ToolActionExecutor(toolExecutor);
 
     const planner = new DeterministicPlanner((state: AgentState) => {

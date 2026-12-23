@@ -170,11 +170,7 @@ describe("SseConnection Lifecycle Management (Phase 13B — Commit 3)", () => {
       expect(commentRes.ok).toBe(true);
       expect(stream.writtenChunks[0]).toBe(": custom-ping\n\n");
 
-      const errRes = await conn.sendError(
-        "UNAUTHORIZED",
-        "Invalid run credentials",
-        false,
-      );
+      const errRes = await conn.sendError("UNAUTHORIZED", "Invalid run credentials", false);
       expect(errRes.ok).toBe(true);
       expect(stream.writtenChunks[1]).toContain("event: error\n");
       expect(stream.writtenChunks[1]).toContain('"code":"UNAUTHORIZED"');

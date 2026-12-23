@@ -1,11 +1,4 @@
-import type {
-  Run,
-  RunEvent,
-  RunResult,
-  RunStatus,
-  Task,
-  TaskStatus,
-} from "@aegis/contracts";
+import type { Run, RunEvent, RunResult, RunStatus, Task, TaskStatus } from "@aegis/contracts";
 import { workerId } from "@aegis/types";
 
 /**
@@ -84,11 +77,7 @@ const TERMINAL_TASK_STATUSES: ReadonlySet<TaskStatus> = new Set([
   "cancelled",
 ]);
 
-const TERMINAL_RUN_STATUSES: ReadonlySet<RunStatus> = new Set([
-  "completed",
-  "failed",
-  "cancelled",
-]);
+const TERMINAL_RUN_STATUSES: ReadonlySet<RunStatus> = new Set(["completed", "failed", "cancelled"]);
 
 /**
  * Checks if a proposed task status transition is a valid forward progression.
@@ -100,13 +89,22 @@ function canTransitionTaskState(current: TaskStatus, target: TaskStatus): boolea
 
   switch (current) {
     case "pending":
-      return target === "queued" || target === "running" || target === "failed" || target === "cancelled";
+      return (
+        target === "queued" || target === "running" || target === "failed" || target === "cancelled"
+      );
     case "queued":
       return target === "running" || target === "failed" || target === "cancelled";
     case "running":
-      return target === "completed" || target === "failed" || target === "retrying" || target === "cancelled";
+      return (
+        target === "completed" ||
+        target === "failed" ||
+        target === "retrying" ||
+        target === "cancelled"
+      );
     case "retrying":
-      return target === "queued" || target === "running" || target === "failed" || target === "cancelled";
+      return (
+        target === "queued" || target === "running" || target === "failed" || target === "cancelled"
+      );
     default:
       return false;
   }
@@ -134,11 +132,7 @@ function canTransitionRunState(current: RunStatus, target: RunStatus): boolean {
  * Safely applies an updated status to a task only if the transition is valid according
  * to canonical task transition rules. Returns the updated task or the original task if invalid.
  */
-function applyTaskStatusTransition(
-  task: Task,
-  targetStatus: TaskStatus,
-  event: RunEvent,
-): Task {
+function applyTaskStatusTransition(task: Task, targetStatus: TaskStatus, event: RunEvent): Task {
   if (!canTransitionTaskState(task.status, targetStatus)) {
     return task;
   }
@@ -179,11 +173,7 @@ function applyTaskStatusTransition(
  * Safely applies an updated status to a run only if the transition is valid according
  * to canonical run transition rules. Returns the updated run or original run if invalid.
  */
-function applyRunStatusTransition(
-  run: Run,
-  targetStatus: RunStatus,
-  event: RunEvent,
-): Run {
+function applyRunStatusTransition(run: Run, targetStatus: RunStatus, event: RunEvent): Run {
   if (!canTransitionRunState(run.status, targetStatus)) {
     return run;
   }
@@ -252,7 +242,9 @@ export function reduceExecutionState(
       }
 
       // Chronological sort
-      mergedEvents.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+      mergedEvents.sort(
+        (a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+      );
 
       // Task-level terminal state monotonicity:
       // If a task in state.run has already reached a terminal state, don't let a stale
@@ -281,10 +273,7 @@ export function reduceExecutionState(
         ...incomingRun,
         status: effectiveRunStatus,
         tasks: reconciledTasks,
-        progress:
-          effectiveRunStatus === "completed"
-            ? 100
-            : incomingRun.progress,
+        progress: effectiveRunStatus === "completed" ? 100 : incomingRun.progress,
       };
 
       const lastEvt = mergedEvents[mergedEvents.length - 1];
@@ -409,9 +398,7 @@ export function reduceExecutionState(
               updatedTasks[taskIndex] = updatedTask;
 
               const progress =
-                currentRun.status === "completed"
-                  ? 100
-                  : calculateTaskProgress(updatedTasks);
+                currentRun.status === "completed" ? 100 : calculateTaskProgress(updatedTasks);
 
               currentRun = {
                 ...currentRun,

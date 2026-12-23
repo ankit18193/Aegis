@@ -7,10 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { InMemoryRunEventReplayRepository } from "../repositories/inMemoryRunEventReplayRepository.js";
 
-import {
-  registerSseTransportRoutes,
-  SseTransportManager,
-} from "./index.js";
+import { registerSseTransportRoutes, SseTransportManager } from "./index.js";
 
 class TestWritableStream extends Writable {
   readonly writtenChunks: string[] = [];
@@ -54,9 +51,7 @@ describe("Fastify SSE Transport Foundation (Phase 13B — Commit 4)", () => {
       });
 
       expect(response.statusCode).toBe(200);
-      expect(response.headers["content-type"]).toBe(
-        "text/event-stream; charset=utf-8",
-      );
+      expect(response.headers["content-type"]).toBe("text/event-stream; charset=utf-8");
       expect(response.headers["cache-control"]).toBe("no-cache, no-transform");
       expect(response.headers.connection).toBe("keep-alive");
       expect(response.headers["x-accel-buffering"]).toBe("no");
@@ -265,4 +260,3 @@ describe("Fastify SSE Transport Foundation (Phase 13B — Commit 4)", () => {
     });
   });
 });
-

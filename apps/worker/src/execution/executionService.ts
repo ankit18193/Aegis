@@ -76,7 +76,10 @@ export class TaskExecutionService {
    */
   public async executeAndReport(
     assignment: TaskAssignment,
-    envelopeMetadata: { readonly correlationId?: string | undefined; readonly causationId?: string | undefined },
+    envelopeMetadata: {
+      readonly correlationId?: string | undefined;
+      readonly causationId?: string | undefined;
+    },
   ): Promise<Result<TaskExecutionResult, TaskExecutionError>> {
     if (this._isDraining) {
       return err(
@@ -153,10 +156,13 @@ export class TaskExecutionService {
 
           // Invariant: If lease was lost or expired during execution, suppress late result!
           if (leaseManager && !leaseManager.isLeaseActive()) {
-            this.logger?.warn("Discarding execution result because task lease expired or was lost", {
-              taskId: assignment.taskId,
-              assignmentId: assignment.assignmentId,
-            });
+            this.logger?.warn(
+              "Discarding execution result because task lease expired or was lost",
+              {
+                taskId: assignment.taskId,
+                assignmentId: assignment.assignmentId,
+              },
+            );
             return err(
               createTaskExecutionError(
                 "TASK_EXECUTION_FAILED",

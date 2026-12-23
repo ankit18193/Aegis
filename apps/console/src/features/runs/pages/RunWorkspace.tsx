@@ -23,7 +23,11 @@ import type { TaskSummary } from "../types";
 export const RunWorkspace: React.FC = () => {
   const { runId } = useParams<{ runId: string }>();
   const { run: initialRun, isLoading: isRunLoading, error, refetch: refetchRun } = useRun(runId);
-  const { events: initialEvents, isLoading: isEventsLoading, refetch: refetchEvents } = useRunEvents(runId);
+  const {
+    events: initialEvents,
+    isLoading: isEventsLoading,
+    refetch: refetchEvents,
+  } = useRunEvents(runId);
 
   const {
     run: liveRun,
@@ -57,10 +61,7 @@ export const RunWorkspace: React.FC = () => {
 
   if (error || !run) {
     return (
-      <div
-        className="flex-1 flex items-center justify-center p-8"
-        data-testid="run-not-found"
-      >
+      <div className="flex-1 flex items-center justify-center p-8" data-testid="run-not-found">
         <EmptyState
           icon={AlertCircle}
           title="Run Not Found"
@@ -83,10 +84,7 @@ export const RunWorkspace: React.FC = () => {
   }
 
   return (
-    <div
-      className="flex-1 flex flex-col overflow-y-auto"
-      data-testid="run-workspace"
-    >
+    <div className="flex-1 flex flex-col overflow-y-auto" data-testid="run-workspace">
       {/* Run Header with Connection Status and Simulation Controls */}
       <RunHeader
         run={run}
@@ -113,7 +111,9 @@ export const RunWorkspace: React.FC = () => {
         <WorkflowProgress
           tasks={run.tasks}
           selectedTaskId={selectedTask?.id}
-          onTaskClick={(task) => { setSelectedTask(task); }}
+          onTaskClick={(task) => {
+            setSelectedTask(task);
+          }}
         />
 
         {/* Task Inspection List */}
@@ -144,7 +144,9 @@ export const RunWorkspace: React.FC = () => {
                 task={task}
                 index={idx}
                 isSelected={selectedTask?.id === task.id}
-                onClick={(t) => { setSelectedTask(t); }}
+                onClick={(t) => {
+                  setSelectedTask(t);
+                }}
               />
             ))}
           </div>
@@ -157,7 +159,9 @@ export const RunWorkspace: React.FC = () => {
       {/* Task Inspection Slide-Over Drawer */}
       <TaskDetailDrawer
         task={selectedTask}
-        onClose={() => { setSelectedTask(null); }}
+        onClose={() => {
+          setSelectedTask(null);
+        }}
       />
     </div>
   );

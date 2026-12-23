@@ -8,7 +8,11 @@ import { AuditSubscriber, LIFECYCLE_EVENT_TYPES } from "../auditSubscriber.js";
 
 describe("AuditSubscriber (Phase 10C — Commit 3)", () => {
   let seq = 1;
-  const makeEnvelope = (type: RunEvent["type"], runIdVal = "run-audit-1", taskName?: string): EventEnvelope => {
+  const makeEnvelope = (
+    type: RunEvent["type"],
+    runIdVal = "run-audit-1",
+    taskName?: string,
+  ): EventEnvelope => {
     seq += 1;
     const nowStr = Date.now().toString();
     const seqStr = seq.toString();

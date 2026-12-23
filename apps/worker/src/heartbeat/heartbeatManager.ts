@@ -13,10 +13,7 @@ import type { Logger } from "@aegis/logger";
 import type { Result, WorkerId } from "@aegis/types";
 import { heartbeatId, ok } from "@aegis/types";
 
-import type {
-  WorkerHeartbeatManagerOptions,
-  WorkerHeartbeatStatus,
-} from "./types.js";
+import type { WorkerHeartbeatManagerOptions, WorkerHeartbeatStatus } from "./types.js";
 
 /**
  * WorkerHeartbeatManager — Lifecycle-aware periodic heartbeat telemetry emitter.
@@ -159,7 +156,10 @@ export class WorkerHeartbeatManager {
    * Constructs and publishes a single heartbeat telemetry payload.
    * Catches all publishing exceptions to protect worker runtime stability (LOCK 7).
    */
-  public async emitHeartbeat(): Promise<Result<WorkerHeartbeatEnvelope, WorkerHeartbeatError> | null> {
+  public async emitHeartbeat(): Promise<Result<
+    WorkerHeartbeatEnvelope,
+    WorkerHeartbeatError
+  > | null> {
     if (this.isPublishing) {
       this.logger?.debug("Worker heartbeat publish already in progress; skipping pulse", {
         workerId: this.workerId,
@@ -192,11 +192,14 @@ export class WorkerHeartbeatManager {
       try {
         const publishResult = await this.publisher.publish(payload);
         if (!publishResult.ok) {
-          this.logger?.warn("Worker heartbeat publish returned failure; continuing worker execution", {
-            workerId: this.workerId,
-            heartbeatId: payload.heartbeatId,
-            error: publishResult.error.message,
-          });
+          this.logger?.warn(
+            "Worker heartbeat publish returned failure; continuing worker execution",
+            {
+              workerId: this.workerId,
+              heartbeatId: payload.heartbeatId,
+              error: publishResult.error.message,
+            },
+          );
           return publishResult;
         }
 
@@ -215,11 +218,15 @@ export class WorkerHeartbeatManager {
         return publishResult;
       } catch (unhandledError) {
         // LOCK 7: Fault-tolerant error containment
-        this.logger?.warn("Worker heartbeat publisher threw an unhandled error; continuing worker execution", {
-          workerId: this.workerId,
-          heartbeatId: payload.heartbeatId,
-          error: unhandledError instanceof Error ? unhandledError.message : String(unhandledError),
-        });
+        this.logger?.warn(
+          "Worker heartbeat publisher threw an unhandled error; continuing worker execution",
+          {
+            workerId: this.workerId,
+            heartbeatId: payload.heartbeatId,
+            error:
+              unhandledError instanceof Error ? unhandledError.message : String(unhandledError),
+          },
+        );
         return null;
       }
     } finally {

@@ -154,7 +154,11 @@ describe("WorkflowScheduler", () => {
   describe("Completion and terminal checks", () => {
     it("identifies when all tasks have reached completed status", () => {
       const task1 = TaskEntity.create({ id: taskId("t1"), name: "T1" });
-      const task2 = TaskEntity.create({ id: taskId("t2"), name: "T2", dependencies: [taskId("t1")] });
+      const task2 = TaskEntity.create({
+        id: taskId("t2"),
+        name: "T2",
+        dependencies: [taskId("t1")],
+      });
 
       expect(scheduler.isWorkflowComplete([task1, task2])).toBe(false);
 

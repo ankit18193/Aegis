@@ -40,8 +40,7 @@ export class WorkflowEngine implements IWorkflowEngine {
 
   constructor(options: WorkflowEngineOptions = {}) {
     this.scheduler = options.scheduler ?? new WorkflowScheduler();
-    this.dependencyResolver =
-      options.dependencyResolver ?? new DependencyResolver();
+    this.dependencyResolver = options.dependencyResolver ?? new DependencyResolver();
     this.taskExecutor = options.taskExecutor ?? new WorkflowTaskExecutor();
   }
 
@@ -126,8 +125,7 @@ export class WorkflowEngine implements IWorkflowEngine {
           if (!run.isTerminal()) {
             const failedTask = run.tasks.find((t) => t.status === "failed");
             const errorDetail =
-              failedTask?.error ??
-              "Workflow contains blocked tasks and cannot proceed";
+              failedTask?.error ?? "Workflow contains blocked tasks and cannot proceed";
             run.fail(errorDetail);
           }
           break;
@@ -161,10 +159,7 @@ export class WorkflowEngine implements IWorkflowEngine {
           await context?.onTaskStarted?.(nextTask);
 
           // Resolve input dependencies
-          const inputResult = this.dependencyResolver.resolveExecutionInput(
-            nextTask,
-            run.tasks,
-          );
+          const inputResult = this.dependencyResolver.resolveExecutionInput(nextTask, run.tasks);
 
           if (!inputResult.ok) {
             if (!nextTask.isTerminal()) {
@@ -218,9 +213,7 @@ export class WorkflowEngine implements IWorkflowEngine {
         } else {
           // No ready tasks, not complete, not failed -> Deadlock guard
           if (!run.isTerminal()) {
-            run.fail(
-              "Workflow reached deadlocked state with no eligible ready tasks",
-            );
+            run.fail("Workflow reached deadlocked state with no eligible ready tasks");
           }
           break;
         }
@@ -243,7 +236,8 @@ export class WorkflowEngine implements IWorkflowEngine {
       tasksCompleted,
       tasksFailed,
       summary: run.result?.summary,
-      error: run.status === "failed" ? (run.result?.summary ?? "Workflow execution failed") : undefined,
+      error:
+        run.status === "failed" ? (run.result?.summary ?? "Workflow execution failed") : undefined,
       durationMs,
     };
 
