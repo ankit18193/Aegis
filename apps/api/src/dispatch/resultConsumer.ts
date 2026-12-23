@@ -1,6 +1,6 @@
 import type { RunEvent, TaskResultEnvelope } from "@aegis/contracts";
 import { taskResultEnvelopeSchema } from "@aegis/contracts";
-import type { Logger } from "@aegis/logger";
+import { observe, type Logger } from "@aegis/logger";
 import { eventId } from "@aegis/types";
 import type { Consumer } from "kafkajs";
 
@@ -58,7 +58,7 @@ export class TaskResultConsumer {
     await this.consumer.run({
       eachMessage: async ({ message, partition }) => {
         try {
-          await this.handleMessage(message.value);
+          await this.handleMessage(message.value, message.headers?.["traceparent"]);
         } catch (err) {
           this.logger?.error("Unexpected error handling task result message", {
             topic: this.topic,
@@ -87,6 +87,7 @@ export class TaskResultConsumer {
    */
   public async handleMessage(
     raw: Buffer | string | null | undefined | TaskResultEnvelope,
+    parent?: string | Buffer | (string | Buffer)[],
   ): Promise<boolean> {
     this._messagesProcessed++;
 
@@ -123,6 +124,17 @@ export class TaskResultConsumer {
       }
     }
 
+    const { taskId, runId, workerId } = envelope.data;
+    return observe(
+      "result.apply",
+      { "run.id": runId, "task.id": taskId, "worker.id": workerId },
+      () => this.applyResult(envelope),
+      (applied) => !applied,
+      parent,
+    );
+  }
+
+  private async applyResult(envelope: TaskResultEnvelope): Promise<boolean> {
     const { taskId, runId, status, output, error, completedAt, workerId } = envelope.data;
 
     // 1. Fetch current run to find task and current version

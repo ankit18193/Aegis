@@ -13,7 +13,7 @@ import type {
   EventPublishResult,
   IEventPublisher,
 } from "@aegis/contracts";
-import type { Logger } from "@aegis/logger";
+import { traceHeaders, type Logger } from "@aegis/logger";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 import type { Producer, RecordMetadata } from "kafkajs";
@@ -64,6 +64,7 @@ export function translateKafkaError(error: unknown): EventPublishError {
  */
 function buildCloudEventsHeaders(envelope: EventEnvelope): Record<string, string> {
   const headers: Record<string, string> = {
+    ...traceHeaders(),
     ce_specversion: envelope.specVersion,
     ce_id: envelope.id,
     ce_type: envelope.type,

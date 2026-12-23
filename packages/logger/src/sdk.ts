@@ -26,11 +26,20 @@ export function startSdk(service: string): () => Promise<void> {
       }),
     ],
   });
-  context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
-  propagation.setGlobalPropagator(new W3CTraceContextPropagator());
-  trace.setGlobalTracerProvider(traces);
-  metrics.setGlobalMeterProvider(meters);
+  const ownsContext = context.setGlobalContextManager(
+    new AsyncLocalStorageContextManager().enable(),
+  );
+  const ownsPropagation = propagation.setGlobalPropagator(new W3CTraceContextPropagator());
+  const ownsTrace = trace.setGlobalTracerProvider(traces);
+  const ownsMetrics = metrics.setGlobalMeterProvider(meters);
+  let stopped = false;
   return async () => {
+    if (stopped) return;
+    stopped = true;
     await Promise.allSettled([traces.shutdown(), meters.shutdown()]);
+    if (ownsMetrics) metrics.disable();
+    if (ownsTrace) trace.disable();
+    if (ownsPropagation) propagation.disable();
+    if (ownsContext) context.disable();
   };
 }

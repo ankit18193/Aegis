@@ -1,5 +1,8 @@
+import { createServer } from "node:http";
+
 import { DefaultActionExecutor, DeterministicPlanner } from "@aegis/agent-runtime";
 import type { TaskAssignmentEnvelope, TaskResultEnvelope } from "@aegis/contracts";
+import { startTelemetry } from "@aegis/logger";
 import { assignmentId, eventId, ok, runId, taskId, workerId } from "@aegis/types";
 import type { Consumer, EachMessagePayload, KafkaMessage, Producer, ProducerRecord } from "kafkajs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -128,7 +131,28 @@ describe("Worker Task Execution & Result Reporting End-to-End Integration (Phase
     });
   });
 
-  it("completes full pipeline: consumes assignment -> executes through AgentRuntime -> publishes result to aegis.tasks.results -> commits offset", async () => {
+  it("propagates the assignment trace through execution and result publication before committing the offset", async ({
+    onTestFinished,
+  }) => {
+    const collector = createServer((request, response) => {
+      request.resume();
+      response.writeHead(200, { "Content-Type": "application/json" }).end("{}");
+    });
+    await new Promise<void>((resolve, reject) => {
+      collector.once("error", reject);
+      collector.listen(0, "127.0.0.1", resolve);
+    });
+    const address = collector.address();
+    if (!address || typeof address === "string") throw new Error("Expected an ephemeral port");
+    vi.stubEnv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:" + String(address.port));
+    vi.stubEnv("OTEL_SDK_DISABLED", "false");
+    const stop = await startTelemetry("aegis-worker");
+    onTestFinished(async () => {
+      await stop();
+      collector.close();
+      vi.unstubAllEnvs();
+    });
+    const parent = "00-1234567890abcdef1234567890abcdef-1234567890abcdef-01";
     // 1. Configure AgentRuntime with a multi-step DeterministicPlanner
     const planner = new DeterministicPlanner([
       {
@@ -179,6 +203,7 @@ describe("Worker Task Execution & Result Reporting End-to-End Integration (Phase
       message: createMockKafkaMessage({
         key: Buffer.from(currentTaskId),
         value: Buffer.from(JSON.stringify(validEnvelope)),
+        headers: { traceparent: Buffer.from(parent) },
         offset: "100",
       }),
       heartbeat: vi.fn(),
@@ -199,6 +224,11 @@ describe("Worker Task Execution & Result Reporting End-to-End Integration (Phase
 
     const headers = sentMessage?.headers as Record<string, string> | undefined;
     expect(headers?.["ce-correlationid"]).toBe("corr-11c-root");
+    expect(headers?.["traceparent"]).toMatch(
+      /^00-1234567890abcdef1234567890abcdef-[0-9a-f]{16}-01$/,
+    );
+    expect(headers?.["traceparent"]).not.toBe(parent);
+    expect(sentMessage?.value?.toString()).not.toContain("traceparent");
     expect(headers?.["ce-type"]).toBe("task_result");
 
     const resultEnvelope = JSON.parse(sentMessage?.value?.toString() ?? "{}") as TaskResultEnvelope;

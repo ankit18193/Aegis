@@ -4,7 +4,7 @@ import type {
   TaskAssignmentEnvelope,
 } from "@aegis/contracts";
 import { createDispatchError } from "@aegis/contracts";
-import type { Logger } from "@aegis/logger";
+import { observe, traceHeaders, type Logger } from "@aegis/logger";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 import type { Producer } from "kafkajs";
@@ -57,24 +57,34 @@ export class KafkaTaskAssignmentPublisher implements ITaskAssignmentPublisher {
 
       const serialized = JSON.stringify(envelope);
 
-      await this.producer.send({
-        topic: targetTopic,
-        messages: [
-          {
-            key: envelope.data.taskId,
-            value: serialized,
-            headers: {
-              ce_id: envelope.id,
-              ce_type: envelope.type,
-              ce_source: envelope.source,
-              ce_time: envelope.time,
-              ce_specversion: envelope.specVersion,
-              ce_correlationid: envelope.correlationId,
-              ...(envelope.causationId ? { ce_causationid: envelope.causationId } : {}),
-            },
-          },
-        ],
-      });
+      await observe(
+        "kafka.assign",
+        {
+          "run.id": envelope.data.runId,
+          "task.id": envelope.data.taskId,
+          ...(envelope.data.workerId ? { "worker.id": envelope.data.workerId } : {}),
+        },
+        () =>
+          this.producer.send({
+            topic: targetTopic,
+            messages: [
+              {
+                key: envelope.data.taskId,
+                value: serialized,
+                headers: {
+                  ...traceHeaders(),
+                  ce_id: envelope.id,
+                  ce_type: envelope.type,
+                  ce_source: envelope.source,
+                  ce_time: envelope.time,
+                  ce_specversion: envelope.specVersion,
+                  ce_correlationid: envelope.correlationId,
+                  ...(envelope.causationId ? { ce_causationid: envelope.causationId } : {}),
+                },
+              },
+            ],
+          }),
+      );
 
       this.logger?.info("Dispatched task assignment to worker-targeted topic", {
         targetTopic,

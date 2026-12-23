@@ -19,6 +19,7 @@ type Operation =
   | "evaluation"
   | "evaluation.evidence"
   | "kafka.assign"
+  | "kafka.outbox"
   | "worker.execute"
   | "kafka.result"
   | "result.apply"
@@ -38,6 +39,7 @@ type Attributes = Partial<
 const scope = "aegis";
 const kinds: Partial<Record<Operation, SpanKind>> = {
   "kafka.assign": SpanKind.PRODUCER,
+  "kafka.outbox": SpanKind.PRODUCER,
   "kafka.result": SpanKind.PRODUCER,
   "worker.execute": SpanKind.CONSUMER,
   "result.apply": SpanKind.CONSUMER,

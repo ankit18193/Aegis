@@ -2,7 +2,7 @@ import * as crypto from "node:crypto";
 
 import type { EventEnvelope, IEventPublisher } from "@aegis/contracts";
 import { DEFAULT_OUTBOX_CONFIG } from "@aegis/contracts";
-import type { Logger } from "@aegis/logger";
+import { observe, type Logger } from "@aegis/logger";
 
 import type { IOutboxRepository, OutboxRecord } from "../repositories/outboxRepository.js";
 
@@ -238,7 +238,12 @@ export class OutboxPublisher {
 
       let publishResult;
       try {
-        publishResult = await this.eventPublisher.publishBatch(envelopes, topic);
+        publishResult = await observe(
+          "kafka.outbox",
+          {},
+          () => this.eventPublisher.publishBatch(envelopes, topic),
+          (result) => !result.ok,
+        );
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         publishResult = {

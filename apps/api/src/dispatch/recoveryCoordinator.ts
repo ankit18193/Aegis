@@ -17,7 +17,7 @@ import {
   resolveWorkerAssignmentTopic,
   TaskNotRecoverableError,
 } from "@aegis/contracts";
-import type { Logger } from "@aegis/logger";
+import { observe, type Logger } from "@aegis/logger";
 import type { Result, TaskId } from "@aegis/types";
 import { err, eventId, ok, outboxEventId, runId, taskId } from "@aegis/types";
 
@@ -447,16 +447,27 @@ export class OrphanRecoveryCoordinator implements IRecoveryCoordinator {
     ];
 
     // Lock 8 & Lock 3: Atomic OCC reassign in single transaction
-    const reassignResult = await this.repository.reassignTask(
+    const reassignResult = await observe(
+      "task.retry",
       {
-        taskId: task.id,
-        expectedVersion: task.version,
-        newWorkerId,
-        newLeaseId,
-        leaseDurationMs: this.policy.leaseDurationMs,
-        event: reassignEvent,
+        "run.id": effectiveRunId,
+        "task.id": task.id,
+        "worker.id": newWorkerId,
+        "task.attempt": task.attemptCount + 1,
       },
-      outboxRecords,
+      () =>
+        this.repository.reassignTask(
+          {
+            taskId: task.id,
+            expectedVersion: task.version,
+            newWorkerId,
+            newLeaseId,
+            leaseDurationMs: this.policy.leaseDurationMs,
+            event: reassignEvent,
+          },
+          outboxRecords,
+        ),
+      (result) => !result.ok,
     );
 
     if (!reassignResult.ok) {

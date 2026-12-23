@@ -1,6 +1,6 @@
 import type { AssignmentErrorContract, ITopicProvisioner } from "@aegis/contracts";
 import { createAssignmentError } from "@aegis/contracts";
-import type { Logger } from "@aegis/logger";
+import { observe, type Logger } from "@aegis/logger";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 import type { Consumer, EachMessagePayload } from "kafkajs";
@@ -308,10 +308,23 @@ export class WorkerTaskConsumer {
           taskId: envelope.data.taskId,
         });
 
-        const execOutcome = await this.executionService.executeAndReport(envelope.data, {
-          correlationId: envelope.correlationId,
-          causationId: envelope.id,
-        });
+        const execution = this.executionService;
+        const execOutcome = await observe(
+          "worker.execute",
+          {
+            "run.id": envelope.data.runId,
+            "task.id": envelope.data.taskId,
+            ...(envelope.data.workerId ? { "worker.id": envelope.data.workerId } : {}),
+            "task.attempt": envelope.data.task.attemptCount,
+          },
+          () =>
+            execution.executeAndReport(envelope.data, {
+              correlationId: envelope.correlationId,
+              causationId: envelope.id,
+            }),
+          (result) => !result.ok || result.value.status !== "SUCCEEDED",
+          message.headers?.["traceparent"],
+        );
 
         if (!execOutcome.ok) {
           this.logger?.error(
