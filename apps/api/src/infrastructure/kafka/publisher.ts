@@ -178,7 +178,7 @@ export class KafkaEventPublisher implements IEventPublisher {
         success: true,
         topic: meta?.topicName ?? effectiveTopic,
         partition: meta?.partition,
-        offset: meta?.offset,
+        offset: meta?.offset ?? meta?.baseOffset,
         messageId: undefined, // KafkaJS provides partition/offset, no broker messageId
       });
     } catch (error) {
@@ -238,7 +238,7 @@ export class KafkaEventPublisher implements IEventPublisher {
         success: true,
         topic: meta.topicName,
         partition: meta.partition,
-        offset: meta.offset,
+        offset: meta.offset ?? meta.baseOffset,
         messageId: undefined,
       }));
 

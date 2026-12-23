@@ -30,6 +30,8 @@ import { KafkaClientManager } from "../client.js";
 import { KafkaEventConsumer } from "../consumer.js";
 import { KafkaEventPublisher } from "../publisher.js";
 
+import { liveTopic } from "./liveTopic.js";
+
 async function isKafkaReachable(port = 9092, host = "localhost"): Promise<boolean> {
   return new Promise((resolve) => {
     const socket = net.createConnection({ port, host });
@@ -242,7 +244,8 @@ describe.runIf(kafkaAvailable)(
     let clientManager: KafkaClientManager;
     let publisher: KafkaEventPublisher;
     let consumer: KafkaEventConsumer;
-    const testTopic = `aegis.events.consumer-integration-${String(Date.now())}`;
+    const fixture = liveTopic();
+    const testTopic = fixture.name;
     const testGroupId = `aegis-consumer-test-group-${String(Date.now())}`;
 
     beforeAll(async () => {
@@ -275,7 +278,9 @@ describe.runIf(kafkaAvailable)(
         fromBeginning: true,
       });
 
+      const cleanup = await fixture.create(clientManager.getKafka());
       await publisher.connect();
+      return cleanup;
     });
 
     afterAll(async () => {

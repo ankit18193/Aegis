@@ -24,6 +24,8 @@ import { InMemoryEventPublisher } from "../../../events/inMemoryPublisher.js";
 import { KafkaClientManager } from "../client.js";
 import { KafkaEventPublisher } from "../publisher.js";
 
+import { liveTopic } from "./liveTopic.js";
+
 async function isKafkaReachable(port = 9092, host = "localhost"): Promise<boolean> {
   return new Promise((resolve) => {
     const socket = net.createConnection({ port, host });
@@ -122,13 +124,14 @@ describe("Hermetic Event Pipeline Integration (Zero External Dependencies)", () 
 describe.runIf(kafkaAvailable)("Kafka Live Broker Integration (Optional Live Broker)", () => {
   let clientManager: KafkaClientManager;
   let publisher: KafkaEventPublisher;
+  const topic = liveTopic();
 
   beforeAll(async () => {
     clientManager = new KafkaClientManager({
       config: {
         brokers: ["localhost:9092"],
         clientId: "aegis-integration-test",
-        eventsTopic: "aegis.events.integration",
+        eventsTopic: topic.name,
         connectionTimeoutMs: 5000,
         requestTimeoutMs: 15000,
         maxRetries: 3,
@@ -144,13 +147,14 @@ describe.runIf(kafkaAvailable)("Kafka Live Broker Integration (Optional Live Bro
 
     publisher = new KafkaEventPublisher({
       producer: clientManager.getProducer(),
-      topic: "aegis.events.integration",
+      topic: topic.name,
     });
 
     const connRes = await publisher.connect();
     if (!connRes.ok) {
       throw new Error(`Failed to connect to live Kafka broker: ${connRes.error.message}`);
     }
+    return topic.create(clientManager.getKafka());
   }, 10000);
 
   afterAll(async () => {
@@ -165,7 +169,7 @@ describe.runIf(kafkaAvailable)("Kafka Live Broker Integration (Optional Live Bro
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.success).toBe(true);
-      expect(result.value.topic).toBe("aegis.events.integration");
+      expect(result.value.topic).toBe(topic.name);
       expect(result.value.partition).toBeGreaterThanOrEqual(0);
       expect(typeof result.value.offset).toBe("string");
       expect(result.value.messageId).toBeUndefined(); // User safeguard 2
@@ -180,10 +184,33 @@ describe.runIf(kafkaAvailable)("Kafka Live Broker Integration (Optional Live Bro
 
     const result = await publisher.publishBatch([env1, env2]);
     expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.value).toHaveLength(2);
-      expect(result.value[0]?.partition).toBeGreaterThanOrEqual(0);
-      expect(result.value[1]?.partition).toBeGreaterThanOrEqual(0);
+    if (!result.ok) return;
+    // Kafka acknowledges a batch per partition. Read back the records to verify actual ordering.
+    expect(result.value).toHaveLength(1);
+    const receipt = result.value[0];
+    expect(receipt?.partition).toBeGreaterThanOrEqual(0);
+    const consumer = clientManager.getKafka().consumer({ groupId: topic.name });
+    const received: { id: string; partition: number; offset: string }[] = [];
+    await consumer.connect();
+    try {
+      await consumer.subscribe({ topic: topic.name, fromBeginning: true });
+      await consumer.run({
+        eachMessage: ({ message, partition }) => {
+          if (message.key?.toString() === env1.aggregateId && message.value) {
+            const decoded = deserializeEnvelope(message.value.toString());
+            if (decoded.ok)
+              received.push({ id: decoded.value.id, partition, offset: message.offset });
+          }
+          return Promise.resolve();
+        },
+      });
+      await expect.poll(() => received.length, { timeout: 10000 }).toBe(2);
+      expect(received).toEqual([
+        { id: env1.id, partition: receipt?.partition, offset: receipt?.offset },
+        { id: env2.id, partition: receipt?.partition, offset: String(Number(receipt?.offset) + 1) },
+      ]);
+    } finally {
+      await consumer.disconnect();
     }
   });
 });
