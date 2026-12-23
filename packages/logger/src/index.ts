@@ -1,17 +1,5 @@
-/**
- * @aegis/logger
- *
- * Structured logging abstraction for the Aegis platform.
- *
- * NOTE: This is a Phase 0 placeholder implementation.
- * In future phases, this will be replaced with a production-grade
- * structured logger (e.g., pino) with:
- * - JSON output in production
- * - Pretty-print in development
- * - Request/trace correlation
- * - Log sampling
- * - Remote log shipping
- */
+import { traceFields } from "./telemetry.js";
+export { observe, startTelemetry, traceHeaders } from "./telemetry.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Log levels
@@ -47,13 +35,7 @@ export interface Logger {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Console logger (Phase 0 implementation)
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * A minimal console-based Logger implementation for Phase 0.
- * Not suitable for production use — replace with pino in a future phase.
- */
+// Structured JSON logs
 export class ConsoleLogger implements Logger {
   private readonly minLevel: number;
   private readonly bindings: Record<string, unknown>;
@@ -69,9 +51,14 @@ export class ConsoleLogger implements Logger {
 
   private format(level: LogLevel, message: string, context?: Record<string, unknown>): string {
     const timestamp = new Date().toISOString();
-    const merged = { ...this.bindings, ...context };
-    const ctxStr = Object.keys(merged).length > 0 ? ` ${JSON.stringify(merged)}` : "";
-    return `[${timestamp}] ${level.toUpperCase().padEnd(5)} ${message}${ctxStr}`;
+    return JSON.stringify({
+      ...this.bindings,
+      ...context,
+      timestamp,
+      level,
+      message,
+      ...traceFields(),
+    });
   }
 
   debug(message: string, context?: Record<string, unknown>): void {

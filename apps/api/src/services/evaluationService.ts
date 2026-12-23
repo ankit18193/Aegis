@@ -18,7 +18,7 @@ import {
   type EvaluationSuite,
   type RunEvent,
 } from "@aegis/contracts";
-import type { Logger } from "@aegis/logger";
+import { observe, type Logger } from "@aegis/logger";
 import { err, evaluationRunId, ok } from "@aegis/types";
 
 import type { EvaluationRepository } from "../repositories/evaluationRepository.js";
@@ -44,7 +44,12 @@ class ExecutionEvidence implements IEvidenceProvider {
     const { runId, taskId } = target;
     let evidence = this.cache.get(runId);
     if (!evidence) {
-      const result = await this.service.getRun(runId);
+      const result = await observe(
+        "evaluation.evidence",
+        { "run.id": runId },
+        () => this.service.getRun(runId),
+        (result) => !result.ok,
+      );
       if (!result.ok || ["pending", "running"].includes(result.value.run.status)) {
         return err({
           code: "INVALID_EVALUATION_TARGET",
@@ -151,12 +156,18 @@ export class EvaluationService {
         this.registry,
         new ExecutionEvidence(this.executions, signal),
       );
-      const { run, results } = await engine.evaluateSuite({
-        suite,
-        runId: running.id,
-        triggeredBy: running.triggeredBy,
-        abortSignal: signal,
-      });
+      const { run, results } = await observe(
+        "evaluation",
+        { "evaluation.id": running.id },
+        () =>
+          engine.evaluateSuite({
+            suite,
+            runId: running.id,
+            triggeredBy: running.triggeredBy,
+            abortSignal: signal,
+          }),
+        (result) => result.run.status === "failed",
+      );
       const committed = await this.store.update(
         "running",
         { ...run, createdAt: pending.createdAt, startedAt: running.startedAt },

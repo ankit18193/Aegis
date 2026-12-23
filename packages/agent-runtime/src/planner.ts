@@ -3,6 +3,7 @@
  * Decouples action decision logic from the runtime loop and infrastructure.
  */
 
+import { observe } from "@aegis/logger";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 
@@ -119,11 +120,17 @@ export class ModelPlanner implements IPlanner {
       })),
     });
 
-    const modelResult = await this.modelProvider.generate({
-      systemPrompt: this.systemPrompt,
-      userPrompt,
-      context: state.context,
-    });
+    const modelResult = await observe(
+      "llm",
+      { "run.id": state.runId, "model.provider": this.modelProvider.name },
+      () =>
+        this.modelProvider.generate({
+          systemPrompt: this.systemPrompt,
+          userPrompt,
+          context: state.context,
+        }),
+      (result) => !result.ok,
+    );
 
     if (!modelResult.ok) {
       return err({

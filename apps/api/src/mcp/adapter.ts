@@ -3,6 +3,7 @@
  * Conforms to the Phase 7 Tool<TInput, TOutput> contract.
  */
 
+import { observe } from "@aegis/logger";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 import { z } from "zod";
@@ -125,9 +126,15 @@ export class McpToolAdapter implements Tool<unknown, FormattedMcpOutput> {
   ): Promise<Result<FormattedMcpOutput, ToolError>> => {
     try {
       const args = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
-      const callResult = await this.client.callTool(this.rawToolName, args, {
-        abortSignal: context.abortSignal,
-      });
+      const callResult = await observe(
+        "mcp",
+        { "tool.name": this.name },
+        () =>
+          this.client.callTool(this.rawToolName, args, {
+            abortSignal: context.abortSignal,
+          }),
+        (result) => Boolean(result.isError),
+      );
 
       const formatted = formatMcpContent(callResult.content);
 

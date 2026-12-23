@@ -7,14 +7,22 @@
  * lifecycle state management, and graceful shutdown handlers.
  */
 
+import { startTelemetry } from "@aegis/logger";
+
 import { runWorkerProcess } from "./worker/runner.js";
 
 async function main(): Promise<void> {
-  await runWorkerProcess({
-    onExit: (code) => {
-      process.exit(code);
-    },
-  });
+  const stopTelemetry = await startTelemetry("aegis-worker");
+  try {
+    await runWorkerProcess({
+      onExit: (code) => {
+        void stopTelemetry().finally(() => process.exit(code));
+      },
+    });
+  } catch (error) {
+    await stopTelemetry();
+    throw error;
+  }
 }
 
 main().catch((error: unknown) => {

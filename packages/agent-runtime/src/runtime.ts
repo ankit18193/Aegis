@@ -4,6 +4,7 @@
  * enforces execution policy limits, handles cancellation signals, and records turns.
  */
 
+import { observe } from "@aegis/logger";
 import type { Result } from "@aegis/types";
 import { ok } from "@aegis/types";
 
@@ -74,7 +75,12 @@ export class AgentRuntime {
 
       // 3. Reason: Invoke planner
       state.setStatus("planning");
-      const planResult = await this.planner.plan(state);
+      const planResult = await observe(
+        "planner",
+        { "run.id": state.runId },
+        () => this.planner.plan(state),
+        (result) => !result.ok || result.value.type === "fail",
+      );
 
       if (!planResult.ok) {
         const plannerMsg = `Planner failure: ${planResult.error.message}`;
@@ -108,7 +114,12 @@ export class AgentRuntime {
       state.setStatus("executing");
       state.incrementIteration();
 
-      const execResult = await this.executor.execute(decision.action);
+      const execResult = await observe(
+        "tool",
+        { "run.id": state.runId, "tool.name": decision.action.name },
+        () => this.executor.execute(decision.action),
+        (result) => !result.ok || !result.value.success,
+      );
       const observation: Observation = execResult.ok
         ? execResult.value
         : {

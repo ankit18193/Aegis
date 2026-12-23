@@ -19,7 +19,7 @@ import type {
   RunEvent,
 } from "@aegis/contracts";
 import { createApiError } from "@aegis/contracts";
-import type { Logger } from "@aegis/logger";
+import { observe, type Logger } from "@aegis/logger";
 import type { Result, RunId } from "@aegis/types";
 import { err, ok, runId as toRunId, taskId, workflowId } from "@aegis/types";
 
@@ -351,7 +351,12 @@ export class AgentRunService {
     }
 
     // Execute via WorkflowEngine
-    await engine.execute(workflowDef, run, context);
+    await observe(
+      "run",
+      { "run.id": runId },
+      () => engine.execute(workflowDef, run, context),
+      (result) => !result.ok,
+    );
 
     // Terminal state protection: if already terminal in repository, terminal state wins
     const latest = await this.repository.findById(runId);

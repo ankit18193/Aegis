@@ -4,6 +4,7 @@
  * dependency output resolution, and lifecycle state transitions on ExecutionRun.
  */
 
+import { observe } from "@aegis/logger";
 import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 
@@ -174,9 +175,15 @@ export class WorkflowEngine implements IWorkflowEngine {
           }
 
           // Execute task via boundary
-          const execOutput = await this.taskExecutor.execute(
-            { ...inputResult.value, runId: run.id },
-            context?.abortSignal,
+          const execOutput = await observe(
+            "task",
+            { "run.id": run.id, "task.id": nextTask.id },
+            () =>
+              this.taskExecutor.execute(
+                { ...inputResult.value, runId: run.id },
+                context?.abortSignal,
+              ),
+            (result) => !result.success,
           );
 
           // Handle cancellation post-execution (terminal state wins)

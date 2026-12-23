@@ -9,7 +9,7 @@
 
 import { randomUUID } from "node:crypto";
 
-import { createLogger } from "@aegis/logger";
+import { createLogger, startTelemetry } from "@aegis/logger";
 import { sql } from "drizzle-orm";
 
 import { buildApp } from "./app.js";
@@ -38,6 +38,7 @@ import { SseEventGateway, SseTransportManager } from "./sse/index.js";
 
 async function main(): Promise<void> {
   const config = loadApiConfig();
+  const stopTelemetry = await startTelemetry("aegis-api");
   const logger = createLogger(config.logLevel as Parameters<typeof createLogger>[0], {
     service: "api",
   });
@@ -193,6 +194,7 @@ async function main(): Promise<void> {
     if (databaseContext) {
       await databaseContext.close();
     }
+    await stopTelemetry();
     process.exit(1);
   }
 
@@ -217,6 +219,7 @@ async function main(): Promise<void> {
           await databaseContext.close();
         }
         logger.info("Aegis API closed successfully");
+        await stopTelemetry();
         process.exit(0);
       })();
     });
