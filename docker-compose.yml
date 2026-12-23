@@ -1,4 +1,16 @@
 services:
+  observability:
+    image: grafana/otel-lgtm:0.44.0
+    profiles: ["observability"]
+    environment:
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    ports:
+      - "127.0.0.1:3001:3000"
+      - "127.0.0.1:4318:4318"
+    volumes:
+      - ./observability/provider.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/aegis.yaml:ro
+      - ./observability/dashboards:/otel-lgtm/aegis:ro
+
   postgres:
     image: postgres:16-alpine
     container_name: aegis-postgres

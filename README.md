@@ -30,28 +30,11 @@ Modern AI agents that perform real tasks (autonomous coding, research, complex a
 
 ## Current Status
 
-> **Phase 0 — Repository & Engineering Foundation**
+**Phase 16 — Observability**
 
-This phase establishes the engineering foundation only. **No agent runtime, workflow engine, or infrastructure integrations exist yet.**
+Aegis includes a workflow runtime, PostgreSQL persistence, Kafka dispatch and recovery, a worker, an operator console, evaluation suites and tool approval policies.
 
-What exists in Phase 0:
-
-- ✅ TypeScript-first pnpm monorepo
-- ✅ Strict TypeScript configuration (`strict`, `noUncheckedIndexedAccess`, etc.)
-- ✅ ESLint + Prettier + EditorConfig
-- ✅ Vitest testing foundation with real test coverage
-- ✅ Package boundary graph (`foundation → types → contracts → config/logger → apps`)
-- ✅ `@aegis/foundation` — health primitives, type utilities
-- ✅ `@aegis/types` — branded domain IDs, lifecycle enums, `Result<T,E>`
-- ✅ `@aegis/contracts` — platform interfaces (forward declarations)
-- ✅ `@aegis/config` — environment config helpers
-- ✅ `@aegis/logger` — `Logger` interface + `ConsoleLogger` (Phase 0 placeholder)
-- ✅ `apps/api` — placeholder entry point
-- ✅ `apps/worker` — placeholder entry point
-- ✅ Architecture Decision Records
-- ✅ Developer documentation
-- ✅ GitHub Actions CI pipeline
-- ✅ Docker build foundation
+The API and worker support opt-in OpenTelemetry traces, duration and outcome metrics, and JSON log correlation. The [observability guide](docs/architecture/observability.md) covers the local Grafana dashboard, smoke test and how to investigate slow or failed runs.
 
 ---
 
