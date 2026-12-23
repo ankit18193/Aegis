@@ -78,6 +78,8 @@ export class AgentRunService {
     options: AgentRunServiceOptions = {},
   ) {
     this.eventPublicationService = options.eventPublicationService;
+    this.workflowEngine = options.workflowEngine;
+    this.taskExecutor = options.taskExecutor;
     this.planner =
       options.planner ??
       new DeterministicPlanner((state: AgentState) => {

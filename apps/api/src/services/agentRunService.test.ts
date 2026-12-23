@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DefaultActionExecutor } from "../agent/action.js";
 import { DeterministicPlanner } from "../agent/planner.js";
 import { InMemoryRunRepository } from "../repositories/inMemoryRunRepository.js";
+import { WorkflowEngine } from "../workflow/engine.js";
+import type { ITaskExecutor } from "../workflow/types.js";
 
 import { AgentRunService } from "./agentRunService.js";
 import { InProcessExecutionDispatcher } from "./executionDispatcher.js";
@@ -14,6 +16,32 @@ describe("AgentRunService", () => {
   beforeEach(() => {
     repository = new InMemoryRunRepository(true);
   });
+
+  it.each(["engine", "executor"])(
+    "uses the configured workflow %s for every task",
+    async (mode) => {
+      const visited: string[] = [];
+      const executor: ITaskExecutor = {
+        execute({ taskId }) {
+          visited.push(taskId);
+          return Promise.resolve({ taskId, success: true, output: "measured", durationMs: 1 });
+        },
+      };
+      const service = new AgentRunService(repository, undefined, {
+        autoExecute: false,
+        stepDelayMs: 0,
+        ...(mode === "engine"
+          ? { workflowEngine: new WorkflowEngine({ taskExecutor: executor }) }
+          : { taskExecutor: executor }),
+      });
+      const result = await service.createRun({ goal: "Exercise configured executor" });
+      if (!result.ok) throw new Error(result.error.error.message);
+      const { run } = result.value;
+      await service.executeRun(run.id);
+      expect(visited).toEqual(run.tasks.map((task) => task.id));
+      expect((await repository.findById(run.id))?.status).toBe("completed");
+    },
+  );
 
   it("creates a run in 'pending' status and returns 201 response immediately (API contract compliance)", async () => {
     const service = new AgentRunService(repository, undefined, { autoExecute: false });
