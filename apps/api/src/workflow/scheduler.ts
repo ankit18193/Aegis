@@ -72,12 +72,12 @@ export class WorkflowScheduler {
    * 1. Any task has failed, OR
    * 2. Blocked tasks exist and no non-terminal tasks are currently running or ready.
    */
-  isWorkflowFailed(tasks: readonly TaskEntity[]): boolean {
+  isWorkflowFailed(tasks: readonly TaskEntity[], currentReport?: WorkflowReadinessReport): boolean {
     if (tasks.some((t) => t.status === "failed")) {
       return true;
     }
 
-    const report = this.getReadinessReport(tasks);
+    const report = currentReport ?? this.getReadinessReport(tasks);
     if (report.blockedTasks.length > 0) {
       const activeTasks = tasks.some((t) => t.status === "running" || t.status === "queued");
       if (!activeTasks && report.readyTasks.length === 0) {

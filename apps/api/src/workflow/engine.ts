@@ -97,6 +97,9 @@ export class WorkflowEngine implements IWorkflowEngine {
     context?.abortSignal?.addEventListener("abort", onAbort, { once: true });
 
     try {
+      // Membership is fixed for this execution, but each entity's status changes in place.
+      const tasks = run.tasks;
+      const tasksById = new Map(tasks.map((task) => [task.id, task]));
       // 4. Orchestration loop
       while (!run.isTerminal()) {
         // Check cancellation signal before each task selection
@@ -111,7 +114,7 @@ export class WorkflowEngine implements IWorkflowEngine {
           break;
         }
 
-        const report = this.scheduler.getReadinessReport(run.tasks);
+        const report = this.scheduler.getReadinessReport(tasks);
 
         // 4a. Check successful completion
         if (report.isComplete) {
@@ -122,9 +125,9 @@ export class WorkflowEngine implements IWorkflowEngine {
         }
 
         // 4b. Check failure or blocked state (LOCK 6 & Correction #2)
-        if (this.scheduler.isWorkflowFailed(run.tasks)) {
+        if (this.scheduler.isWorkflowFailed(tasks, report)) {
           if (!run.isTerminal()) {
-            const failedTask = run.tasks.find((t) => t.status === "failed");
+            const failedTask = tasks.find((t) => t.status === "failed");
             const errorDetail =
               failedTask?.error ?? "Workflow contains blocked tasks and cannot proceed";
             run.fail(errorDetail);
@@ -160,7 +163,7 @@ export class WorkflowEngine implements IWorkflowEngine {
           await context?.onTaskStarted?.(nextTask);
 
           // Resolve input dependencies
-          const inputResult = this.dependencyResolver.resolveExecutionInput(nextTask, run.tasks);
+          const inputResult = this.dependencyResolver.resolveExecutionInput(nextTask, tasksById);
 
           if (!inputResult.ok) {
             if (!nextTask.isTerminal()) {

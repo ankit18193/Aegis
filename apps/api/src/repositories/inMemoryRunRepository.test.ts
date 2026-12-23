@@ -16,6 +16,46 @@ describe("InMemoryRunRepository updateTaskState (Phase 12A)", () => {
     repository = new InMemoryRunRepository(true);
   });
 
+  it("isolates nested snapshots on both write and read while keeping the two task views in sync", async () => {
+    const run = await repository.findById(runId("run-001"));
+    if (!run?.tasks[0] || !run.tasks[1]) throw new Error("Missing seed tasks");
+    run.workflow.tasks = run.tasks;
+    const input = { nested: { values: [1, 2] } };
+    run.tasks[0].input = input;
+    run.tasks[1].input = input;
+    run.tasks[1].dependencies = [run.tasks[0].id];
+    run.result = { summary: "seed", artifacts: [{ name: "one", type: "text", path: "one.txt" }] };
+    const expected = structuredClone(run);
+    await repository.save(run);
+    input.nested.values.push(3);
+    run.tasks[0].name = "mutated";
+    run.tasks[1].dependencies.length = 0;
+    run.result.artifacts?.pop();
+    run.workflow.name = "mutated";
+    const stored = await repository.findById(run.id);
+    expect(stored).toEqual(expected);
+    if (!stored?.tasks[0]) throw new Error("Missing saved task");
+    expect(stored.workflow.tasks).toBe(stored.tasks);
+    expect(stored.tasks[0].input).toBe(stored.tasks[1]?.input);
+    const nested = stored.tasks[0].input as typeof input;
+    nested.nested.values.pop();
+    stored.tasks[1]?.dependencies?.pop();
+    stored.result?.artifacts?.pop();
+    stored.tasks.pop();
+    expect(await repository.findById(run.id)).toEqual(expected);
+  });
+
+  it("keeps separately supplied workflow task definitions independent", async () => {
+    const run = await repository.findById(runId("run-001"));
+    if (!run) throw new Error("Missing seed run");
+    run.workflow.tasks = [];
+    await repository.save(run);
+    run.workflow.tasks.push(...run.tasks);
+    const stored = await repository.findById(run.id);
+    expect(stored?.workflow.tasks).toHaveLength(0);
+    expect(stored?.tasks.length).toBeGreaterThan(0);
+  });
+
   it("atomically updates task state and increments version", async () => {
     // Seed task-104 is initially queued with version 1
     const updateRes = await repository.updateTaskState(

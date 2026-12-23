@@ -35,6 +35,23 @@ import type {
 } from "./runRepository.js";
 import { getInitialSeedEvents, getInitialSeedRuns } from "./seeds.js";
 
+// The run mapper shares a task list between the run and its workflow. Preserve
+// that identity so an in-place update is visible through both views. Clone open
+// input graphs together, without serializing every scalar on every transition.
+function copyRun(run: Run): Run {
+  if (run.workflow.tasks !== run.tasks) return structuredClone(run);
+  const inputs = structuredClone(run.tasks.map((task) => task.input));
+  const tasks = run.tasks.map((task, index) => {
+    const copy = { ...task };
+    if (task.dependencies) copy.dependencies = [...task.dependencies];
+    if (typeof task.input === "object") copy.input = inputs[index];
+    return copy;
+  });
+  const copy = { ...run, workflow: { ...run.workflow, tasks }, tasks };
+  if (run.result) copy.result = structuredClone(run.result);
+  return copy;
+}
+
 export class InMemoryRunRepository implements IRunRepository {
   private readonly runs = new Map<RunId, Run>();
   private readonly events = new Map<RunId, RunEvent[]>();
@@ -65,7 +82,7 @@ export class InMemoryRunRepository implements IRunRepository {
 
   findById(id: RunId): Promise<Run | null> {
     const run = this.runs.get(id);
-    return Promise.resolve(run ? structuredClone(run) : null);
+    return Promise.resolve(run ? copyRun(run) : null);
   }
 
   findAll(options?: RunFilterOptions): Promise<FindAllRunsResult> {
@@ -116,7 +133,7 @@ export class InMemoryRunRepository implements IRunRepository {
   }
 
   save(run: Run, events?: readonly RunEvent[]): Promise<void> {
-    this.runs.set(run.id, structuredClone(run));
+    this.runs.set(run.id, copyRun(run));
     if (events && events.length > 0) {
       const list = this.events.get(run.id) ?? [];
       for (const event of events) {

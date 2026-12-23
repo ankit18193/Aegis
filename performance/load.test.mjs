@@ -13,6 +13,9 @@ test("nearest-rank percentiles preserve the sample order and include the tail", 
 test("limited slots queue work and publish exactly one result per successful task", async () => {
   const result = await runLoad({ workflows: 10, workers: 2, clients: 10 });
   assert.equal(result.tasks, 100);
+  // One readiness check per task plus a final completion check per run.
+  assert.equal(result.scheduler.reports, 110);
+  assert.equal(result.persistence.saves, 320);
   assert.equal(result.attempts, 100);
   assert.equal(result.latencyMs.model.count, 200);
   assert.equal(result.failedWorkflows, 0);
