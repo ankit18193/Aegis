@@ -30,11 +30,13 @@ Modern AI agents that perform real tasks (autonomous coding, research, complex a
 
 ## Current Status
 
-**Phase 16 — Observability**
+**Phase 17 — Performance Engineering**
 
 Aegis includes a workflow runtime, PostgreSQL persistence, Kafka dispatch and recovery, a worker, an operator console, evaluation suites and tool approval policies.
 
 The API and worker support opt-in OpenTelemetry traces, duration and outcome metrics, and JSON log correlation. The [observability guide](docs/architecture/observability.md) covers the local Grafana dashboard, smoke test and how to investigate slow or failed runs.
+
+Run `pnpm benchmark` to exercise up to 1,000 workflows and 10,000 tasks with bounded workers, simulated model calls and controlled failures. The [performance guide](docs/architecture/performance.md) explains the measured bottleneck, before-and-after results and what the benchmark covers.
 
 ---
 

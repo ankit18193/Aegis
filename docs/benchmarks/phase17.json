@@ -1,0 +1,440 @@
+{
+  "environment": {
+    "node": "v24.18.0",
+    "platform": "win32",
+    "arch": "x64",
+    "parallelism": 12
+  },
+  "workflowClients": 32,
+  "workers": 8,
+  "tasksPerWorkflow": 10,
+  "pairedComparison": {
+    "before": "a1b9e3a",
+    "after": "436e3e4",
+    "warmupWorkflows": 100,
+    "measuredWorkflows": 1000,
+    "trials": [
+      {
+        "order": "before, after",
+        "before": {
+          "elapsedMs": 5679.8651,
+          "tasksPerSecond": 1760.6052,
+          "workflowP95Ms": 316.7159,
+          "scheduler": {
+            "reports": 21000,
+            "elapsedMs": 73.4182
+          },
+          "persistence": {
+            "saves": 32000,
+            "elapsedMs": 2695.9322
+          },
+          "failedWorkflows": 0
+        },
+        "after": {
+          "elapsedMs": 2361.2796,
+          "tasksPerSecond": 4234.9919,
+          "workflowP95Ms": 174.4358,
+          "scheduler": {
+            "reports": 11000,
+            "elapsedMs": 33.5032
+          },
+          "persistence": {
+            "saves": 32000,
+            "elapsedMs": 701.164
+          },
+          "failedWorkflows": 0
+        }
+      },
+      {
+        "order": "after, before",
+        "before": {
+          "elapsedMs": 6990.8846,
+          "tasksPerSecond": 1430.4341,
+          "workflowP95Ms": 278.0652,
+          "scheduler": {
+            "reports": 21000,
+            "elapsedMs": 88.334
+          },
+          "persistence": {
+            "saves": 32000,
+            "elapsedMs": 3378.4668
+          },
+          "failedWorkflows": 0
+        },
+        "after": {
+          "elapsedMs": 4617.3571,
+          "tasksPerSecond": 2165.7411,
+          "workflowP95Ms": 183.8038,
+          "scheduler": {
+            "reports": 11000,
+            "elapsedMs": 67.3839
+          },
+          "persistence": {
+            "saves": 32000,
+            "elapsedMs": 1279.0063
+          },
+          "failedWorkflows": 0
+        }
+      },
+      {
+        "order": "before, after",
+        "before": {
+          "elapsedMs": 5023.9223,
+          "tasksPerSecond": 1990.4766,
+          "workflowP95Ms": 246.353,
+          "scheduler": {
+            "reports": 21000,
+            "elapsedMs": 63.2706
+          },
+          "persistence": {
+            "saves": 32000,
+            "elapsedMs": 2534.9401
+          },
+          "failedWorkflows": 0
+        },
+        "after": {
+          "elapsedMs": 1991.2941,
+          "tasksPerSecond": 5021.8599,
+          "workflowP95Ms": 113.2717,
+          "scheduler": {
+            "reports": 11000,
+            "elapsedMs": 28.5175
+          },
+          "persistence": {
+            "saves": 32000,
+            "elapsedMs": 610.1687
+          },
+          "failedWorkflows": 0
+        }
+      },
+      {
+        "order": "after, before",
+        "before": {
+          "elapsedMs": 5602.215,
+          "tasksPerSecond": 1785.0083,
+          "workflowP95Ms": 231.9365,
+          "scheduler": {
+            "reports": 21000,
+            "elapsedMs": 70.6162
+          },
+          "persistence": {
+            "saves": 32000,
+            "elapsedMs": 2795.0392
+          },
+          "failedWorkflows": 0
+        },
+        "after": {
+          "elapsedMs": 1909.5637,
+          "tasksPerSecond": 5236.7983,
+          "workflowP95Ms": 77.6219,
+          "scheduler": {
+            "reports": 11000,
+            "elapsedMs": 28.2926
+          },
+          "persistence": {
+            "saves": 32000,
+            "elapsedMs": 579.3018
+          },
+          "failedWorkflows": 0
+        }
+      }
+    ]
+  },
+  "optimizedMatrix": {
+    "revision": "436e3e4",
+    "warmupWorkflows": 10,
+    "trials": [
+      [
+        {
+          "scenario": "baseline",
+          "workflows": 10,
+          "tasks": 100,
+          "elapsedMs": 47.6637,
+          "workflowsPerSecond": 209.8033,
+          "tasksPerSecond": 2098.0327,
+          "p95Ms": {
+            "workflow": 46.4936,
+            "task": 6.8922,
+            "queue": 2.1472,
+            "model": 3.3353
+          },
+          "workerUtilizationPct": 64.8061,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "baseline",
+          "workflows": 100,
+          "tasks": 1000,
+          "elapsedMs": 238.3947,
+          "workflowsPerSecond": 419.4724,
+          "tasksPerSecond": 4194.7241,
+          "p95Ms": {
+            "workflow": 87.4148,
+            "task": 13.2205,
+            "queue": 9.7474,
+            "model": 2.2109
+          },
+          "workerUtilizationPct": 91.9959,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "baseline",
+          "workflows": 1000,
+          "tasks": 10000,
+          "elapsedMs": 2064.5554,
+          "workflowsPerSecond": 484.3658,
+          "tasksPerSecond": 4843.6579,
+          "p95Ms": {
+            "workflow": 97.027,
+            "task": 12.2255,
+            "queue": 9.4726,
+            "model": 2.1262
+          },
+          "workerUtilizationPct": 97.8526,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "slow-model",
+          "workflows": 100,
+          "tasks": 1000,
+          "elapsedMs": 4079.6412,
+          "workflowsPerSecond": 24.512,
+          "tasksPerSecond": 245.1196,
+          "p95Ms": {
+            "workflow": 1261.9459,
+            "task": 127.5773,
+            "queue": 95.917,
+            "model": 17.2846
+          },
+          "workerUtilizationPct": 95.6068,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "faults",
+          "workflows": 100,
+          "tasks": 1000,
+          "elapsedMs": 410.1456,
+          "workflowsPerSecond": 243.8159,
+          "tasksPerSecond": 2438.1585,
+          "p95Ms": {
+            "workflow": 144.99,
+            "task": 20.8256,
+            "queue": 14.8646,
+            "model": 2.9558
+          },
+          "workerUtilizationPct": 94.0601,
+          "workflowFailurePct": 5,
+          "taskRetryPct": 2,
+          "retries": 20,
+          "failedAttempts": 25
+        }
+      ],
+      [
+        {
+          "scenario": "baseline",
+          "workflows": 10,
+          "tasks": 100,
+          "elapsedMs": 29.9413,
+          "workflowsPerSecond": 333.9868,
+          "tasksPerSecond": 3339.8683,
+          "p95Ms": {
+            "workflow": 28.5446,
+            "task": 4.1466,
+            "queue": 0.7714,
+            "model": 2.1278
+          },
+          "workerUtilizationPct": 84.3909,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "baseline",
+          "workflows": 100,
+          "tasks": 1000,
+          "elapsedMs": 255.1269,
+          "workflowsPerSecond": 391.9618,
+          "tasksPerSecond": 3919.618,
+          "p95Ms": {
+            "workflow": 104.6905,
+            "task": 12.5129,
+            "queue": 10.0601,
+            "model": 2.4901
+          },
+          "workerUtilizationPct": 92.4515,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "baseline",
+          "workflows": 1000,
+          "tasks": 10000,
+          "elapsedMs": 2070.5102,
+          "workflowsPerSecond": 482.9727,
+          "tasksPerSecond": 4829.7275,
+          "p95Ms": {
+            "workflow": 86.8957,
+            "task": 12.5376,
+            "queue": 9.6993,
+            "model": 2.0897
+          },
+          "workerUtilizationPct": 97.9092,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "slow-model",
+          "workflows": 100,
+          "tasks": 1000,
+          "elapsedMs": 4088.2597,
+          "workflowsPerSecond": 24.4603,
+          "tasksPerSecond": 244.6029,
+          "p95Ms": {
+            "workflow": 1262.6989,
+            "task": 127.9627,
+            "queue": 96.1518,
+            "model": 17.4151
+          },
+          "workerUtilizationPct": 95.6119,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "faults",
+          "workflows": 100,
+          "tasks": 1000,
+          "elapsedMs": 396.3539,
+          "workflowsPerSecond": 252.2998,
+          "tasksPerSecond": 2522.9978,
+          "p95Ms": {
+            "workflow": 154.6538,
+            "task": 21.4228,
+            "queue": 14.6327,
+            "model": 2.8893
+          },
+          "workerUtilizationPct": 94.2247,
+          "workflowFailurePct": 5,
+          "taskRetryPct": 2,
+          "retries": 20,
+          "failedAttempts": 25
+        }
+      ],
+      [
+        {
+          "scenario": "baseline",
+          "workflows": 10,
+          "tasks": 100,
+          "elapsedMs": 25.4014,
+          "workflowsPerSecond": 393.6791,
+          "tasksPerSecond": 3936.7909,
+          "p95Ms": {
+            "workflow": 24.1397,
+            "task": 3.3142,
+            "queue": 0.6401,
+            "model": 1.8659
+          },
+          "workerUtilizationPct": 83.9158,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "baseline",
+          "workflows": 100,
+          "tasks": 1000,
+          "elapsedMs": 210.8496,
+          "workflowsPerSecond": 474.2717,
+          "tasksPerSecond": 4742.7171,
+          "p95Ms": {
+            "workflow": 85.4465,
+            "task": 10.7263,
+            "queue": 8.1072,
+            "model": 2.015
+          },
+          "workerUtilizationPct": 91.7291,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "baseline",
+          "workflows": 1000,
+          "tasks": 10000,
+          "elapsedMs": 2017.6013,
+          "workflowsPerSecond": 495.6381,
+          "tasksPerSecond": 4956.3806,
+          "p95Ms": {
+            "workflow": 78.7766,
+            "task": 11.9752,
+            "queue": 9.2542,
+            "model": 2.0601
+          },
+          "workerUtilizationPct": 97.883,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "slow-model",
+          "workflows": 100,
+          "tasks": 1000,
+          "elapsedMs": 4040.3653,
+          "workflowsPerSecond": 24.7502,
+          "tasksPerSecond": 247.5024,
+          "p95Ms": {
+            "workflow": 1260.808,
+            "task": 127.6101,
+            "queue": 95.9964,
+            "model": 17.6847
+          },
+          "workerUtilizationPct": 95.8798,
+          "workflowFailurePct": 0,
+          "taskRetryPct": 0,
+          "retries": 0,
+          "failedAttempts": 0
+        },
+        {
+          "scenario": "faults",
+          "workflows": 100,
+          "tasks": 1000,
+          "elapsedMs": 265.127,
+          "workflowsPerSecond": 377.1777,
+          "tasksPerSecond": 3771.7773,
+          "p95Ms": {
+            "workflow": 107.4373,
+            "task": 13.7072,
+            "queue": 10.1391,
+            "model": 1.9531
+          },
+          "workerUtilizationPct": 94.4455,
+          "workflowFailurePct": 5,
+          "taskRetryPct": 2,
+          "retries": 20,
+          "failedAttempts": 25
+        }
+      ]
+    ]
+  }
+}
