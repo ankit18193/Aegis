@@ -118,6 +118,7 @@ jobs:
           --health-retries 12
     env:
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/aegis
+      AEGIS_TEST_EVALUATION_DB: postgresql://postgres:postgres@127.0.0.1:5433/aegis
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
