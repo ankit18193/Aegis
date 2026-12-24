@@ -30,7 +30,9 @@ Modern AI agents that perform real tasks (autonomous coding, research, complex a
 
 ## Current Status
 
-**Phase 18 — Kubernetes**
+**Phase 19 — Infrastructure as Code**
+
+The [AWS guide](infra/aws/README.md) covers Terraform planning, EKS Auto Mode, ECR and rendering a Kubernetes release. Mock tests run without cloud credentials.
 
 The [Kubernetes guide](deploy/k8s/README.md) covers a single-node deployment, database migrations, worker autoscaling and verification on a disposable kind cluster.
 
