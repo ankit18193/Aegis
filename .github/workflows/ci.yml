@@ -1,6 +1,14 @@
 name: CI
 
 on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Promote this main revision through the selected environment
+        required: true
+        type: choice
+        default: verify-only
+        options: [verify-only, development, staging, production]
   push:
     branches: [main]
   pull_request:
@@ -10,13 +18,43 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'workflow_dispatch' && 'manual-delivery' || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 env:
   NODE_VERSION: "20"
 
 jobs:
+  development:
+    needs: integration
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.target == 'development' || inputs.target == 'staging' || inputs.target == 'production')
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/promote.yml
+    with:
+      stage: development
+
+  staging:
+    needs: development
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.target == 'staging' || inputs.target == 'production')
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/promote.yml
+    with:
+      stage: staging
+
+  production:
+    needs: staging
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.target == 'production')
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/promote.yml
+    with:
+      stage: production
+
   integration:
     name: Deploy to disposable Kubernetes
     needs: [build, infrastructure, images]
@@ -41,6 +79,7 @@ jobs:
           terraform test
       - run: node --test infra/aws/render.test.mjs
       - run: bash deploy/ci/load.test.sh
+      - run: bash deploy/ci/promote.test.sh
 
   images:
     name: Build and scan runtime images

@@ -18,7 +18,7 @@ k exec deployment/redis -- redis-cli ping | grep -q PONG
 
 echo "Checking persisted API data across a rolling replacement"
 run=$(api /runs -H 'Content-Type: application/json' -d '{"goal":"Verify Kubernetes persistence"}' | jq -er '.run.id')
-old=$(k get pods -l app=api -o name)
+old=$(k get pods -l app=api -o json | jq -er '.items[] | select(.metadata.deletionTimestamp == null) | "pod/"+.metadata.name')
 k rollout restart deployment/api
 k rollout status deployment/api --timeout=180s &
 rollout=$!

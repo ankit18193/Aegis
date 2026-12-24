@@ -1,6 +1,6 @@
 # Aegis on Kubernetes
 
-Use this development profile on an isolated, disposable cluster. The [Kubernetes workflow](../../.github/workflows/kubernetes.yml) builds the images, provisions kind, installs the stack and exercises it. It never uses a cloud kubeconfig.
+Use this development profile on an isolated, disposable cluster. The [Kubernetes workflow](../../.github/workflows/kubernetes.yml) loads the images scanned by CI, provisions kind, installs the stack and exercises it. It never uses a cloud kubeconfig.
 
 ## Run locally
 

@@ -22,7 +22,8 @@ jobs:
           cluster_name: aegis
       - name: Load images and provision cluster add-ons
         run: |
-          kind load docker-image aegis-api:local aegis-worker:local --name aegis
+          docker save aegis-api:local aegis-worker:local "aegis-api:$GITHUB_SHA" "aegis-worker:$GITHUB_SHA" -o "$RUNNER_TEMP/kind.tar"
+          kind load image-archive "$RUNNER_TEMP/kind.tar" --name aegis
           kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.8.0/components.yaml
           # This disposable kind cluster uses self-signed kubelet certificates.
           kubectl -n kube-system patch deployment metrics-server --type=json -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
@@ -30,6 +31,8 @@ jobs:
           helm install traefik traefik/traefik --namespace ingress --create-namespace --version 43.3.1 --set service.spec.type=ClusterIP --wait
       - name: Install the stack and wait for readiness
         run: bash deploy/k8s/install.sh kind-aegis
+      - name: Rehearse the promotion migration and rolling update
+        run: bash deploy/ci/rollout.sh kind-aegis "aegis-api:$GITHUB_SHA" "aegis-worker:$GITHUB_SHA"
       - name: Check ingress, persistence, dashboard, cache and worker scaling
         run: bash deploy/k8s/smoke.sh
       - name: Diagnose failed rollout

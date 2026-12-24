@@ -1,0 +1,51 @@
+name: Promote verified images
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    environment: ${{ inputs.stage }}
+    runs-on: ${{ vars.AEGIS_DEPLOY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 25
+    env:
+      STAGE: ${{ inputs.stage }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ROLE: ${{ vars.AEGIS_DEPLOY_ROLE }}
+    steps:
+      - name: Check environment configuration
+        env:
+          ENABLED_STAGE: ${{ vars.AEGIS_ENABLED_STAGE }}
+        run: |
+          [[ $STAGE =~ ^(development|staging|production)$ && $ENABLED_STAGE == "$STAGE" ]]
+          [[ $ROLE =~ ^arn:aws:iam::[0-9]{12}:role/[a-zA-Z0-9_/+=,.@-]+$ ]]
+          [[ $AWS_REGION =~ ^[a-z]{2}-[a-z]+-[0-9]+$ ]]
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/docker-aegis" >> "$GITHUB_ENV"
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig-aegis" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: runtime-${{ github.sha }}
+          path: ${{ runner.temp }}/release
+      - run: bash deploy/ci/load.sh "$RUNNER_TEMP/release" "$GITHUB_SHA"
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ env.ROLE }}
+          role-session-name: aegis-${{ github.run_id }}-${{ inputs.stage }}
+          unset-current-credentials: true
+      - name: Publish exact images, migrate and roll out
+        run: bash deploy/ci/promote.sh
+      - name: Remove temporary client configuration
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kubeconfig-aegis" "$RUNNER_TEMP/docker-aegis/config.json"

@@ -30,7 +30,9 @@ Modern AI agents that perform real tasks (autonomous coding, research, complex a
 
 ## Current Status
 
-**Phase 19 — Infrastructure as Code**
+**Phase 20 — Continuous integration and delivery**
+
+The [delivery guide](deploy/ci/README.md) explains the security checks, disposable Kubernetes deployment and manual promotion through development, staging and production.
 
 The [AWS guide](infra/aws/README.md) covers Terraform planning, EKS Auto Mode, ECR and rendering a Kubernetes release. Mock tests run without cloud credentials.
 
