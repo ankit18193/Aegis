@@ -30,7 +30,9 @@ Modern AI agents that perform real tasks (autonomous coding, research, complex a
 
 ## Current Status
 
-**Phase 17 — Performance Engineering**
+**Phase 18 — Kubernetes**
+
+The [Kubernetes guide](deploy/k8s/README.md) covers a single-node deployment, database migrations, worker autoscaling and verification on a disposable kind cluster.
 
 Aegis includes a workflow runtime, PostgreSQL persistence, Kafka dispatch and recovery, a worker, an operator console, evaluation suites and tool approval policies.
 
@@ -75,20 +77,20 @@ graph TD
 
 ## Planned Capabilities
 
-| Capability                        | Status     |
-| --------------------------------- | ---------- |
-| Agent orchestration               | 🔲 Planned |
-| Durable multi-step workflows      | 🔲 Planned |
-| Distributed worker execution      | 🔲 Planned |
-| Event-driven task routing (Kafka) | 🔲 Planned |
-| MCP tool execution                | 🔲 Planned |
-| PostgreSQL state persistence      | 🔲 Planned |
-| Multi-provider AI model support   | 🔲 Planned |
-| Agent output evaluation           | 🔲 Planned |
-| OpenTelemetry observability       | 🔲 Planned |
-| Kubernetes deployment             | 🔲 Planned |
-| Authentication & authorization    | 🔲 Planned |
-| SDK for agent authors             | 🔲 Planned |
+| Capability                        | Status           |
+| --------------------------------- | ---------------- |
+| Agent orchestration               | 🔲 Planned       |
+| Durable multi-step workflows      | 🔲 Planned       |
+| Distributed worker execution      | 🔲 Planned       |
+| Event-driven task routing (Kafka) | 🔲 Planned       |
+| MCP tool execution                | 🔲 Planned       |
+| PostgreSQL state persistence      | 🔲 Planned       |
+| Multi-provider AI model support   | 🔲 Planned       |
+| Agent output evaluation           | 🔲 Planned       |
+| OpenTelemetry observability       | 🔲 Planned       |
+| Kubernetes deployment             | ✅ Local cluster |
+| Authentication & authorization    | 🔲 Planned       |
+| SDK for agent authors             | 🔲 Planned       |
 
 ---
 

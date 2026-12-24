@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Build and verify runtime images
         run: |
           docker build --target api -t aegis-api:local .
@@ -43,9 +43,11 @@ jobs:
           # This disposable kind cluster uses self-signed kubelet certificates.
           kubectl -n kube-system patch deployment metrics-server --type=json -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
           helm repo add traefik https://traefik.github.io/charts
-          helm install traefik traefik/traefik --namespace ingress --create-namespace --set service.type=ClusterIP --wait
+          helm install traefik traefik/traefik --namespace ingress --create-namespace --version 43.3.1 --set service.spec.type=ClusterIP --wait
       - name: Install the stack and wait for readiness
         run: bash deploy/k8s/install.sh kind-aegis
+      - name: Check ingress, persistence, dashboard, cache and worker scaling
+        run: bash deploy/k8s/smoke.sh
       - name: Diagnose failed rollout
         if: failure()
         run: |
