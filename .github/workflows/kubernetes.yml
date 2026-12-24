@@ -1,22 +1,6 @@
 name: Kubernetes
 on:
-  push:
-    branches: [main]
-    paths: &paths
-      - Dockerfile
-      - .dockerignore
-      - apps/api/**
-      - apps/worker/**
-      - packages/**
-      - deploy/**
-      - observability/**
-      - pnpm-*
-      - package.json
-      - tsconfig.base.json
-      - .github/workflows/kubernetes.yml
-  pull_request:
-    paths: *paths
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -27,12 +11,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
-      - name: Build and verify runtime images
-        run: |
-          docker build --target api -t aegis-api:local .
-          docker build --target worker -t aegis-worker:local .
-          docker run --rm aegis-api:local node --input-type=module -e "await import('./dist/app.js'); (await import('node:fs')).accessSync('dist/db/migrations/meta/_journal.json')"
-          docker run --rm aegis-worker:local node --input-type=module -e "await import('./dist/worker/runner.js')"
+      - uses: actions/download-artifact@v5
+        with:
+          name: runtime-${{ github.sha }}
+          path: ${{ runner.temp }}/release
+      - name: Verify and load scanned images
+        run: bash deploy/ci/load.sh "$RUNNER_TEMP/release" "$GITHUB_SHA"
       - uses: helm/kind-action@v1
         with:
           cluster_name: aegis

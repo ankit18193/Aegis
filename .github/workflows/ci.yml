@@ -17,6 +17,11 @@ env:
   NODE_VERSION: "20"
 
 jobs:
+  integration:
+    name: Deploy to disposable Kubernetes
+    needs: [build, infrastructure, images]
+    uses: ./.github/workflows/kubernetes.yml
+
   infrastructure:
     name: Validate infrastructure
     runs-on: ubuntu-latest
@@ -35,6 +40,7 @@ jobs:
           terraform validate
           terraform test
       - run: node --test infra/aws/render.test.mjs
+      - run: bash deploy/ci/load.test.sh
 
   images:
     name: Build and scan runtime images
