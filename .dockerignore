@@ -47,3 +47,4 @@ scratch/
 **/.env*
 **/*.tsbuildinfo
 deploy/
+infra/
