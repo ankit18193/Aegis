@@ -40,3 +40,10 @@ README.md
 
 # CI/CD
 .github/
+scratch/
+.agents/
+.antigravity/
+.gstack/
+**/.env*
+**/*.tsbuildinfo
+deploy/

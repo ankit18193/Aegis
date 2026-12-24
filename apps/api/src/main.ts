@@ -55,6 +55,8 @@ async function main(): Promise<void> {
 
   let databaseContext: DatabaseContext | undefined;
   let repository: IRunRepository;
+  const requireDatabase = process.env["AEGIS_REQUIRE_DATABASE"] === "true";
+  if (requireDatabase && !config.database.url) throw new Error("DATABASE_URL is required");
 
   if (config.database.url) {
     try {
@@ -74,6 +76,7 @@ async function main(): Promise<void> {
         poolMax: config.database.poolMax,
       });
     } catch (err: unknown) {
+      if (requireDatabase) throw new Error("Required PostgreSQL connection failed");
       const msg = err instanceof Error ? err.message : String(err);
       logger.warn("PostgreSQL unavailable; falling back to in-memory repository", {
         error: msg,

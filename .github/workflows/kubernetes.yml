@@ -1,0 +1,35 @@
+name: Kubernetes
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - Dockerfile
+      - .dockerignore
+      - apps/api/**
+      - apps/worker/**
+      - packages/**
+      - deploy/**
+      - observability/**
+      - pnpm-*
+      - package.json
+      - tsconfig.base.json
+      - .github/workflows/kubernetes.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify runtime images
+        run: |
+          docker build --target api -t aegis-api:local .
+          docker build --target worker -t aegis-worker:local .
+          docker run --rm aegis-api:local node --input-type=module -e "await import('./dist/app.js'); (await import('node:fs')).accessSync('dist/db/migrations/meta/_journal.json')"
+          docker run --rm aegis-worker:local node --input-type=module -e "await import('./dist/worker/runner.js')"

@@ -173,7 +173,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   }
 
   // Register health & readiness routes
-  registerHealthRoutes(app);
+  const readinessDb = database;
+  registerHealthRoutes(app, readinessDb ? () => readinessDb.sql`SELECT 1` : undefined);
 
   // Register run operations & event routes
   registerRunRoutes(app, runService);

@@ -3,6 +3,7 @@ import type { Logger } from "@aegis/logger";
 import { createLogger } from "@aegis/logger";
 
 import { createWorkerFromConfig } from "./bootstrap.js";
+import { brokerHooks } from "./broker.js";
 import type { WorkerRuntime } from "./runtime.js";
 
 export interface WorkerProcessOptions {
@@ -35,6 +36,9 @@ export async function runWorkerProcess(
   const runtime = createWorkerFromConfig({
     config: workerConfig,
     logger,
+    ...((options.env ?? process.env)["AEGIS_WORKER_KAFKA"] === "true"
+      ? brokerHooks(workerConfig, logger)
+      : {}),
   });
 
   const identity = runtime.getIdentity();
