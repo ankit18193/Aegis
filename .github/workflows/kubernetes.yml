@@ -33,3 +33,24 @@ jobs:
           docker build --target worker -t aegis-worker:local .
           docker run --rm aegis-api:local node --input-type=module -e "await import('./dist/app.js'); (await import('node:fs')).accessSync('dist/db/migrations/meta/_journal.json')"
           docker run --rm aegis-worker:local node --input-type=module -e "await import('./dist/worker/runner.js')"
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: aegis
+      - name: Load images and provision cluster add-ons
+        run: |
+          kind load docker-image aegis-api:local aegis-worker:local --name aegis
+          kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.8.0/components.yaml
+          # This disposable kind cluster uses self-signed kubelet certificates.
+          kubectl -n kube-system patch deployment metrics-server --type=json -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+          helm repo add traefik https://traefik.github.io/charts
+          helm install traefik traefik/traefik --namespace ingress --create-namespace --set service.type=ClusterIP --wait
+      - name: Install the stack and wait for readiness
+        run: bash deploy/k8s/install.sh kind-aegis
+      - name: Diagnose failed rollout
+        if: failure()
+        run: |
+          kubectl -n aegis get pods,jobs,hpa,svc,ingress,pvc
+          kubectl -n aegis get events --sort-by=.lastTimestamp | tail -40
+          for pod in $(kubectl -n aegis get pods -o name); do
+            kubectl -n aegis logs "$pod" --tail=25 --prefix || true
+          done
