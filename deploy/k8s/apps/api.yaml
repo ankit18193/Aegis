@@ -13,6 +13,7 @@ metadata:
   name: api
 spec:
   replicas: 1
+  minReadySeconds: 5
   strategy:
     type: RollingUpdate
     rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
@@ -28,6 +29,10 @@ spec:
       containers:
         - name: api
           image: aegis-api:local
+          # Let ingress and service endpoints converge before Node receives SIGTERM.
+          lifecycle:
+            preStop:
+              exec: { command: ["sleep", "8"] }
           ports:
             - containerPort: 3001
           imagePullPolicy: IfNotPresent

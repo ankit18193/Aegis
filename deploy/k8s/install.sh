@@ -24,6 +24,19 @@ for resource in statefulset/postgres deployment/kafka deployment/redis deploymen
 done
 job=$(k create -f migrate.yaml -o name)
 k wait --for=condition=complete "$job" --timeout=160s
+# Provision the single-broker topics up front. A first subscription can race
+# leader election when Kafka creates a topic on demand.
+maximum=$(k create --dry-run=client -f apps/worker.yaml -o json |
+  jq -ers '.. | objects | select(.kind=="HorizontalPodAutoscaler") | .spec.maxReplicas')
+topics=(aegis.tasks.results)
+for ((i=0; i<maximum; i++)); do
+  topics+=("aegis.tasks.assign.worker-$i")
+done
+k exec deployment/kafka -- sh -ec '
+  for topic do
+    /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic "$topic" --partitions 1 --replication-factor 1
+  done
+' sh "${topics[@]}"
 k apply -k apps
 k rollout status deployment/api --timeout=240s
 k rollout status statefulset/worker --timeout=240s

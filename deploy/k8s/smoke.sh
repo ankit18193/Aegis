@@ -18,8 +18,16 @@ k exec deployment/redis -- redis-cli ping | grep -q PONG
 
 echo "Checking persisted API data across a rolling replacement"
 run=$(api /runs -H 'Content-Type: application/json' -d '{"goal":"Verify Kubernetes persistence"}' | jq -er '.run.id')
+old=$(k get pods -l app=api -o name)
 k rollout restart deployment/api
-k rollout status deployment/api --timeout=180s
+k rollout status deployment/api --timeout=180s &
+rollout=$!
+while kill -0 "$rollout" 2>/dev/null; do
+  api /ready > /dev/null
+  sleep 1
+done
+wait "$rollout"
+k wait --for=delete "$old" --timeout=90s
 api "/runs/$run" | jq -e --arg id "$run" '.run.id == $id'
 
 echo "Checking CPU metrics and HPA reconciliation"

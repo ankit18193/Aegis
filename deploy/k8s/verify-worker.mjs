@@ -35,10 +35,6 @@ const envelope = {
 };
 const kafka = new Kafka({ brokers: process.env.KAFKA_BROKERS.split(",") });
 const results = "aegis.tasks.results";
-const admin = kafka.admin();
-await admin.connect();
-await admin.createTopics({ topics: [{ topic: results, numPartitions: 1, replicationFactor: 1 }] });
-await admin.disconnect();
 
 const producer = kafka.producer();
 const consumer = kafka.consumer({ groupId: "verify-" + id });
