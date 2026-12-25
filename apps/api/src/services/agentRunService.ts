@@ -29,6 +29,7 @@ import type { IActionExecutor } from "../agent/action.js";
 import { DeterministicPlanner, type IPlanner } from "../agent/planner.js";
 import { DEFAULT_EXECUTION_POLICY, type ExecutionPolicy } from "../agent/policy.js";
 import type { AgentState } from "../agent/state.js";
+import { DuplicateTaskIdError } from "../domain/errors.js";
 import { ExecutionRun } from "../domain/run.js";
 import { TaskEntity } from "../domain/task.js";
 import type { EventPublicationService } from "../events/publicationService.js";
@@ -160,6 +161,10 @@ export class AgentRunService {
     this.pending++;
     try {
       return await this.persistAndDispatch(request);
+    } catch (error) {
+      if (error instanceof DuplicateTaskIdError)
+        return err(createApiError("CONFLICT", "Task ID already in use."));
+      throw error;
     } finally {
       this.pending--;
     }

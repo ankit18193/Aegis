@@ -17,6 +17,19 @@ describe("AgentRunService", () => {
     repository = new InMemoryRunRepository(true);
   });
 
+  it("rejects another run claiming an existing task without mutating its owner", async () => {
+    const service = new AgentRunService(repository, undefined, { autoExecute: false });
+    const original = await repository.findById(runId("run-001"));
+    const task = original?.tasks[0];
+    if (!task) throw new Error("Missing seed task");
+    const result = await service.createRun({
+      goal: "Conflicting task",
+      tasks: [{ id: task.id, name: "Conflicting", description: "Test ownership" }],
+    });
+    expect(result).toMatchObject({ ok: false, error: { error: { code: "CONFLICT" } } });
+    expect(await repository.findById(original.id)).toEqual(original);
+  });
+
   it.each(["engine", "executor"])(
     "uses the configured workflow %s for every task",
     async (mode) => {

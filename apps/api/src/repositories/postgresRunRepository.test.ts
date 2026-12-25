@@ -208,6 +208,20 @@ describe.runIf(dbAvailable)("PostgresRunRepository Integration Tests (Real Postg
       expect(fetched?.tasks[1]?.dependencies).toEqual([taskId("task-test-01")]);
     });
 
+    it("rolls back the entire run when a task belongs to another run", async () => {
+      const original = await repository.findById(runId("run-001"));
+      if (!original) throw new Error("Missing fixture");
+      const id = runId("run-conflict");
+      const collision = {
+        ...original,
+        id,
+        tasks: original.tasks.map((task) => ({ ...task, name: "different" })),
+      };
+      await expect(repository.save(collision)).rejects.toMatchObject({ code: "DUPLICATE_TASK_ID" });
+      expect(await repository.findById(id)).toBeNull();
+      expect(await repository.findById(original.id)).toEqual(original);
+    });
+
     it("synchronizes existing tasks in place without destroying or reinserting them", async () => {
       const run = await repository.findById(runId("run-001"));
       expect(run).not.toBeNull();

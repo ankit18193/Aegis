@@ -47,7 +47,12 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import type { DatabaseContext } from "../db/client.js";
 import { outboxEventsTable, runEventsTable, runsTable, tasksTable } from "../db/schema.js";
-import { ConcurrencyConflictError, type DomainError, TaskNotFoundError } from "../domain/errors.js";
+import {
+  ConcurrencyConflictError,
+  type DomainError,
+  DuplicateTaskIdError,
+  TaskNotFoundError,
+} from "../domain/errors.js";
 import { assertValidTaskTransition } from "../domain/lifecycle.js";
 import { toEventEnvelope } from "../events/envelope.js";
 
@@ -262,7 +267,7 @@ export class PostgresRunRepository implements IRunRepository {
       // 2. Transactional task synchronization (Lock 2: avoid blind delete/reinsert)
       if (run.tasks.length > 0) {
         for (const task of run.tasks) {
-          await tx
+          const [saved] = await tx
             .insert(tasksTable)
             .values({
               id: task.id,
@@ -285,6 +290,7 @@ export class PostgresRunRepository implements IRunRepository {
             })
             .onConflictDoUpdate({
               target: tasksTable.id,
+              setWhere: eq(tasksTable.runId, run.id),
               set: {
                 name: task.name,
                 description: task.description,
@@ -302,7 +308,9 @@ export class PostgresRunRepository implements IRunRepository {
                 leaseUntil: task.leaseUntil ?? null,
                 leaseExpiredAt: task.leaseExpiredAt ?? null,
               },
-            });
+            })
+            .returning({ id: tasksTable.id });
+          if (!saved) throw new DuplicateTaskIdError(task.id);
         }
 
         const currentTaskIds = run.tasks.map((t) => t.id as string);

@@ -20,7 +20,12 @@ import {
 import type { LeaseId, Result, RunId, TaskId, WorkerId } from "@aegis/types";
 import { err, leaseId, ok, outboxEventId } from "@aegis/types";
 
-import { ConcurrencyConflictError, type DomainError, TaskNotFoundError } from "../domain/errors.js";
+import {
+  ConcurrencyConflictError,
+  type DomainError,
+  DuplicateTaskIdError,
+  TaskNotFoundError,
+} from "../domain/errors.js";
 import { assertValidTaskTransition } from "../domain/lifecycle.js";
 import { toEventEnvelope } from "../events/envelope.js";
 
@@ -54,6 +59,7 @@ function copyRun(run: Run): Run {
 
 export class InMemoryRunRepository implements IRunRepository {
   private readonly runs = new Map<RunId, Run>();
+  private readonly owners = new Map<TaskId, RunId>();
   private readonly events = new Map<RunId, RunEvent[]>();
   private readonly outboxEvents: OutboxRecord[] = [];
   private readonly outboxRepo: IOutboxRepository | undefined;
@@ -67,11 +73,13 @@ export class InMemoryRunRepository implements IRunRepository {
 
   private populateSeeds(): void {
     this.runs.clear();
+    this.owners.clear();
     this.events.clear();
 
     const seedRuns = getInitialSeedRuns();
     for (const run of seedRuns) {
       this.runs.set(run.id, structuredClone(run));
+      for (const task of run.tasks) this.owners.set(task.id, run.id);
     }
 
     const seedEvents = getInitialSeedEvents();
@@ -133,7 +141,14 @@ export class InMemoryRunRepository implements IRunRepository {
   }
 
   save(run: Run, events?: readonly RunEvent[]): Promise<void> {
-    this.runs.set(run.id, copyRun(run));
+    for (const task of run.tasks) {
+      const owner = this.owners.get(task.id);
+      if (owner && owner !== run.id) return Promise.reject(new DuplicateTaskIdError(task.id));
+    }
+    const snapshot = copyRun(run);
+    for (const task of this.runs.get(run.id)?.tasks ?? []) this.owners.delete(task.id);
+    for (const task of run.tasks) this.owners.set(task.id, run.id);
+    this.runs.set(run.id, snapshot);
     if (events && events.length > 0) {
       const list = this.events.get(run.id) ?? [];
       for (const event of events) {
