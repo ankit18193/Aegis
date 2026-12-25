@@ -180,6 +180,25 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // Register health & readiness routes
   if (runService instanceof AgentRunService) {
     const service = runService;
+    if (database && process.env["AEGIS_RECOVER_PENDING"] === "true") {
+      let recovery: Promise<void> | undefined;
+      const recover = (): Promise<void> => {
+        recovery ??= service
+          .recoverPending()
+          .catch(() => { logger.error("Pending run recovery failed"); })
+          .finally(() => {
+            recovery = undefined;
+          });
+        return recovery;
+      };
+      app.addHook("onReady", recover);
+      const timer = setInterval(() => void recover(), 15000);
+      timer.unref();
+      app.addHook("preClose", async () => {
+        clearInterval(timer);
+        await recovery;
+      });
+    }
     app.addHook("onClose", () => service.drain());
   }
   const readinessDb = database;

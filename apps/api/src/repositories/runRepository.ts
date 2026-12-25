@@ -16,6 +16,8 @@ import type { LeaseId, Result, RunId, TaskId, WorkerId } from "@aegis/types";
 
 import type { ConcurrencyConflictError, DomainError } from "../domain/errors.js";
 
+export class RunStatusConflict extends Error {}
+
 export interface RunFilterOptions {
   status?: RunStatus | undefined;
   limit?: number | undefined;
@@ -59,7 +61,7 @@ export interface IRunRepository {
    * Persists a run and its tasks.
    * If events are provided, persists the run, tasks, and events within a single atomic boundary.
    */
-  save(run: Run, events?: readonly RunEvent[]): Promise<void>;
+  save(run: Run, events?: readonly RunEvent[], expectedStatus?: RunStatus): Promise<void>;
   findEvents(runId: RunId, options?: EventFilterOptions): Promise<RunEvent[]>;
   saveEvent(event: RunEvent): Promise<void>;
   resetToDefaults(): Promise<void>;

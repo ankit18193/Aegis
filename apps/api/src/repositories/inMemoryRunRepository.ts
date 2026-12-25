@@ -30,6 +30,7 @@ import { assertValidTaskTransition } from "../domain/lifecycle.js";
 import { toEventEnvelope } from "../events/envelope.js";
 
 import type { IOutboxRepository } from "./outboxRepository.js";
+import { RunStatusConflict } from "./runRepository.js";
 import type {
   EventFilterOptions,
   FailExhaustedTaskParams,
@@ -140,7 +141,9 @@ export class InMemoryRunRepository implements IRunRepository {
     });
   }
 
-  save(run: Run, events?: readonly RunEvent[]): Promise<void> {
+  save(run: Run, events?: readonly RunEvent[], expectedStatus?: Run["status"]): Promise<void> {
+    if (expectedStatus && this.runs.get(run.id)?.status !== expectedStatus)
+      return Promise.reject(new RunStatusConflict());
     for (const task of run.tasks) {
       const owner = this.owners.get(task.id);
       if (owner && owner !== run.id) return Promise.reject(new DuplicateTaskIdError(task.id));

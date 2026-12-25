@@ -17,6 +17,30 @@ describe("AgentRunService", () => {
     repository = new InMemoryRunRepository(true);
   });
 
+  it("only one recovering replica can start pending work, even with simultaneous reads", async () => {
+    const repo = new InMemoryRunRepository(false);
+    const submitted = await new AgentRunService(repo, undefined, { autoExecute: false }).createRun({
+      goal: "Recover after crash",
+    });
+    if (!submitted.ok) throw new Error("Failed fixture");
+    const visited: string[] = [];
+    const executor: ITaskExecutor = {
+      execute({ taskId }) {
+        visited.push(taskId);
+        return Promise.resolve({ taskId, success: true, output: "ok", durationMs: 1 });
+      },
+    };
+    const replicas = [1, 2].map(
+      () => new AgentRunService(repo, undefined, { taskExecutor: executor, stepDelayMs: 20 }),
+    );
+    await Promise.all(replicas.map((service) => service.recoverPending()));
+    await Promise.all(
+      replicas.map((service) => service.awaitRunCompletion(submitted.value.run.id)),
+    );
+    expect(visited).toEqual(submitted.value.run.tasks.map((task) => task.id));
+    expect((await repo.findById(submitted.value.run.id))?.status).toBe("completed");
+  });
+
   it("rejects another run claiming an existing task without mutating its owner", async () => {
     const service = new AgentRunService(repository, undefined, { autoExecute: false });
     const original = await repository.findById(runId("run-001"));

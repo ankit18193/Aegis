@@ -45,6 +45,7 @@ spec:
             - configMapRef: { name: runtime }
           env:
             - { name: AEGIS_REQUIRE_DATABASE, value: "true" }
+            - { name: AEGIS_RECOVER_PENDING, value: "true" }
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef: { name: database, key: DATABASE_URL }

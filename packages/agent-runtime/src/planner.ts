@@ -142,20 +142,24 @@ export class ModelPlanner implements IPlanner {
         return err({ code: "PROVIDER_ERROR", message: "Model call budget exhausted" });
       this.calls.set(state, used + 1);
       const controller = new AbortController();
-      const cancel = (): void => { controller.abort(); };
+      const cancel = (): void => {
+        controller.abort();
+      };
       signal?.addEventListener("abort", cancel, { once: true });
       const timer = setTimeout(cancel, this.limits.timeoutMs);
       try {
         const interrupted = new Promise<Result<ModelResponse, ModelError>>((resolve) => {
           controller.signal.addEventListener(
             "abort",
-            () => { resolve(
+            () => {
+              resolve(
                 err(
                   signal?.aborted
                     ? cancelled
                     : { code: "TIMEOUT", message: "Model deadline exceeded" },
                 ),
-              ); },
+              );
+            },
             { once: true },
           );
         });

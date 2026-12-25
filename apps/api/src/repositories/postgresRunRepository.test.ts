@@ -222,6 +222,18 @@ describe.runIf(dbAvailable)("PostgresRunRepository Integration Tests (Real Postg
       expect(await repository.findById(original.id)).toEqual(original);
     });
 
+    it("allows one of two concurrent pending run claims", async () => {
+      const original = await repository.findById(runId("run-001"));
+      if (!original) throw new Error("Missing fixture");
+      const pending = { ...original, status: "pending" as const };
+      await repository.save(pending);
+      const attempts = await Promise.allSettled(
+        [1, 2].map(() => repository.save({ ...pending, status: "running" }, [], "pending")),
+      );
+      expect(attempts.filter((a) => a.status === "fulfilled")).toHaveLength(1);
+      expect(attempts.filter((a) => a.status === "rejected")).toHaveLength(1);
+    });
+
     it("synchronizes existing tasks in place without destroying or reinserting them", async () => {
       const run = await repository.findById(runId("run-001"));
       expect(run).not.toBeNull();

@@ -56,6 +56,7 @@ import {
 import { assertValidTaskTransition } from "../domain/lifecycle.js";
 import { toEventEnvelope } from "../events/envelope.js";
 
+import { RunStatusConflict } from "./runRepository.js";
 import type {
   EventFilterOptions,
   FailExhaustedTaskParams,
@@ -235,8 +236,16 @@ export class PostgresRunRepository implements IRunRepository {
     };
   }
 
-  async save(run: Run, events?: readonly RunEvent[]): Promise<void> {
+  async save(run: Run, events?: readonly RunEvent[], expectedStatus?: RunStatus): Promise<void> {
     await this.db.transaction(async (tx) => {
+      if (expectedStatus) {
+        const [owner] = await tx
+          .select({ status: runsTable.status })
+          .from(runsTable)
+          .where(eq(runsTable.id, run.id))
+          .for("update");
+        if (owner?.status !== expectedStatus) throw new RunStatusConflict();
+      }
       // 1. Upsert run record
       await tx
         .insert(runsTable)

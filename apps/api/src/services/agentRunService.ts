@@ -33,7 +33,7 @@ import { DuplicateTaskIdError } from "../domain/errors.js";
 import { ExecutionRun } from "../domain/run.js";
 import { TaskEntity } from "../domain/task.js";
 import type { EventPublicationService } from "../events/publicationService.js";
-import type { IRunRepository } from "../repositories/runRepository.js";
+import { RunStatusConflict, type IRunRepository } from "../repositories/runRepository.js";
 import { ToolActionExecutor } from "../tools/adapter.js";
 import { registerBuiltinTools } from "../tools/builtins/index.js";
 import { ToolExecutor } from "../tools/executor.js";
@@ -270,12 +270,37 @@ export class AgentRunService {
 
     // Dispatch background execution if autoExecute is enabled
     if (this.autoExecute) {
-      this.dispatcher.dispatch(newId, async (signal) => {
-        await this.executeRun(newId, signal);
-      });
+      this.dispatch(newId);
     }
 
     return ok({ run: runDto });
+  }
+
+  private dispatch(id: RunId): void {
+    this.dispatcher.dispatch(id, async (signal) => {
+      try {
+        await this.executeRun(id, signal);
+      } catch (error) {
+        if (!(error instanceof RunStatusConflict)) throw error;
+        this.logger?.info("Run ownership or status changed", { runId: id });
+      }
+    });
+  }
+
+  // Only replay work that has not crossed the first durable scheduling boundary.
+  async recoverPending(): Promise<void> {
+    if (this.closing || !this.autoExecute) return;
+    const { items } = await this.repository.findAll({
+      status: "pending",
+      limit: this.maxActiveRuns,
+    });
+    for (const item of items) {
+      if (this.pending + this.dispatcher.getActiveRunIds().length >= this.maxActiveRuns) break;
+      if (!this.dispatcher.isRunning(item.id)) {
+        this.logger?.info("Dispatching pending run from storage", { runId: item.id });
+        this.dispatch(item.id);
+      }
+    }
   }
 
   /**
@@ -292,14 +317,8 @@ export class AgentRunService {
       return;
     }
 
-    // Cancel-before-start invariant: if already terminal (e.g. cancelled), do not execute
-    if (
-      existing.status === "cancelled" ||
-      existing.status === "completed" ||
-      existing.status === "failed"
-    ) {
-      return;
-    }
+    if (existing.status !== "pending") return;
+    let claimed = false;
 
     const run = ExecutionRun.reconstitute(mapDtoToRunSnapshot(existing));
 
@@ -307,7 +326,8 @@ export class AgentRunService {
     const persistSnapshot = async (): Promise<void> => {
       const intermediateDto = mapSnapshotToRunDto(run.toSnapshot());
       const stepEvents = run.pullEvents().map(mapDomainEventToRunEvent);
-      await this.repository.save(intermediateDto, stepEvents);
+      await this.repository.save(intermediateDto, stepEvents, claimed ? "running" : "pending");
+      claimed = true;
       if (this.eventPublicationService) {
         await this.publishEventsSafely(stepEvents);
       }
