@@ -58,7 +58,7 @@ graph TD
     Workflow["Workflow Engine"]
     Kafka["Event Bus\n(Kafka)"]
     Worker["Worker Pool\n(apps/worker)"]
-    AI["AI Model Providers\n(OpenAI / Gemini / Anthropic)"]
+    AI["AI Model Providers\n(xAI Grok / Hugging Face)"]
     Tools["Tool Executor\n(MCP)"]
     PG["State Store\n(PostgreSQL)"]
     Redis["Cache\n(Redis)"]
@@ -118,6 +118,8 @@ cp .env.example .env
 ```
 
 ### Commands
+
+To run a local Hugging Face model or select xAI Grok or hosted Hugging Face, see [Model providers](docs/architecture/model-providers.md). The example environment starts offline with deterministic responses.
 
 ```bash
 # Build all packages and apps

@@ -109,7 +109,7 @@ aegis/
                │
 ┌──────────────▼──────────────────────────────────────────────┐
 │              AI Model Providers                               │
-│   OpenAI / Gemini / Anthropic / Local                        │
+│   xAI Grok / Hugging Face (hosted or local)                 │
 │   MCP (Model Context Protocol) tool integration              │
 └─────────────────────────────────────────────────────────────┘
 ```
