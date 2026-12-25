@@ -30,7 +30,9 @@ Modern AI agents that perform real tasks (autonomous coding, research, complex a
 
 ## Current Status
 
-**Phase 20 — Continuous integration and delivery**
+**Phase 21 — Production hardening**
+
+The [hardening guide](docs/architecture/production-hardening.md) covers API access, overload handling, model budgets, pending-run recovery and the limits of the failure tests.
 
 The [delivery guide](deploy/ci/README.md) explains the security checks, disposable Kubernetes deployment and manual promotion through development, staging and production.
 

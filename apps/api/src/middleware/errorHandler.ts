@@ -86,8 +86,7 @@ export function registerErrorHandlers(app: FastifyInstance, logger?: Logger): vo
       logger?.error("Unhandled server exception", {
         requestId: traceId,
         errorName: error.name,
-        errorMessage: error.message,
-        stack: error.stack,
+        route: request.routeOptions.url,
       });
 
       const envelope = createApiError(

@@ -8,6 +8,7 @@ import { createDatabaseContext, type DatabaseContext } from "./db/client.js";
 import type { OutboxPublisher } from "./events/outboxPublisher.js";
 import { McpClientManager } from "./mcp/manager.js";
 import type { McpServerConfig } from "./mcp/types.js";
+import { registerAccess } from "./middleware/access.js";
 import { registerAdmission, readLimit } from "./middleware/admission.js";
 import { registerCorrelationHooks } from "./middleware/correlation.js";
 import { registerErrorHandlers } from "./middleware/errorHandler.js";
@@ -97,6 +98,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   // Register correlation & access logging
   registerCorrelationHooks(app, logger);
+  registerAccess(app, process.env["AEGIS_API_TOKEN"], token);
   registerAdmission(app, readLimit("AEGIS_SUBMISSIONS_PER_MINUTE", 120));
 
   // Register error and 404 handlers
