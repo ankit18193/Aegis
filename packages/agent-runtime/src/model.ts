@@ -1,6 +1,6 @@
 /**
  * Model provider abstraction for LLM reasoning in the Aegis Agent Runtime.
- * Decouples model inference from specific external SDKs (OpenAI, Anthropic, Gemini, Groq).
+ * Keeps model inference independent of any provider SDK.
  */
 
 import type { Result } from "@aegis/types";

@@ -4,6 +4,7 @@
 
 export * from "./action.js";
 export * from "./model.js";
+export * from "./chat.js";
 export * from "./planner.js";
 export * from "./policy.js";
 export * from "./runtime.js";
