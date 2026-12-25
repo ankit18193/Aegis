@@ -6,6 +6,7 @@ const __dirname = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig({
   test: {
+    env: { AEGIS_MODEL_PROVIDER: "deterministic" },
     globals: true,
     environment: "node",
     testTimeout: 15000,

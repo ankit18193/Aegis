@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 
+import { configuredPlanner } from "@aegis/agent-runtime";
 import type { WorkerConfig } from "@aegis/config";
 import { resolveWorkerAssignmentTopic } from "@aegis/contracts";
 import type { Logger } from "@aegis/logger";
@@ -16,6 +17,7 @@ import { KafkaTaskResultPublisher } from "../results/kafkaPublisher.js";
 export function brokerHooks(
   config: WorkerConfig,
   logger: Logger,
+  env: NodeJS.ProcessEnv = process.env,
 ): {
   onStart: () => Promise<void>;
   onStop: () => Promise<void>;
@@ -31,13 +33,16 @@ export function brokerHooks(
     topic: config.taskResultTopic,
     logger,
   });
+  const planner = configuredPlanner(env);
   const executionService = new TaskExecutionService({
     workerId,
     publisher,
     maxConcurrentTasks: config.maxConcurrentTasks,
     logger,
     // Each assignment needs a fresh planner cursor.
-    executor: { execute: (assignment, context) => new TaskExecutor().execute(assignment, context) },
+    executor: {
+      execute: (assignment, context) => new TaskExecutor({ planner }).execute(assignment, context),
+    },
   });
   const handler = new TaskAssignmentHandler({
     validator: new TaskAssignmentValidator({

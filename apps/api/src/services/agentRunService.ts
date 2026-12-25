@@ -51,6 +51,7 @@ import { InProcessExecutionDispatcher, type IExecutionDispatcher } from "./execu
 import { mapDomainEventToRunEvent, mapDtoToRunSnapshot, mapSnapshotToRunDto } from "./runMapper.js";
 
 export interface AgentRunServiceOptions {
+  chatPlanner?: IPlanner | undefined;
   maxActiveRuns?: number;
   planner?: IPlanner | undefined;
   executor?: IActionExecutor | undefined;
@@ -64,6 +65,7 @@ export interface AgentRunServiceOptions {
 }
 
 export class AgentRunService {
+  private readonly chatMode: boolean;
   private readonly maxActiveRuns: number;
   private pending = 0;
   private closing = false;
@@ -88,7 +90,9 @@ export class AgentRunService {
     this.eventPublicationService = options.eventPublicationService;
     this.workflowEngine = options.workflowEngine;
     this.taskExecutor = options.taskExecutor;
+    this.chatMode = options.chatPlanner !== undefined;
     this.planner =
+      options.chatPlanner ??
       options.planner ??
       new DeterministicPlanner((state: AgentState) => {
         if (state.iteration === 0) {
@@ -209,6 +213,15 @@ export class AgentRunService {
           input: t.input,
         }),
       );
+    } else if (this.chatMode) {
+      runTasks = [
+        TaskEntity.create({
+          id: taskId(`task-${newId}-1`),
+          name: "Answer request",
+          description: request.goal.trim(),
+          input: { mode: "agent_runtime" },
+        }),
+      ];
     } else {
       runTasks = [
         TaskEntity.create({

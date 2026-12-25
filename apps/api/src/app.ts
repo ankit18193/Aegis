@@ -1,3 +1,4 @@
+import { configuredPlanner } from "@aegis/agent-runtime";
 import type { IRecoveryCoordinator, IRunEventReplayRepository } from "@aegis/contracts";
 import { createLogger, type Logger } from "@aegis/logger";
 import cors from "@fastify/cors";
@@ -173,6 +174,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const actionExecutor = new ToolActionExecutor(toolExecutor);
 
     runService = new AgentRunService(repository, logger, {
+      chatPlanner: configuredPlanner(process.env),
       maxActiveRuns: readLimit("AEGIS_MAX_ACTIVE_RUNS", 64),
       executor: actionExecutor,
       policy: { maxIterations: config.agent.maxIterations },

@@ -119,7 +119,14 @@ export class WorkflowEngine implements IWorkflowEngine {
         // 4a. Check successful completion
         if (report.isComplete) {
           if (!run.isTerminal()) {
-            run.complete("Workflow executed successfully");
+            const only = tasks.length === 1 ? tasks[0] : undefined;
+            const answer =
+              only?.input &&
+              typeof only.input === "object" &&
+              only.input["mode"] === "agent_runtime"
+                ? only.output
+                : undefined;
+            run.complete(answer ?? "Workflow executed successfully");
           }
           break;
         }

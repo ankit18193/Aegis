@@ -37,7 +37,7 @@ export async function runWorkerProcess(
     config: workerConfig,
     logger,
     ...((options.env ?? process.env)["AEGIS_WORKER_KAFKA"] === "true"
-      ? brokerHooks(workerConfig, logger)
+      ? brokerHooks(workerConfig, logger, options.env)
       : {}),
   });
 
