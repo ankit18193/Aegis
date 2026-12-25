@@ -14,6 +14,7 @@ export const apiErrorCodeSchema = z.enum([
   "UNPROCESSABLE_ENTITY",
   "INTERNAL_SERVER_ERROR",
   "SERVICE_UNAVAILABLE",
+  "RATE_LIMITED",
 ]);
 export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;
 

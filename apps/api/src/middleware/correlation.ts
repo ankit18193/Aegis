@@ -42,7 +42,7 @@ export function registerCorrelationHooks(app: FastifyInstance, logger: Logger): 
     logger.info("HTTP request completed", {
       requestId: request.requestId || "pre-flight",
       method: request.method,
-      url: request.url,
+      url: request.routeOptions.url ?? "[unmatched]",
       statusCode: reply.statusCode,
       durationMs: Math.round(durationMs * 100) / 100,
     });

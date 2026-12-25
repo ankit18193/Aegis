@@ -4,6 +4,8 @@
  * AgentRuntime, the pure ExecutionRun aggregate, and IRunRepository.
  */
 
+import { randomUUID } from "node:crypto";
+
 import { inspectContent } from "@aegis/agent-runtime";
 import type {
   ApiErrorResponse,
@@ -47,9 +49,8 @@ import type {
 import { InProcessExecutionDispatcher, type IExecutionDispatcher } from "./executionDispatcher.js";
 import { mapDomainEventToRunEvent, mapDtoToRunSnapshot, mapSnapshotToRunDto } from "./runMapper.js";
 
-let runSequence = 100;
-
 export interface AgentRunServiceOptions {
+  maxActiveRuns?: number;
   planner?: IPlanner | undefined;
   executor?: IActionExecutor | undefined;
   policy?: ExecutionPolicy | undefined;
@@ -62,6 +63,9 @@ export interface AgentRunServiceOptions {
 }
 
 export class AgentRunService {
+  private readonly maxActiveRuns: number;
+  private pending = 0;
+  private closing = false;
   private readonly planner: IPlanner;
   private readonly executor: IActionExecutor;
   private readonly policy: ExecutionPolicy;
@@ -77,6 +81,9 @@ export class AgentRunService {
     private readonly logger?: Logger | undefined,
     options: AgentRunServiceOptions = {},
   ) {
+    this.maxActiveRuns = options.maxActiveRuns ?? 64;
+    if (!Number.isSafeInteger(this.maxActiveRuns) || this.maxActiveRuns < 1)
+      throw new Error("maxActiveRuns must be a positive integer");
     this.eventPublicationService = options.eventPublicationService;
     this.workflowEngine = options.workflowEngine;
     this.taskExecutor = options.taskExecutor;
@@ -142,12 +149,48 @@ export class AgentRunService {
   }
 
   async createRun(request: CreateRunRequest): Promise<Result<CreateRunResponse, ApiErrorResponse>> {
+    // Reserve before the first await. Concurrent database writes also consume capacity.
+    if (
+      this.closing ||
+      this.pending + this.dispatcher.getActiveRunIds().length >= this.maxActiveRuns
+    ) {
+      this.logger?.warn("Run admission refused", { pending: this.pending, closing: this.closing });
+      return err(createApiError("SERVICE_UNAVAILABLE", "Run capacity unavailable. Retry later."));
+    }
+    this.pending++;
+    try {
+      return await this.persistAndDispatch(request);
+    } finally {
+      this.pending--;
+    }
+  }
+
+  async drain(timeoutMs = 30000): Promise<void> {
+    this.closing = true;
+    const deadline = Date.now() + timeoutMs;
+    while (this.pending && Date.now() < deadline)
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    const active = this.dispatcher.getActiveRunIds();
+    await Promise.all(
+      active.map(async (id) => {
+        try {
+          await this.dispatcher.awaitCompletion(id, Math.max(1, deadline - Date.now()));
+        } catch {
+          this.logger?.warn("Run drain timed out", { runId: id });
+          this.dispatcher.cancel(id, "Server shutting down");
+        }
+      }),
+    );
+  }
+
+  private async persistAndDispatch(
+    request: CreateRunRequest,
+  ): Promise<Result<CreateRunResponse, ApiErrorResponse>> {
     if (inspectContent(request)) {
       return err(createApiError("VALIDATION_ERROR", "Execution input blocked by policy."));
     }
     const now = new Date().toISOString();
-    runSequence += 1;
-    const newId = toRunId(`run-${Date.now().toString().slice(-4)}-${runSequence.toString()}`);
+    const newId = toRunId(`run-${randomUUID()}`);
     const wfId = workflowId(`wf-${newId}`);
 
     let runTasks: TaskEntity[];

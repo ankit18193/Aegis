@@ -193,7 +193,7 @@ export function registerSseTransportRoutes(
   });
 
   // Ensure graceful shutdown of all SSE streams when Fastify stops
-  app.addHook("onClose", async () => {
+  app.addHook("preClose", async () => {
     await manager.closeAll("server_shutdown");
   });
 }

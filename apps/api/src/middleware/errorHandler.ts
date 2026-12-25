@@ -27,6 +27,8 @@ export function statusFromErrorCode(code: ApiErrorCode): number {
       return 422;
     case "SERVICE_UNAVAILABLE":
       return 503;
+    case "RATE_LIMITED":
+      return 429;
     case "INTERNAL_SERVER_ERROR":
     default:
       return 500;

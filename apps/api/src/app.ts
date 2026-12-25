@@ -8,6 +8,7 @@ import { createDatabaseContext, type DatabaseContext } from "./db/client.js";
 import type { OutboxPublisher } from "./events/outboxPublisher.js";
 import { McpClientManager } from "./mcp/manager.js";
 import type { McpServerConfig } from "./mcp/types.js";
+import { registerAdmission, readLimit } from "./middleware/admission.js";
 import { registerCorrelationHooks } from "./middleware/correlation.js";
 import { registerErrorHandlers } from "./middleware/errorHandler.js";
 import { EvaluationRepository } from "./repositories/evaluationRepository.js";
@@ -81,6 +82,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     });
 
   const app = fastify({
+    requestTimeout: 30000,
+    bodyLimit: 1024 * 1024,
     logger: false, // We use @aegis/logger via hooks
   });
 
@@ -89,11 +92,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     origin: options.corsOrigin ?? config.corsOrigin,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "x-request-id"],
-    exposedHeaders: ["x-request-id"],
+    exposedHeaders: ["x-request-id", "Retry-After"],
   });
 
   // Register correlation & access logging
   registerCorrelationHooks(app, logger);
+  registerAdmission(app, readLimit("AEGIS_SUBMISSIONS_PER_MINUTE", 120));
 
   // Register error and 404 handlers
   registerErrorHandlers(app, logger);
@@ -167,12 +171,17 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     const actionExecutor = new ToolActionExecutor(toolExecutor);
 
     runService = new AgentRunService(repository, logger, {
+      maxActiveRuns: readLimit("AEGIS_MAX_ACTIVE_RUNS", 64),
       executor: actionExecutor,
       policy: { maxIterations: config.agent.maxIterations },
     });
   }
 
   // Register health & readiness routes
+  if (runService instanceof AgentRunService) {
+    const service = runService;
+    app.addHook("onClose", () => service.drain());
+  }
   const readinessDb = database;
   registerHealthRoutes(app, readinessDb ? () => readinessDb.sql`SELECT 1` : undefined);
 
