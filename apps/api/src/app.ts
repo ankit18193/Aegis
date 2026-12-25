@@ -185,7 +185,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       const recover = (): Promise<void> => {
         recovery ??= service
           .recoverPending()
-          .catch(() => { logger.error("Pending run recovery failed"); })
+          .catch(() => {
+            logger.error("Pending run recovery failed");
+          })
           .finally(() => {
             recovery = undefined;
           });

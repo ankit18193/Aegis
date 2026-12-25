@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { Kafka } from "kafkajs";
 
 const id = randomUUID();
-const workerId = process.env.WORKER_ID;
+const recovery = process.argv[2] === "worker-2";
+const workerId = recovery ? "worker-2" : process.env.WORKER_ID;
 const taskId = "task-" + id;
 const assignmentId = "asgn-" + id;
 const time = new Date().toISOString();
@@ -51,8 +52,12 @@ try {
   });
   await producer.send({
     topic: "aegis.tasks.assign." + workerId,
-    messages: [{ key: taskId, value: JSON.stringify(envelope) }],
+    messages: Array.from({ length: recovery ? 2 : 1 }, () => ({
+      key: taskId,
+      value: JSON.stringify(envelope),
+    })),
   });
+  if (recovery) console.log("QUEUED", assignmentId);
   const result = await promise;
   if (result.workerId !== workerId || result.taskId !== taskId || result.status !== "SUCCEEDED") {
     throw new Error("Unexpected worker result: " + result.status);
