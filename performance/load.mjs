@@ -82,7 +82,10 @@ function localModel(times, delayMs) {
 function createPool(size, delayMs, timings) {
   const waiting = new Map();
   const publisher = new InMemoryTaskResultPublisher();
-  const planner = new ModelPlanner(localModel(timings.model, delayMs));
+  // The benchmark injects faults at task level and already schedules its own retry.
+  const planner = new ModelPlanner(localModel(timings.model, delayMs), undefined, {
+    maxAttempts: 1,
+  });
   const workers = Array.from({ length: size }, (_, index) => {
     const workerId = "worker-load-" + index;
     const executor = new TaskExecutor({ planner });

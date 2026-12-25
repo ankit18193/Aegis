@@ -8,7 +8,7 @@ import type { Result } from "@aegis/types";
 import { err, ok } from "@aegis/types";
 
 import type { AgentAction } from "./action.js";
-import type { IModelProvider } from "./model.js";
+import type { IModelProvider, ModelResponse, ModelError, ModelPrompt } from "./model.js";
 import type { AgentState } from "./state.js";
 
 export type ActionDecision =
@@ -33,7 +33,7 @@ export interface PlannerError {
 }
 
 export interface IPlanner {
-  plan(state: AgentState): Promise<Result<ActionDecision, PlannerError>>;
+  plan(state: AgentState, signal?: AbortSignal): Promise<Result<ActionDecision, PlannerError>>;
 }
 
 /**
@@ -98,13 +98,97 @@ export class DeterministicPlanner implements IPlanner {
  * Model-driven planner that bridges IPlanner to IModelProvider.
  * Prompts the model with current goal, context, and turn history, and parses structured ActionDecision JSON.
  */
+export interface ModelLimits {
+  maxAttempts: 1 | 2;
+  timeoutMs: number;
+  maxCalls: number;
+  maxPromptBytes: number;
+}
+
 export class ModelPlanner implements IPlanner {
+  private readonly calls = new WeakMap<AgentState, number>();
+  private readonly limits: ModelLimits;
   constructor(
     private readonly modelProvider: IModelProvider,
     private readonly systemPrompt = "You are an autonomous agent planner. Respond with valid JSON representing an ActionDecision (type: 'execute' | 'complete' | 'fail').",
-  ) {}
+    limits: Partial<ModelLimits> = {},
+  ) {
+    this.limits = {
+      maxAttempts: 2,
+      timeoutMs: 15000,
+      maxCalls: 24,
+      maxPromptBytes: 65536,
+      ...limits,
+    };
+    if (this.limits.maxAttempts > 2) throw new Error("Invalid attempt limit");
+    for (const limit of Object.values(this.limits)) {
+      if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2147483647)
+        throw new Error("Invalid model limit");
+    }
+  }
 
-  async plan(state: AgentState): Promise<Result<ActionDecision, PlannerError>> {
+  private async generate(
+    state: AgentState,
+    prompt: ModelPrompt,
+    signal?: AbortSignal,
+  ): Promise<Result<ModelResponse, ModelError>> {
+    if (new TextEncoder().encode(JSON.stringify(prompt)).length > this.limits.maxPromptBytes)
+      return err({ code: "INVALID_RESPONSE", message: "Model prompt budget exceeded" });
+    const cancelled: ModelError = { code: "PROVIDER_ERROR", message: "Model request cancelled" };
+    for (let attempt = 1; ; attempt++) {
+      if (signal?.aborted) return err(cancelled);
+      const used = this.calls.get(state) ?? 0;
+      if (used >= this.limits.maxCalls)
+        return err({ code: "PROVIDER_ERROR", message: "Model call budget exhausted" });
+      this.calls.set(state, used + 1);
+      const controller = new AbortController();
+      const cancel = (): void => { controller.abort(); };
+      signal?.addEventListener("abort", cancel, { once: true });
+      const timer = setTimeout(cancel, this.limits.timeoutMs);
+      try {
+        const interrupted = new Promise<Result<ModelResponse, ModelError>>((resolve) => {
+          controller.signal.addEventListener(
+            "abort",
+            () => { resolve(
+                err(
+                  signal?.aborted
+                    ? cancelled
+                    : { code: "TIMEOUT", message: "Model deadline exceeded" },
+                ),
+              ); },
+            { once: true },
+          );
+        });
+        const result = await observe(
+          "llm",
+          {
+            "run.id": state.runId,
+            "model.provider": this.modelProvider.name,
+            "model.attempt": attempt,
+          },
+          () => Promise.race([this.modelProvider.generate(prompt, controller.signal), interrupted]),
+          (response) => !response.ok,
+        );
+        if (result.ok || result.error.code !== "TIMEOUT" || attempt >= this.limits.maxAttempts)
+          return result;
+        // A non-cooperative provider may still be billing after our local deadline.
+        // Only retry a timeout acknowledged by the provider.
+        if (controller.signal.aborted) return result;
+      } catch {
+        return err(
+          signal?.aborted ? cancelled : { code: "PROVIDER_ERROR", message: "Model request failed" },
+        );
+      } finally {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", cancel);
+      }
+    }
+  }
+
+  async plan(
+    state: AgentState,
+    signal?: AbortSignal,
+  ): Promise<Result<ActionDecision, PlannerError>> {
     const userPrompt = JSON.stringify({
       goal: state.goal,
       iteration: state.iteration,
@@ -120,16 +204,14 @@ export class ModelPlanner implements IPlanner {
       })),
     });
 
-    const modelResult = await observe(
-      "llm",
-      { "run.id": state.runId, "model.provider": this.modelProvider.name },
-      () =>
-        this.modelProvider.generate({
-          systemPrompt: this.systemPrompt,
-          userPrompt,
-          context: state.context,
-        }),
-      (result) => !result.ok,
+    const modelResult = await this.generate(
+      state,
+      {
+        systemPrompt: this.systemPrompt,
+        userPrompt,
+        context: state.context,
+      },
+      signal,
     );
 
     if (!modelResult.ok) {

@@ -31,6 +31,7 @@ type Attributes = Partial<
     | "worker.id"
     | "tool.name"
     | "model.provider"
+    | "model.attempt"
     | "evaluation.id"
     | "task.attempt",
     string | number

@@ -30,7 +30,7 @@ export interface ModelError {
 
 export interface IModelProvider {
   readonly name: string;
-  generate(prompt: ModelPrompt): Promise<Result<ModelResponse, ModelError>>;
+  generate(prompt: ModelPrompt, signal?: AbortSignal): Promise<Result<ModelResponse, ModelError>>;
 }
 
 /**

@@ -78,10 +78,12 @@ export class AgentRuntime {
       const planResult = await observe(
         "planner",
         { "run.id": state.runId },
-        () => this.planner.plan(state),
+        () => this.planner.plan(state, abortSignal),
         (result) => !result.ok || result.value.type === "fail",
       );
 
+      // Re-enter the cancellation branch before executing any late model decision.
+      if (abortSignal?.aborted) continue;
       if (!planResult.ok) {
         const plannerMsg = `Planner failure: ${planResult.error.message}`;
         state.markFailed(plannerMsg);
